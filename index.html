@@ -36,14 +36,8 @@ a{color:var(--gold-dark)}
 .wrap{max-width:1120px;margin:auto;padding:0 22px 50px}
 
 /* HEADER */
-header{
-  text-align:center;
-  padding:35px 0 25px;
-}
-.logo{
-  font-size:38px;
-  margin-bottom:10px;
-}
+header{text-align:center;padding:35px 0 25px}
+.logo{font-size:38px;margin-bottom:10px}
 header h1{
   font-size:clamp(21px,3vw,28px);
   font-weight:850;
@@ -52,11 +46,7 @@ header h1{
   margin:7px 0;
   color:#49391f;
 }
-header p{
-  color:var(--muted);
-  font-size:13px;
-  margin:8px 0 0;
-}
+header p{color:var(--muted);font-size:13px;margin:8px 0 0}
 
 /* NAVIGATION */
 nav{
@@ -84,10 +74,7 @@ nav button{
   font-weight:650;
   transition:.2s;
 }
-nav button:hover{
-  background:#fff7e3;
-  color:#725417;
-}
+nav button:hover{background:#fff7e3;color:#725417}
 nav button.active{
   background:#f8e9b8;
   border-color:#ebd38a;
@@ -104,65 +91,20 @@ nav button.active{
   margin:0 0 17px;
   box-shadow:var(--shadow);
 }
-h2{
-  font-size:18px;
-  font-weight:800;
-  margin:0 0 13px;
-  color:#4d3c20;
-}
-h3{
-  font-size:15px;
-  font-weight:750;
-  margin:0 0 8px;
-  color:#59451f;
-}
+h2{font-size:18px;font-weight:800;margin:0 0 13px;color:#4d3c20}
+h3{font-size:15px;font-weight:750;margin:0 0 8px;color:#59451f}
 p{line-height:1.65}
-.small{
-  font-size:12px;
-  color:var(--muted);
-  line-height:1.7;
-}
+.small{font-size:12px;color:var(--muted);line-height:1.7}
 .hidden{display:none!important}
-.row{
-  display:flex;
-  gap:10px;
-  align-items:center;
-  flex-wrap:wrap;
-}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:13px;
-}
-.stat{
-  background:#fffaf0;
-  border:1px solid #f0e5c9;
-  border-radius:13px;
-  padding:15px;
-}
-.stat strong{
-  font-size:25px;
-  display:block;
-  color:#98701e;
-  font-weight:850;
-}
-.stat span{
-  font-size:12px;
-  color:var(--muted);
-}
-.card{
-  border:1px solid var(--line);
-  border-radius:13px;
-  padding:16px;
-  background:#fffefa;
-  transition:.2s;
-}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.stat{background:#fffaf0;border:1px solid #f0e5c9;border-radius:13px;padding:15px}
+.stat strong{font-size:25px;display:block;color:#98701e;font-weight:850}
+.stat span{font-size:12px;color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fffefa;transition:.2s}
 .card+.card{margin-top:10px}
-.card:hover{
-  border-color:#e6d29b;
-  box-shadow:0 5px 16px #94701a0c;
-}
+.card:hover{border-color:#e6d29b;box-shadow:0 5px 16px #94701a0c}
 .card p{margin:7px 0}
 
 /* HERO */
@@ -173,31 +115,18 @@ p{line-height:1.65}
   padding:29px;
   margin:20px 0 17px;
 }
-.hero h2{
-  font-size:clamp(21px,3vw,26px);
-  line-height:1.4;
-  color:#503d1c;
-  margin:7px 0 10px;
-}
-.hero p{
-  color:#796747;
-  max-width:680px;
-  font-size:14px;
-}
-.hero .big{
-  font-size:31px;
-  margin-bottom:8px;
-}
-.hero-label{
-  color:#9a7625;
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:1.5px;
-  text-transform:uppercase;
-}
+.hero h2{font-size:clamp(21px,3vw,26px);line-height:1.4;color:#503d1c;margin:7px 0 10px}
+.hero p{color:#796747;max-width:680px;font-size:14px}
+.hero .big{font-size:31px;margin-bottom:8px}
+.hero-label{color:#9a7625;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
 
 /* BUTTONS */
 .btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  text-decoration:none;
   border:1px solid #dfb947;
   border-radius:10px;
   padding:12px 18px;
@@ -207,27 +136,16 @@ p{line-height:1.65}
   font-size:13px;
   transition:.2s;
 }
-.btn:hover:not(:disabled){
-  background:#f0c64e;
-  transform:translateY(-1px);
-}
-.btn.secondary{
-  background:white;
-  border-color:#e6dece;
-  color:#655638;
-}
+.btn:hover:not(:disabled){background:#f0c64e;transform:translateY(-1px)}
+.btn.secondary{background:white;border-color:#e6dece;color:#655638}
 .btn.secondary:hover:not(:disabled){background:#fff9e9}
-.btn.green{
-  background:#e8f4eb;
-  border-color:#cce5d2;
-  color:#286b43;
-}
-.btn.red{
-  background:#f9e9e6;
-  border-color:#efd2cd;
-  color:#a33d35;
-}
+.btn.green{background:#e8f4eb;border-color:#cce5d2;color:#286b43}
+.btn.red{background:#f9e9e6;border-color:#efd2cd;color:#a33d35}
 .btn.block{width:100%}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.hero-actions .btn{min-height:45px}
+.hero-actions .donate-btn{background:#fffdf7;border-color:#d8bd78;color:#795c20}
+.hero-actions .donate-btn:hover:not(:disabled){background:#fff4d5}
 
 /* FORMS */
 input,textarea,select{
@@ -241,18 +159,9 @@ input,textarea,select{
   font-size:14px;
   transition:.2s;
 }
-input:focus,textarea:focus,select:focus{
-  border-color:#d8b34d;
-  box-shadow:0 0 0 3px #f4c4301c;
-}
+input:focus,textarea:focus,select:focus{border-color:#d8b34d;box-shadow:0 0 0 3px #f4c4301c}
 textarea{min-height:90px;resize:vertical}
-label{
-  display:block;
-  font-size:13px;
-  font-weight:750;
-  color:#66512d;
-  margin:14px 0 7px;
-}
+label{display:block;font-size:13px;font-weight:750;color:#66512d;margin:14px 0 7px}
 .pill{
   display:inline-block;
   border-radius:30px;
@@ -264,183 +173,40 @@ label{
   font-weight:700;
   margin-bottom:8px;
 }
-.tabs{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-bottom:14px;
-}
-.tabs button{
-  border:1px solid var(--line);
-  border-radius:25px;
-  padding:9px 14px;
-  background:white;
-  color:var(--brown);
-  font-size:13px;
-  font-weight:600;
-}
-.tabs button.active{
-  background:var(--gold-light);
-  border-color:var(--gold);
-}
-.empty{
-  text-align:center;
-  padding:27px 16px;
-  color:#94866d;
-  font-size:13px;
-  line-height:1.7;
-}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);border-radius:25px;padding:9px 14px;background:white;color:var(--brown);font-size:13px;font-weight:600}
+.tabs button.active{background:var(--gold-light);border-color:var(--gold)}
+.empty{text-align:center;padding:27px 16px;color:#94866d;font-size:13px;line-height:1.7}
 .list{display:grid;gap:10px}
-.msg{
-  font-size:13px;
-  margin-top:10px;
-  line-height:1.6;
-}
+.msg{font-size:13px;margin-top:10px;line-height:1.6}
 .msg.error{color:var(--red)}
 .msg.success{color:var(--green)}
-.gift-img{
-  width:100%;
-  height:180px;
-  object-fit:cover;
-  border-radius:11px;
-  background:#fff5d6;
-  border:1px solid #f0e5c9;
-}
-.phrase-box{
-  text-align:center;
-  padding:28px 20px;
-  background:linear-gradient(145deg,#fff9e7,#fff2c8);
-  border:1px solid #ecdaa4;
-  border-radius:16px;
-  line-height:1.7;
-  font-size:18px;
-  font-weight:650;
-  color:#624a1e;
-}
-.section-note{
-  background:#fffaf0;
-  border:1px solid #eee1bd;
-  padding:13px 15px;
-  border-radius:11px;
-  margin:12px 0;
-}
-.actions{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-top:14px;
-}
+.gift-img{width:100%;height:180px;object-fit:cover;border-radius:11px;background:#fff5d6;border:1px solid #f0e5c9}
+.phrase-box{text-align:center;padding:28px 20px;background:linear-gradient(145deg,#fff9e7,#fff2c8);border:1px solid #ecdaa4;border-radius:16px;line-height:1.7;font-size:18px;font-weight:650;color:#624a1e}
+.section-note{background:#fffaf0;border:1px solid #eee1bd;padding:13px 15px;border-radius:11px;margin:12px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .actions>*{flex:1}
 
 /* TOP HAI MAI */
-.top-panel{
-  overflow:hidden;
-  border:1px solid #ead9ad;
-}
-.top-heading{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:7px;
-}
-.top-title{
-  font-size:19px;
-  font-weight:850;
-  letter-spacing:.2px;
-  color:#59451f;
-}
-.top-subtitle{
-  font-size:12px;
-  color:var(--muted);
-  line-height:1.65;
-  margin:0 0 17px;
-}
-.top-label{
-  border:1px solid #ead9ad;
-  background:#fff8e6;
-  color:#8d6b20;
-  border-radius:30px;
-  padding:5px 10px;
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.5px;
-}
-.top-list{
-  display:grid;
-  gap:0;
-}
-.top-member{
-  display:flex;
-  align-items:center;
-  gap:13px;
-  padding:11px 9px;
-  border-bottom:1px solid #f1ecdf;
-  min-height:54px;
-}
+.top-panel{overflow:hidden;border:1px solid #ead9ad}
+.top-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:7px}
+.top-title{font-size:19px;font-weight:850;letter-spacing:.2px;color:#59451f}
+.top-subtitle{font-size:12px;color:var(--muted);line-height:1.65;margin:0 0 17px}
+.top-label{border:1px solid #ead9ad;background:#fff8e6;color:#8d6b20;border-radius:30px;padding:5px 10px;font-size:10px;font-weight:800;letter-spacing:.5px}
+.top-list{display:grid;gap:0}
+.top-member{display:flex;align-items:center;gap:13px;padding:11px 9px;border-bottom:1px solid #f1ecdf;min-height:54px}
 .top-member:last-child{border-bottom:0}
-.top-number{
-  width:34px;
-  height:34px;
-  border-radius:9px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#f8f5ed;
-  color:#82704b;
-  font-size:12px;
-  font-weight:800;
-  flex:0 0 34px;
-}
-.top-member:first-child .top-number{
-  background:#f8edc9;
-  color:#8b6616;
-}
-.top-nickname{
-  flex:1;
-  font-size:13px;
-  font-weight:700;
-  color:#51432b;
-  overflow-wrap:anywhere;
-}
-.top-heart{
-  color:#d8ae42;
-  font-size:14px;
-}
-.top-bottom{
-  text-align:center;
-  padding-top:13px;
-  margin-top:5px;
-  border-top:1px solid #f1ecdf;
-  font-size:11px;
-  color:#92836a;
-}
-.top-refresh{
-  border:0;
-  background:transparent;
-  color:#92701f;
-  font-size:12px;
-  font-weight:700;
-  padding:7px 0;
-}
+.top-number{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#f8f5ed;color:#82704b;font-size:12px;font-weight:800;flex:0 0 34px}
+.top-member:first-child .top-number{background:#f8edc9;color:#8b6616}
+.top-nickname{flex:1;font-size:13px;font-weight:700;color:#51432b;overflow-wrap:anywhere}
+.top-heart{color:#d8ae42;font-size:14px}
+.top-bottom{text-align:center;padding-top:13px;margin-top:5px;border-top:1px solid #f1ecdf;font-size:11px;color:#92836a}
+.top-refresh{border:0;background:transparent;color:#92701f;font-size:12px;font-weight:700;padding:7px 0}
 .top-refresh:hover{text-decoration:underline}
 
 /* FOOTER */
-footer{
-  text-align:center;
-  color:#8b7956;
-  font-size:13px;
-  padding:25px 10px;
-  line-height:1.8;
-  border-top:1px solid var(--line);
-  margin-top:28px;
-}
-.footer-message{
-  font-size:14px;
-  font-weight:750;
-  color:#80601c;
-}
+footer{text-align:center;color:#8b7956;font-size:13px;padding:25px 10px;line-height:1.8;border-top:1px solid var(--line);margin-top:28px}
+.footer-message{font-size:14px;font-weight:750;color:#80601c}
 .heart{color:#e5ad14}
 
 /* MOBILE */
@@ -452,14 +218,13 @@ footer{
   .grid{grid-template-columns:1fr}
   .hero{padding:21px 18px;border-radius:16px;margin-top:14px}
   .hero .big{font-size:28px}
-  nav{
-    margin:0 -13px;
-    padding:9px 13px;
-  }
+  nav{margin:0 -13px;padding:9px 13px}
   nav button{padding:9px 12px;font-size:12px}
   .btn{min-height:43px}
   .actions{flex-direction:column}
   .top-member{padding:10px 4px}
+  .hero-actions{flex-direction:column}
+  .hero-actions .btn{width:100%}
 }
 </style>
 </head>
@@ -493,10 +258,17 @@ footer{
       Cùng nhau lan tỏa tình yêu thương và tiếp sức cho Bùi Công Nam
       trên hành trình chinh phục Mai Vàng 2026 nhé.
     </p>
-    <a href="https://giaimaivang.com.vn/de-cu-giai-mai-vang.htm"
-       target="_blank" rel="noopener">
-      <button class="btn">Truy cập Mai Vàng ↗</button>
-    </a>
+
+    <div class="hero-actions">
+      <a class="btn" href="https://giaimaivang.com.vn/de-cu-giai-mai-vang.htm"
+         target="_blank" rel="noopener">
+        Truy cập Mai Vàng để bình chọn ↗
+      </a>
+      <a class="btn donate-btn" href="https://khach-iu-donate.vercel.app/"
+         target="_blank" rel="noopener">
+        💛 Donate ↗
+      </a>
+    </div>
   </div>
 
   <!-- KHU VỰC ĐĂNG NHẬP -->
@@ -570,29 +342,6 @@ footer{
     </div>
   </div>
 
-  <!-- ĐỒNG HÀNH -->
-  <div class="panel">
-    <h2>Đồng hành cùng Nam</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>🎁 Donate</h3>
-        <p class="small">Góp sức cùng chiến dịch Mai Vàng.</p>
-        <a href="https://khach-iu-donate.vercel.app/"
-           target="_blank" rel="noopener">
-          <button class="btn block">Đến trang Donate ↗</button>
-        </a>
-      </div>
-
-      <div class="card">
-        <h3>🌼 Bình chọn</h3>
-        <p class="small">Truy cập trang thông tin bình chọn của giải.</p>
-        <a href="https://giaimaivang.com.vn/de-cu-giai-mai-vang.htm"
-           target="_blank" rel="noopener">
-          <button class="btn block">Mở trang Mai Vàng ↗</button>
-        </a>
-      </div>
-    </div>
-  </div>
 </section>
 
 <!-- ĐĂNG NHẬP -->
