@@ -1,488 +1,180 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Khách iu - Admin</title>
+<meta name="theme-color" content="#f8d45b">
+<title>Khách iu – Admin</title>
 <style>
-:root {
-  --yellow:#f5c842;
-  --cream:#fffaf0;
-  --brown:#5c4725;
-  --muted:#887b65;
-  --line:#f0e5c9;
-  --white:#fff;
-  --green:#38865b;
-  --red:#c45b51;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--cream);color:var(--brown);
-  font-family:Arial,sans-serif;
-}
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-.wrap{max-width:900px;margin:auto;padding:24px 16px 50px}
-.brand{text-align:center;margin:15px 0 25px}
-.brand .heart{font-size:35px}
-.brand h1{font-size:23px;margin:8px 0}
-.brand p{color:var(--muted);font-size:14px;margin:0}
-.panel{
-  background:white;border:1px solid var(--line);border-radius:18px;
-  padding:22px;margin-bottom:18px;
-  box-shadow:0 5px 20px rgba(100,75,20,.05);
-}
-h2{font-size:18px;margin:0 0 16px}
-label{display:block;font-size:13px;font-weight:bold;margin:13px 0 7px}
-input,textarea{
-  width:100%;border:1px solid var(--line);border-radius:11px;
-  padding:12px;background:#fffdf8;color:var(--brown);outline:none;
-}
-input:focus,textarea:focus{border-color:var(--yellow)}
-textarea{min-height:100px;resize:vertical}
-.btn{
-  border:0;border-radius:11px;padding:12px 17px;
-  font-weight:bold;background:var(--yellow);color:#493711;
-}
-.btn.secondary{background:#f5f0e3}
-.btn.danger{background:#fae9e6;color:#a33f36}
-.btn.small{padding:8px 11px;font-size:12px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.hidden{display:none!important}
-.message{font-size:13px;margin-top:12px;line-height:1.5}
-.message.error{color:var(--red)}
-.message.success{color:var(--green)}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.stat{
-  background:#fff8df;border:1px solid var(--line);border-radius:13px;
-  padding:12px 16px;flex:1;min-width:110px;
-}
-.stat strong{display:block;font-size:23px;margin-bottom:4px}
-.stat span{font-size:12px;color:var(--muted)}
-.phrase{
-  border:1px solid var(--line);border-radius:13px;
-  padding:14px;margin-top:10px;background:#fffefa;
-}
-.phrase-text{white-space:pre-wrap;line-height:1.5;font-size:14px}
-.phrase-meta{font-size:12px;color:var(--muted);margin-top:9px}
-.phrase-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.status{
-  display:inline-block;padding:4px 9px;border-radius:20px;
-  font-size:11px;font-weight:bold;margin-bottom:8px;
-}
-.status.on{background:#e8f5eb;color:#34744b}
-.status.off{background:#f1eee8;color:#887b65}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.note{font-size:12px;color:var(--muted);line-height:1.5}
-.empty{text-align:center;color:var(--muted);padding:25px 5px}
-@media(max-width:500px){
-  .wrap{padding:14px 12px 35px}
-  .panel{padding:17px}
-  .brand h1{font-size:20px}
-}
+:root{--gold:#f2cf58;--gold2:#8a6415;--cream:#fffdf6;--ink:#3d3018;--muted:#84775d;--line:#eee3c7;--green:#28784c;--red:#b94136}
+*{box-sizing:border-box}body{margin:0;background:#fbf8ef;color:var(--ink);font:15px Arial,sans-serif;padding:18px}
+.wrap{max-width:1150px;margin:auto}header{text-align:center;padding:18px 0}h1{font-size:24px;margin:0 0 8px}h2{font-size:19px;margin:0 0 10px}p{line-height:1.5}.muted{color:var(--muted);font-size:13px}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;margin:14px 0;box-shadow:0 7px 22px #6f53100b}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid #e4d9bd;border-radius:10px;background:#fff;font:inherit;color:var(--ink)}textarea{min-height:85px;resize:vertical}
+button,.btn{border:1px solid #d8ad3e;background:#f8df91;color:#49350c;border-radius:10px;padding:10px 15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{opacity:.5;cursor:wait}.secondary{background:#fff;border-color:var(--line)}.danger{background:#fff0ed;border-color:#efc9c3;color:#a13b32}
+.hidden{display:none!important}.error{color:var(--red)}.success{color:var(--green)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:12px}.toolbar>*{flex:0 0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tab{background:#fff;border-color:var(--line)}.tab.active{background:#f8df91;border-color:#d8ad3e}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:850px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{background:#fff7df}td a{color:#85600d}.amount{font-weight:700;white-space:nowrap}.note{min-width:150px}.status{font-weight:bold}.status.approved{color:var(--green)}.status.rejected{color:var(--red)}.status.pending{color:#946b12}
+.phrase{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}.phrase textarea{min-height:65px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:650px){body{padding:10px}.panel{padding:14px}.grid{grid-template-columns:1fr}h1{font-size:20px}}
 </style>
 </head>
-<body>
-<div class="wrap">
+<body><div class="wrap">
+<header><h1>💛 KHÁCH IU – TRANG QUẢN TRỊ</h1><p class="muted">Một tài khoản Admin dùng chung cho Hái Mai và Donate.</p></header>
 
-  <header class="brand">
-    <div class="heart">💛</div>
-    <h1>KHÁCH IU – HÁI MAI VÀNG CHO NAM IU IU</h1>
-    <p>Khu vực quản trị</p>
-  </header>
+<section id="loginPanel" class="panel">
+<h2>Đăng nhập Admin</h2>
+<form id="loginForm">
+<label>Tài khoản</label><input id="username" value="admin" autocomplete="username" required>
+<label>Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required>
+<div class="toolbar"><button id="loginBtn">Đăng nhập</button><a class="btn secondary" href="./index.html">Về trang Hái Mai</a></div>
+<div id="loginMessage" aria-live="polite"></div>
+</form></section>
 
-  <!-- LOGIN -->
-  <section id="loginPanel" class="panel">
-    <h2>Đăng nhập Admin</h2>
-    <form id="loginForm">
-      <label for="username">ID Admin</label>
-      <input id="username" value="admin" autocomplete="username" required>
+<main id="dashboard" class="hidden">
+<div class="panel topline"><div><h2>Xin chào Admin 💛</h2><div class="muted">Thông tin Donate và minh chứng chỉ hiển thị trong khu vực quản trị.</div></div><div class="toolbar"><button class="secondary" id="logoutBtn">Đăng xuất</button></div></div>
+<nav class="tabs">
+<button class="tab active" data-tab="donate">Donate</button>
+<button class="tab" data-tab="phrases">Hộp thư may mắn</button>
+</nav>
 
-      <label for="password">Mật khẩu</label>
-      <input id="password" type="password" autocomplete="current-password" required>
-
-      <div class="actions">
-        <button class="btn" id="loginBtn" type="submit">Đăng nhập</button>
-      </div>
-      <div id="loginMessage" class="message"></div>
-    </form>
-  </section>
-
-  <!-- ADMIN -->
-  <main id="adminPanel" class="hidden">
-
-    <section class="panel">
-      <div class="topbar">
-        <div>
-          <h2 style="margin-bottom:5px">Xin chào Admin 💛</h2>
-          <div class="note">Quản lý nội dung Hộp thư may mắn</div>
-        </div>
-        <button class="btn secondary small" id="logoutBtn">Đăng xuất</button>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2>Thống kê câu nói</h2>
-      <div class="stats">
-        <div class="stat">
-          <strong id="totalCount">0</strong>
-          <span>Tổng câu nói</span>
-        </div>
-        <div class="stat">
-          <strong id="activeCount">0</strong>
-          <span>Đang bật</span>
-        </div>
-        <div class="stat">
-          <strong id="inactiveCount">0</strong>
-          <span>Đang tắt</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2 id="formTitle">Thêm câu nói mới</h2>
-      <label for="phraseInput">Nội dung câu nói</label>
-      <textarea id="phraseInput" maxlength="1000"
-        placeholder="Nhập câu nói của Nam tại đây..."></textarea>
-      <div class="note">Tối đa 1.000 ký tự. Câu nói mới sẽ được bật ngay sau khi lưu.</div>
-      <div class="actions">
-        <button class="btn" id="savePhraseBtn">Thêm câu nói</button>
-        <button class="btn secondary hidden" id="cancelEditBtn">Hủy sửa</button>
-      </div>
-      <div id="formMessage" class="message"></div>
-    </section>
-
-    <section class="panel">
-      <div class="topbar">
-        <h2>Danh sách câu nói</h2>
-        <button class="btn secondary small" id="refreshBtn">↻ Tải lại</button>
-      </div>
-      <div id="phraseList">
-        <div class="empty">Đang tải danh sách...</div>
-      </div>
-    </section>
-
-    <p class="note" style="text-align:center">
-      Mỗi lượt mở Hộp thư may mắn tốn 5 tim. Chỉ những câu nói đang bật mới được chọn ngẫu nhiên.
-    </p>
-  </main>
+<section id="donateSection">
+<div class="panel">
+<div class="topline"><div><h2>Quản lý Donate</h2><div class="muted">Duyệt khoản chuyển, xem ảnh minh chứng và xuất CSV.</div></div>
+<div class="toolbar"><button class="secondary" id="refreshBtn">↻ Làm mới</button><button id="exportBtn">Xuất CSV</button></div></div>
+<div id="stats" class="muted"></div><div id="donateMessage" aria-live="polite"></div>
 </div>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Nickname</th><th>Email</th><th>Số tiền</th><th>Minh chứng</th><th>Top</th><th>Trạng thái</th><th>Ghi chú Admin</th><th>Lưu</th></tr></thead><tbody id="donateRows"><tr><td colspan="9">Đang tải...</td></tr></tbody></table></div></div>
+</section>
 
+<section id="phrasesSection" class="hidden">
+<div class="panel">
+<h2>Hộp thư may mắn – Câu nói của Nam</h2>
+<p class="muted">Quản lý nội dung câu nói hiển thị ngẫu nhiên trong hộp thư. Các thao tác được gửi qua Edge Function fan-admin.</p>
+<label>Thêm câu nói mới</label><textarea id="newPhrase" placeholder="Nhập câu nói..."></textarea>
+<div class="toolbar"><button id="addPhraseBtn">+ Thêm câu nói</button><button class="secondary" id="refreshPhrasesBtn">↻ Tải lại danh sách</button></div>
+<div id="phraseMessage" aria-live="polite"></div>
+</div>
+<div class="panel"><div id="phraseList">Chưa tải danh sách.</div></div>
+</section>
+</main>
+</div>
 <script>
-const SUPABASE_URL = "https://moxoowsuenacqndqorht.supabase.co";
-const SUPABASE_KEY = "sb_publishable_zy0vTvD6wMm85VeY5fqGZw_mB-2YzJr";
-const ADMIN_FUNCTION = SUPABASE_URL + "/functions/v1/fan-admin";
-
-const $ = (id) => document.getElementById(id);
-
-let accessToken = "";
-let refreshToken = "";
-let phrases = [];
-let editingId = null;
-
-function showMessage(id, text, type = "") {
-  const el = $(id);
-  el.textContent = text;
-  el.className = "message " + type;
+const SUPABASE_URL="https://moxoowsuenacqndqorht.supabase.co";
+const SUPABASE_KEY="sb_publishable_zy0vTv6wMm85VeY5fqGZw_mB-2YzJr";
+const FAN_ADMIN=SUPABASE_URL+"/functions/v1/fan-admin";
+const DONATE_API=SUPABASE_URL+"/functions/v1/donate-api";
+let accessToken="",donations=[],phrases=[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function show(id,on){$(id).classList.toggle("hidden",!on)}
+function message(id,msg,type=""){const el=$(id);el.textContent=msg;el.className=type}
+async function post(url,body,auth=true){
+ const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY};
+ if(auth)headers.Authorization="Bearer "+accessToken;
+ const res=await fetch(url,{method:"POST",headers,body:JSON.stringify(body)});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok||data.success===false)throw new Error(data.error||"Có lỗi xảy ra.");
+ return data;
 }
-
-function saveSession(data) {
-  accessToken = data.access_token;
-  refreshToken = data.refresh_token;
-  sessionStorage.setItem("admin_access_token", accessToken);
-  sessionStorage.setItem("admin_refresh_token", refreshToken);
-}
-
-function clearSession() {
-  accessToken = "";
-  refreshToken = "";
-  sessionStorage.removeItem("admin_access_token");
-  sessionStorage.removeItem("admin_refresh_token");
-}
-
-function showAdmin() {
-  $("loginPanel").classList.add("hidden");
-  $("adminPanel").classList.remove("hidden");
-}
-
-function showLogin() {
-  $("adminPanel").classList.add("hidden");
-  $("loginPanel").classList.remove("hidden");
-}
-
-async function login(username, password) {
-  const response = await fetch(ADMIN_FUNCTION, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": SUPABASE_KEY
-    },
-    body: JSON.stringify({
-      action: "login",
-      username,
-      password
-    })
-  });
-
-  const data = await response.json();
-  if (!response.ok || !data.success) {
-    throw new Error(data.error || "Đăng nhập chưa thành công.");
-  }
-  saveSession(data);
-  return data;
-}
-
-async function refreshAdminSession() {
-  if (!refreshToken) return false;
-
-  const response = await fetch(
-    SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY
-      },
-      body: JSON.stringify({ refresh_token: refreshToken })
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok || !data.access_token) {
-    clearSession();
-    return false;
-  }
-
-  saveSession(data);
-  return true;
-}
-
-async function adminRequest(payload, retry = true) {
-  const response = await fetch(ADMIN_FUNCTION, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": SUPABASE_KEY,
-      "Authorization": "Bearer " + accessToken
-    },
-    body: JSON.stringify(payload)
-  });
-
-  const data = await response.json();
-
-  if (response.status === 401 && retry) {
-    const refreshed = await refreshAdminSession();
-    if (refreshed) return adminRequest(payload, false);
-    clearSession();
-    showLogin();
-    throw new Error("Phiên Admin đã hết hạn. Vui lòng đăng nhập lại nhé.");
-  }
-
-  if (!response.ok) {
-    throw new Error(data.error || "Có lỗi xảy ra.");
-  }
-
-  return data;
-}
-
-function resetForm() {
-  editingId = null;
-  $("phraseInput").value = "";
-  $("formTitle").textContent = "Thêm câu nói mới";
-  $("savePhraseBtn").textContent = "Thêm câu nói";
-  $("cancelEditBtn").classList.add("hidden");
-  showMessage("formMessage", "");
-}
-
-function updateStats() {
-  const active = phrases.filter(p => p.is_active).length;
-  $("totalCount").textContent = phrases.length;
-  $("activeCount").textContent = active;
-  $("inactiveCount").textContent = phrases.length - active;
-}
-
-function renderPhrases() {
-  const list = $("phraseList");
-  list.replaceChildren();
-
-  if (!phrases.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = "Chưa có câu nói nào. Admin có thể thêm câu nói đầu tiên nhé!";
-    list.appendChild(empty);
-    updateStats();
-    return;
-  }
-
-  phrases.forEach((item, index) => {
-    const card = document.createElement("div");
-    card.className = "phrase";
-
-    const status = document.createElement("span");
-    status.className = "status " + (item.is_active ? "on" : "off");
-    status.textContent = item.is_active ? "ĐANG BẬT" : "ĐANG TẮT";
-
-    const content = document.createElement("div");
-    content.className = "phrase-text";
-    content.textContent = item.phrase;
-
-    const meta = document.createElement("div");
-    meta.className = "phrase-meta";
-    meta.textContent = "Câu nói #" + (index + 1);
-
-    const actions = document.createElement("div");
-    actions.className = "phrase-actions";
-
-    const editBtn = document.createElement("button");
-    editBtn.className = "btn secondary small";
-    editBtn.textContent = "Sửa";
-    editBtn.onclick = () => {
-      editingId = item.id;
-      $("phraseInput").value = item.phrase;
-      $("formTitle").textContent = "Chỉnh sửa câu nói";
-      $("savePhraseBtn").textContent = "Lưu thay đổi";
-      $("cancelEditBtn").classList.remove("hidden");
-      showMessage("formMessage", "");
-      $("phraseInput").focus();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    const toggleBtn = document.createElement("button");
-    toggleBtn.className = "btn secondary small";
-    toggleBtn.textContent = item.is_active ? "Tắt câu nói" : "Bật câu nói";
-    toggleBtn.onclick = () => togglePhrase(item);
-
-    const deleteBtn = document.createElement("button");
-    deleteBtn.className = "btn danger small";
-    deleteBtn.textContent = "Xóa";
-    deleteBtn.onclick = () => deletePhrase(item);
-
-    actions.append(editBtn, toggleBtn, deleteBtn);
-    card.append(status, content, meta, actions);
-    list.appendChild(card);
-  });
-
-  updateStats();
-}
-
-async function loadPhrases() {
-  $("phraseList").textContent = "Đang tải danh sách...";
-  try {
-    const data = await adminRequest({ action: "list_phrases" });
-    phrases = data.phrases || [];
-    renderPhrases();
-  } catch (error) {
-    $("phraseList").textContent = error.message;
-  }
-}
-
-async function savePhrase() {
-  const phrase = $("phraseInput").value.trim();
-
-  if (!phrase) {
-    showMessage("formMessage", "Admin nhập nội dung câu nói trước nhé.", "error");
-    return;
-  }
-
-  $("savePhraseBtn").disabled = true;
-
-  try {
-    if (editingId) {
-      await adminRequest({
-        action: "edit_phrase",
-        id: editingId,
-        phrase
-      });
-      showMessage("formMessage", "Đã cập nhật câu nói thành công 💛", "success");
-    } else {
-      await adminRequest({
-        action: "add_phrase",
-        phrase
-      });
-      showMessage("formMessage", "Đã thêm câu nói mới thành công 💛", "success");
-    }
-
-    resetForm();
-    await loadPhrases();
-  } catch (error) {
-    showMessage("formMessage", error.message, "error");
-  } finally {
-    $("savePhraseBtn").disabled = false;
-  }
-}
-
-async function togglePhrase(item) {
-  const actionText = item.is_active ? "tắt" : "bật";
-  if (!confirm("Admin muốn " + actionText + " câu nói này?")) return;
-
-  try {
-    await adminRequest({
-      action: "toggle_phrase",
-      id: item.id,
-      is_active: !item.is_active
-    });
-    await loadPhrases();
-  } catch (error) {
-    alert(error.message);
-  }
-}
-
-async function deletePhrase(item) {
-  if (!confirm("Ngừng sử dụng câu nói này? Lịch sử khách iu đã nhận vẫn được giữ lại.")) return;
-
-  try {
-    await adminRequest({
-      action: "delete_phrase",
-      id: item.id
-    });
-    await loadPhrases();
-  } catch (error) {
-    alert(error.message);
-  }
-}
-
-$("loginForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  $("loginBtn").disabled = true;
-  showMessage("loginMessage", "Đang kiểm tra tài khoản...");
-
-  try {
-    await login($("username").value.trim(), $("password").value);
-    $("password").value = "";
-    showAdmin();
-    await loadPhrases();
-  } catch (error) {
-    showMessage("loginMessage", error.message, "error");
-  } finally {
-    $("loginBtn").disabled = false;
-  }
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("loginBtn").disabled=true;message("loginMessage","Đang đăng nhập...");
+ try{
+  const d=await post(FAN_ADMIN,{action:"login",username:$("username").value.trim(),password:$("password").value},false);
+  if(!d.access_token)throw new Error("Không nhận được phiên Admin.");
+  accessToken=d.access_token;sessionStorage.setItem("khachiu_admin_access",accessToken);
+  show("loginPanel",false);show("dashboard",true);
+  await loadDonations();await loadPhrases();
+ }catch(err){message("loginMessage",err.message,"error");}
+ finally{$("loginBtn").disabled=false;}
 });
+async function callDonate(action,extra={}){return post(DONATE_API,{action,...extra})}
+async function callFan(action,extra={}){return post(FAN_ADMIN,{action,...extra})}
 
-$("savePhraseBtn").addEventListener("click", savePhrase);
-$("cancelEditBtn").addEventListener("click", resetForm);
-$("refreshBtn").addEventListener("click", loadPhrases);
-
-$("logoutBtn").addEventListener("click", () => {
-  clearSession();
-  resetForm();
-  showLogin();
-  showMessage("loginMessage", "Admin đã đăng xuất.", "success");
-});
-
-async function restoreSession() {
-  accessToken = sessionStorage.getItem("admin_access_token") || "";
-  refreshToken = sessionStorage.getItem("admin_refresh_token") || "";
-
-  if (!accessToken || !refreshToken) return;
-
-  showAdmin();
-  await loadPhrases();
+async function loadDonations(){
+ const d=await callDonate("admin_list");donations=d.rows||[];renderDonations();
 }
+function renderDonations(){
+ const body=$("donateRows");body.replaceChildren();
+ if(!donations.length){body.innerHTML='<tr><td colspan="9">Chưa có khoản donate nào.</td></tr>';}
+ donations.forEach(r=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td>${esc(new Date(r.created_at).toLocaleString("vi-VN"))}</td>
+  <td>${esc(r.nickname)}</td><td>${esc(r.email)}</td>
+  <td class="amount">${Number(r.amount||0).toLocaleString("vi-VN")} ₫</td>
+  <td>${r.receipt_url?`<a href="${esc(r.receipt_url)}" target="_blank" rel="noopener">Xem ảnh ↗</a>`:"Không có ảnh"}</td>
+  <td>${r.is_anonymous?"Ẩn danh":"Hiện nickname"}</td>
+  <td><select data-status="${esc(r.id)}"><option value="pending" ${r.status==="pending"?"selected":""}>Chờ duyệt</option><option value="approved" ${r.status==="approved"?"selected":""}>Đã xác nhận</option><option value="rejected" ${r.status==="rejected"?"selected":""}>Từ chối</option></select></td>
+  <td><input class="note" data-note="${esc(r.id)}" value="${esc(r.admin_note||"")}" placeholder="Ghi chú nội bộ"></td>
+  <td><button data-save="${esc(r.id)}">Lưu</button></td>`;
+  body.appendChild(tr);
+ });
+ $("stats").textContent=`Tổng ${donations.length} khoản · Chờ duyệt ${donations.filter(x=>x.status==="pending").length} · Đã xác nhận ${donations.filter(x=>x.status==="approved").length} · Từ chối ${donations.filter(x=>x.status==="rejected").length}`;
+ body.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>saveDonation(b.dataset.save,b)));
+}
+async function saveDonation(id,btn){
+ btn.disabled=true;
+ try{
+  const status=document.querySelector(`[data-status="${CSS.escape(id)}"]`).value;
+  const admin_note=document.querySelector(`[data-note="${CSS.escape(id)}"]`).value;
+  await callDonate("admin_update",{id,status,admin_note});
+  message("donateMessage","Đã lưu cập nhật khoản Donate.","success");await loadDonations();
+ }catch(e){message("donateMessage",e.message,"error");}finally{btn.disabled=false;}
+}
+$("refreshBtn").onclick=async()=>{try{await loadDonations();message("donateMessage","Đã làm mới danh sách.","success");}catch(e){message("donateMessage",e.message,"error");}};
+$("exportBtn").onclick=()=>{
+ const cols=["Thời gian","Nickname","Email","Số tiền VNĐ","Ẩn danh","Trạng thái","Ghi chú Admin"];
+ const rows=donations.map(r=>[new Date(r.created_at).toLocaleString("vi-VN"),r.nickname,r.email,r.amount,r.is_anonymous?"Có":"Không",r.status,r.admin_note||""]);
+ const csv="\uFEFF"+[cols,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="khach-iu-donate.csv";a.click();URL.revokeObjectURL(url);
+};
 
-restoreSession();
-</script>
-</body>
-</html>
+async function loadPhrases(){
+ const d=await callFan("list_phrases");phrases=d.phrases||[];renderPhrases();
+}
+function renderPhrases(){
+ const root=$("phraseList");root.replaceChildren();
+ if(!phrases.length){root.textContent="Chưa có câu nói nào.";return;}
+ phrases.forEach(p=>{
+  const id=p.id;const text=p.phrase??p.content??p.message??"";
+  const active=p.is_active!==false&&p.active!==false;
+  const div=document.createElement("div");div.className="phrase";
+  div.innerHTML=`<textarea data-phrase="${esc(id)}">${esc(text)}</textarea>
+  <div class="toolbar"><span class="muted">${active?"Đang bật":"Đang tắt"}</span>
+  <button data-edit="${esc(id)}">Lưu nội dung</button>
+  <button class="secondary" data-toggle="${esc(id)}">${active?"Tắt":"Bật"}</button>
+  <button class="danger" data-delete="${esc(id)}">Xóa</button></div>`;
+  root.appendChild(div);
+ });
+ root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editPhrase(b.dataset.edit,b));
+ root.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>togglePhrase(b.dataset.toggle,b));
+ root.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deletePhrase(b.dataset.delete,b));
+}
+$("addPhraseBtn").onclick=async()=>{
+ const phrase=$("newPhrase").value.trim();if(!phrase){message("phraseMessage","Nhập câu nói trước nhé.","error");return;}
+ $("addPhraseBtn").disabled=true;
+ try{await callFan("add_phrase",{phrase});$("newPhrase").value="";await loadPhrases();message("phraseMessage","Đã thêm câu nói.","success");}
+ catch(e){message("phraseMessage",e.message,"error");}finally{$("addPhraseBtn").disabled=false;}
+};
+async function editPhrase(id,btn){
+ btn.disabled=true;try{
+  const phrase=document.querySelector(`[data-phrase="${CSS.escape(id)}"]`).value.trim();
+  await callFan("edit_phrase",{id,phrase});await loadPhrases();message("phraseMessage","Đã lưu câu nói.","success");
+ }catch(e){message("phraseMessage",e.message,"error");}finally{btn.disabled=false;}
+}
+async function togglePhrase(id,btn){
+ btn.disabled=true;try{await callFan("toggle_phrase",{id});await loadPhrases();message("phraseMessage","Đã cập nhật trạng thái.","success");}
+ catch(e){message("phraseMessage",e.message,"error");}finally{btn.disabled=false;}
+}
+async function deletePhrase(id,btn){
+ if(!confirm("Xóa câu nói này?"))return;btn.disabled=true;
+ try{await callFan("delete_phrase",{id});await loadPhrases();message("phraseMessage","Đã xóa câu nói.","success");}
+ catch(e){message("phraseMessage",e.message,"error");}finally{btn.disabled=false;}
+}
+$("refreshPhrasesBtn").onclick=async()=>{try{await loadPhrases();message("phraseMessage","Đã tải lại.","success");}catch(e){message("phraseMessage",e.message,"error");}};
+document.querySelectorAll("[data-tab]").forEach(btn=>btn.onclick=()=>{
+ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===btn));
+ show("donateSection",btn.dataset.tab==="donate");show("phrasesSection",btn.dataset.tab==="phrases");
+});
+$("logoutBtn").onclick=()=>{accessToken="";sessionStorage.removeItem("khachiu_admin_access");donations=[];phrases=[];show("dashboard",false);show("loginPanel",true);$("password").value="";};
+</script></body></html>
