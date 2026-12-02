@@ -1,0 +1,488 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khách iu - Admin</title>
+<style>
+:root {
+  --yellow:#f5c842;
+  --cream:#fffaf0;
+  --brown:#5c4725;
+  --muted:#887b65;
+  --line:#f0e5c9;
+  --white:#fff;
+  --green:#38865b;
+  --red:#c45b51;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--cream);color:var(--brown);
+  font-family:Arial,sans-serif;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:900px;margin:auto;padding:24px 16px 50px}
+.brand{text-align:center;margin:15px 0 25px}
+.brand .heart{font-size:35px}
+.brand h1{font-size:23px;margin:8px 0}
+.brand p{color:var(--muted);font-size:14px;margin:0}
+.panel{
+  background:white;border:1px solid var(--line);border-radius:18px;
+  padding:22px;margin-bottom:18px;
+  box-shadow:0 5px 20px rgba(100,75,20,.05);
+}
+h2{font-size:18px;margin:0 0 16px}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 7px}
+input,textarea{
+  width:100%;border:1px solid var(--line);border-radius:11px;
+  padding:12px;background:#fffdf8;color:var(--brown);outline:none;
+}
+input:focus,textarea:focus{border-color:var(--yellow)}
+textarea{min-height:100px;resize:vertical}
+.btn{
+  border:0;border-radius:11px;padding:12px 17px;
+  font-weight:bold;background:var(--yellow);color:#493711;
+}
+.btn.secondary{background:#f5f0e3}
+.btn.danger{background:#fae9e6;color:#a33f36}
+.btn.small{padding:8px 11px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hidden{display:none!important}
+.message{font-size:13px;margin-top:12px;line-height:1.5}
+.message.error{color:var(--red)}
+.message.success{color:var(--green)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.stat{
+  background:#fff8df;border:1px solid var(--line);border-radius:13px;
+  padding:12px 16px;flex:1;min-width:110px;
+}
+.stat strong{display:block;font-size:23px;margin-bottom:4px}
+.stat span{font-size:12px;color:var(--muted)}
+.phrase{
+  border:1px solid var(--line);border-radius:13px;
+  padding:14px;margin-top:10px;background:#fffefa;
+}
+.phrase-text{white-space:pre-wrap;line-height:1.5;font-size:14px}
+.phrase-meta{font-size:12px;color:var(--muted);margin-top:9px}
+.phrase-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.status{
+  display:inline-block;padding:4px 9px;border-radius:20px;
+  font-size:11px;font-weight:bold;margin-bottom:8px;
+}
+.status.on{background:#e8f5eb;color:#34744b}
+.status.off{background:#f1eee8;color:#887b65}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+.empty{text-align:center;color:var(--muted);padding:25px 5px}
+@media(max-width:500px){
+  .wrap{padding:14px 12px 35px}
+  .panel{padding:17px}
+  .brand h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="brand">
+    <div class="heart">💛</div>
+    <h1>KHÁCH IU – HÁI MAI VÀNG CHO NAM IU IU</h1>
+    <p>Khu vực quản trị</p>
+  </header>
+
+  <!-- LOGIN -->
+  <section id="loginPanel" class="panel">
+    <h2>Đăng nhập Admin</h2>
+    <form id="loginForm">
+      <label for="username">ID Admin</label>
+      <input id="username" value="admin" autocomplete="username" required>
+
+      <label for="password">Mật khẩu</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+
+      <div class="actions">
+        <button class="btn" id="loginBtn" type="submit">Đăng nhập</button>
+      </div>
+      <div id="loginMessage" class="message"></div>
+    </form>
+  </section>
+
+  <!-- ADMIN -->
+  <main id="adminPanel" class="hidden">
+
+    <section class="panel">
+      <div class="topbar">
+        <div>
+          <h2 style="margin-bottom:5px">Xin chào Admin 💛</h2>
+          <div class="note">Quản lý nội dung Hộp thư may mắn</div>
+        </div>
+        <button class="btn secondary small" id="logoutBtn">Đăng xuất</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Thống kê câu nói</h2>
+      <div class="stats">
+        <div class="stat">
+          <strong id="totalCount">0</strong>
+          <span>Tổng câu nói</span>
+        </div>
+        <div class="stat">
+          <strong id="activeCount">0</strong>
+          <span>Đang bật</span>
+        </div>
+        <div class="stat">
+          <strong id="inactiveCount">0</strong>
+          <span>Đang tắt</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 id="formTitle">Thêm câu nói mới</h2>
+      <label for="phraseInput">Nội dung câu nói</label>
+      <textarea id="phraseInput" maxlength="1000"
+        placeholder="Nhập câu nói của Nam tại đây..."></textarea>
+      <div class="note">Tối đa 1.000 ký tự. Câu nói mới sẽ được bật ngay sau khi lưu.</div>
+      <div class="actions">
+        <button class="btn" id="savePhraseBtn">Thêm câu nói</button>
+        <button class="btn secondary hidden" id="cancelEditBtn">Hủy sửa</button>
+      </div>
+      <div id="formMessage" class="message"></div>
+    </section>
+
+    <section class="panel">
+      <div class="topbar">
+        <h2>Danh sách câu nói</h2>
+        <button class="btn secondary small" id="refreshBtn">↻ Tải lại</button>
+      </div>
+      <div id="phraseList">
+        <div class="empty">Đang tải danh sách...</div>
+      </div>
+    </section>
+
+    <p class="note" style="text-align:center">
+      Mỗi lượt mở Hộp thư may mắn tốn 5 tim. Chỉ những câu nói đang bật mới được chọn ngẫu nhiên.
+    </p>
+  </main>
+</div>
+
+<script>
+const SUPABASE_URL = "https://moxoowsuenacqndqorht.supabase.co";
+const SUPABASE_KEY = "sb_publishable_zy0vTvD6wMm85VeY5fqGZw_mB-2YzJr";
+const ADMIN_FUNCTION = SUPABASE_URL + "/functions/v1/fan-admin";
+
+const $ = (id) => document.getElementById(id);
+
+let accessToken = "";
+let refreshToken = "";
+let phrases = [];
+let editingId = null;
+
+function showMessage(id, text, type = "") {
+  const el = $(id);
+  el.textContent = text;
+  el.className = "message " + type;
+}
+
+function saveSession(data) {
+  accessToken = data.access_token;
+  refreshToken = data.refresh_token;
+  sessionStorage.setItem("admin_access_token", accessToken);
+  sessionStorage.setItem("admin_refresh_token", refreshToken);
+}
+
+function clearSession() {
+  accessToken = "";
+  refreshToken = "";
+  sessionStorage.removeItem("admin_access_token");
+  sessionStorage.removeItem("admin_refresh_token");
+}
+
+function showAdmin() {
+  $("loginPanel").classList.add("hidden");
+  $("adminPanel").classList.remove("hidden");
+}
+
+function showLogin() {
+  $("adminPanel").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+}
+
+async function login(username, password) {
+  const response = await fetch(ADMIN_FUNCTION, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY
+    },
+    body: JSON.stringify({
+      action: "login",
+      username,
+      password
+    })
+  });
+
+  const data = await response.json();
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || "Đăng nhập chưa thành công.");
+  }
+  saveSession(data);
+  return data;
+}
+
+async function refreshAdminSession() {
+  if (!refreshToken) return false;
+
+  const response = await fetch(
+    SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY
+      },
+      body: JSON.stringify({ refresh_token: refreshToken })
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok || !data.access_token) {
+    clearSession();
+    return false;
+  }
+
+  saveSession(data);
+  return true;
+}
+
+async function adminRequest(payload, retry = true) {
+  const response = await fetch(ADMIN_FUNCTION, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + accessToken
+    },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await response.json();
+
+  if (response.status === 401 && retry) {
+    const refreshed = await refreshAdminSession();
+    if (refreshed) return adminRequest(payload, false);
+    clearSession();
+    showLogin();
+    throw new Error("Phiên Admin đã hết hạn. Vui lòng đăng nhập lại nhé.");
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || "Có lỗi xảy ra.");
+  }
+
+  return data;
+}
+
+function resetForm() {
+  editingId = null;
+  $("phraseInput").value = "";
+  $("formTitle").textContent = "Thêm câu nói mới";
+  $("savePhraseBtn").textContent = "Thêm câu nói";
+  $("cancelEditBtn").classList.add("hidden");
+  showMessage("formMessage", "");
+}
+
+function updateStats() {
+  const active = phrases.filter(p => p.is_active).length;
+  $("totalCount").textContent = phrases.length;
+  $("activeCount").textContent = active;
+  $("inactiveCount").textContent = phrases.length - active;
+}
+
+function renderPhrases() {
+  const list = $("phraseList");
+  list.replaceChildren();
+
+  if (!phrases.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "Chưa có câu nói nào. Admin có thể thêm câu nói đầu tiên nhé!";
+    list.appendChild(empty);
+    updateStats();
+    return;
+  }
+
+  phrases.forEach((item, index) => {
+    const card = document.createElement("div");
+    card.className = "phrase";
+
+    const status = document.createElement("span");
+    status.className = "status " + (item.is_active ? "on" : "off");
+    status.textContent = item.is_active ? "ĐANG BẬT" : "ĐANG TẮT";
+
+    const content = document.createElement("div");
+    content.className = "phrase-text";
+    content.textContent = item.phrase;
+
+    const meta = document.createElement("div");
+    meta.className = "phrase-meta";
+    meta.textContent = "Câu nói #" + (index + 1);
+
+    const actions = document.createElement("div");
+    actions.className = "phrase-actions";
+
+    const editBtn = document.createElement("button");
+    editBtn.className = "btn secondary small";
+    editBtn.textContent = "Sửa";
+    editBtn.onclick = () => {
+      editingId = item.id;
+      $("phraseInput").value = item.phrase;
+      $("formTitle").textContent = "Chỉnh sửa câu nói";
+      $("savePhraseBtn").textContent = "Lưu thay đổi";
+      $("cancelEditBtn").classList.remove("hidden");
+      showMessage("formMessage", "");
+      $("phraseInput").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.className = "btn secondary small";
+    toggleBtn.textContent = item.is_active ? "Tắt câu nói" : "Bật câu nói";
+    toggleBtn.onclick = () => togglePhrase(item);
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "btn danger small";
+    deleteBtn.textContent = "Xóa";
+    deleteBtn.onclick = () => deletePhrase(item);
+
+    actions.append(editBtn, toggleBtn, deleteBtn);
+    card.append(status, content, meta, actions);
+    list.appendChild(card);
+  });
+
+  updateStats();
+}
+
+async function loadPhrases() {
+  $("phraseList").textContent = "Đang tải danh sách...";
+  try {
+    const data = await adminRequest({ action: "list_phrases" });
+    phrases = data.phrases || [];
+    renderPhrases();
+  } catch (error) {
+    $("phraseList").textContent = error.message;
+  }
+}
+
+async function savePhrase() {
+  const phrase = $("phraseInput").value.trim();
+
+  if (!phrase) {
+    showMessage("formMessage", "Admin nhập nội dung câu nói trước nhé.", "error");
+    return;
+  }
+
+  $("savePhraseBtn").disabled = true;
+
+  try {
+    if (editingId) {
+      await adminRequest({
+        action: "edit_phrase",
+        id: editingId,
+        phrase
+      });
+      showMessage("formMessage", "Đã cập nhật câu nói thành công 💛", "success");
+    } else {
+      await adminRequest({
+        action: "add_phrase",
+        phrase
+      });
+      showMessage("formMessage", "Đã thêm câu nói mới thành công 💛", "success");
+    }
+
+    resetForm();
+    await loadPhrases();
+  } catch (error) {
+    showMessage("formMessage", error.message, "error");
+  } finally {
+    $("savePhraseBtn").disabled = false;
+  }
+}
+
+async function togglePhrase(item) {
+  const actionText = item.is_active ? "tắt" : "bật";
+  if (!confirm("Admin muốn " + actionText + " câu nói này?")) return;
+
+  try {
+    await adminRequest({
+      action: "toggle_phrase",
+      id: item.id,
+      is_active: !item.is_active
+    });
+    await loadPhrases();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function deletePhrase(item) {
+  if (!confirm("Ngừng sử dụng câu nói này? Lịch sử khách iu đã nhận vẫn được giữ lại.")) return;
+
+  try {
+    await adminRequest({
+      action: "delete_phrase",
+      id: item.id
+    });
+    await loadPhrases();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+$("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("loginBtn").disabled = true;
+  showMessage("loginMessage", "Đang kiểm tra tài khoản...");
+
+  try {
+    await login($("username").value.trim(), $("password").value);
+    $("password").value = "";
+    showAdmin();
+    await loadPhrases();
+  } catch (error) {
+    showMessage("loginMessage", error.message, "error");
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+});
+
+$("savePhraseBtn").addEventListener("click", savePhrase);
+$("cancelEditBtn").addEventListener("click", resetForm);
+$("refreshBtn").addEventListener("click", loadPhrases);
+
+$("logoutBtn").addEventListener("click", () => {
+  clearSession();
+  resetForm();
+  showLogin();
+  showMessage("loginMessage", "Admin đã đăng xuất.", "success");
+});
+
+async function restoreSession() {
+  accessToken = sessionStorage.getItem("admin_access_token") || "";
+  refreshToken = sessionStorage.getItem("admin_refresh_token") || "";
+
+  if (!accessToken || !refreshToken) return;
+
+  showAdmin();
+  await loadPhrases();
+}
+
+restoreSession();
+</script>
+</body>
+</html>
