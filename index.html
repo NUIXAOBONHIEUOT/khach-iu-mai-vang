@@ -381,6 +381,68 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:16px 0
   background:linear-gradient(135deg,#fff8de,#ffefb8);
   border:1px solid #efe0b4;
 }
+
+/* GIAN HÀNG QUÀ - CAROUSEL */
+.gift-carousel-shell{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.gift-track{
+  display:flex;
+  gap:16px;
+  width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:8px 3px 16px;
+  scroll-behavior:smooth;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:thin;
+  scrollbar-color:#e6c65e #fff8e5;
+  -webkit-overflow-scrolling:touch;
+}
+.gift-track::-webkit-scrollbar{height:6px}
+.gift-track::-webkit-scrollbar-track{
+  background:#fff8e5;
+  border-radius:99px;
+}
+.gift-track::-webkit-scrollbar-thumb{
+  background:#e6c65e;
+  border-radius:99px;
+}
+.gift-card{
+  flex:0 0 260px;
+  width:260px;
+  min-width:0;
+  margin:0!important;
+  scroll-snap-align:start;
+  display:flex;
+  flex-direction:column;
+}
+.gift-card .gift-img{
+  height:190px;
+  flex-shrink:0;
+}
+.gift-card h3{
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.gift-card .gift-description{
+  flex:1;
+  min-height:40px;
+  overflow-wrap:anywhere;
+}
+.gift-card .btn{margin-top:auto}
+.gift-nav{
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  padding:0;
+  border-radius:50%;
+  font-size:20px;
+}
 .phrase-box{
   text-align:center;
   padding:34px 24px;
@@ -566,6 +628,10 @@ footer::before{
   .top-member{padding:10px 10px}
   .hero-actions{flex-direction:column}
   .hero-actions .btn{width:100%}
+  .gift-carousel-shell{display:block}
+  .gift-track{gap:12px;padding-bottom:14px}
+  .gift-card{flex-basis:78%;width:78%}
+  .gift-nav{display:none}
 }
 </style>
 </head>
@@ -783,12 +849,12 @@ footer::before{
     </div>
 
     <p class="small" style="text-align:center;margin:14px 0 16px">
-      Mỗi lượt mở hộp tốn 5 tim. Câu nói được chọn ngẫu nhiên
+      Mỗi lượt mở hộp tốn 1 tim. Câu nói được chọn ngẫu nhiên
       và có thể trùng với lần mở trước.
     </p>
 
     <button class="btn block" id="openMailboxBtn" onclick="openMailbox()">
-      Mở hộp thư – 5 💛
+      Mở hộp thư – 1 💛
     </button>
     <div id="mailboxMessage" class="msg"></div>
   </div>
@@ -801,8 +867,20 @@ footer::before{
     <p class="small">
       Những món quà do khách iu đóng góp. Mỗi món quà có mức tim và số lượng riêng.
     </p>
-    <div id="giftList" class="grid">
-      <div class="empty">Đang tải gian hàng...</div>
+    <div class="gift-carousel-shell">
+      <button class="btn secondary gift-nav"
+        type="button"
+        onclick="scrollGiftList(-1)"
+        aria-label="Lướt sang trái">‹</button>
+
+      <div id="giftList" class="gift-track">
+        <div class="empty">Đang tải gian hàng...</div>
+      </div>
+
+      <button class="btn secondary gift-nav"
+        type="button"
+        onclick="scrollGiftList(1)"
+        aria-label="Lướt sang phải">›</button>
     </div>
   </div>
 
@@ -911,8 +989,8 @@ footer::before{
     <div class="card">
       <h3>4. Sử dụng tim</h3>
       <p class="small">
-        Khách iu có thể dùng tim để mở Hộp thư may mắn
-        hoặc đổi các món quà đang có trong gian hàng.
+        Khách iu chỉ cần 1 tim để mở Hộp thư may mắn
+        hoặc dùng tim để đổi các món quà đang có trong gian hàng.
       </p>
     </div>
 
@@ -1372,7 +1450,7 @@ async function openMailbox(){
 
     message(
       "mailboxMessage",
-      `Đã dùng 5 tim. Khách iu còn ${data.remaining_hearts} tim nhé!`,
+      `Đã dùng 1 tim. Khách iu còn ${data.remaining_hearts} tim nhé!`,
       "success"
     );
 
@@ -1386,6 +1464,16 @@ async function openMailbox(){
 }
 
 /* ================= GIAN HÀNG QUÀ ================= */
+function scrollGiftList(direction){
+  const box=$("giftList");
+  if(!box) return;
+
+  box.scrollBy({
+    left:direction*(box.clientWidth*0.8),
+    behavior:"smooth"
+  });
+}
+
 function renderGifts(){
   const box=$("giftList");
   box.replaceChildren();
@@ -1394,13 +1482,13 @@ function renderGifts(){
 
   if(!gifts.length){
     box.innerHTML=
-      '<div class="empty">Chưa có món quà nào được duyệt. Khách iu quay lại sau nhé!</div>';
+      '<div class="empty" style="width:100%;flex:0 0 100%">Chưa có món quà nào được duyệt. Khách iu quay lại sau nhé!</div>';
     return;
   }
 
   gifts.forEach(gift=>{
     const div=document.createElement("div");
-    div.className="card";
+    div.className="card gift-card";
 
     const img=gift.image_url
       ? `<img class="gift-img" src="${escapeHTML(gift.image_url)}" alt="Ảnh ${escapeHTML(gift.name)}">`
@@ -1409,7 +1497,7 @@ function renderGifts(){
     div.innerHTML=`
       ${img}
       <h3 style="margin-top:14px">${escapeHTML(gift.name)}</h3>
-      <p class="small">${escapeHTML(gift.description || "")}</p>
+      <p class="small gift-description">${escapeHTML(gift.description || "")}</p>
       <p style="margin:12px 0">
         <strong style="color:#986811;font-size:16px">${Number(gift.heart_price)||0} 💛</strong>
         <span class="small"> · Còn ${Number(gift.quantity)||0} phần</span>
