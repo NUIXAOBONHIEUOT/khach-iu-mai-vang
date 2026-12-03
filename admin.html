@@ -242,7 +242,7 @@ tr:last-child td{border-bottom:0}
         <h2 style="margin:0">Danh sách thành viên đổi quà</h2>
         <div class="row auto">
           <button class="secondary" id="reloadOrders">Tải lại</button>
-          <button class="secondary" id="exportOrdersCsv">Xuất tất cả người đổi & chủ quà (CSV)</button>
+          <button class="secondary" id="exportOrdersCsv">Xuất tất cả người đổi &amp; chủ quà (CSV)</button>
         </div>
       </div>
       <div class="row" style="margin-top:10px">
@@ -259,7 +259,7 @@ tr:last-child td{border-bottom:0}
       </div>
       <div id="ordersStatus"></div>
       <div id="orderList"></div>
-      <p class="muted">Bấm "Xem lịch sử & bill vote" để kiểm tra tính hợp lệ của người đổi. Khi bấm "Duyệt đơn", hệ thống sẽ tạo sẵn mẫu email thông tin người nhận để gửi cho chủ quà.</p>
+      <p class="muted">Bấm "Xem lịch sử &amp; bill vote" để kiểm tra tính hợp lệ của người đổi. Khi bấm "Duyệt đơn", hệ thống sẽ tạo sẵn mẫu email thông tin người nhận để gửi cho chủ quà.</p>
     </section>
 
     <!-- F. QUẢN LÝ DONATE -->
@@ -710,4 +710,751 @@ tr:last-child td{border-bottom:0}
       const wrap = document.createElement("div");
 
       const summary = document.createElement("p");
-      summary.inner
+      summary.innerHTML = `<b>Tổng vote:</b> ${fmtNum(m.total_votes)} · <b>Số dư tim:</b> ${fmtNum(m.hearts_balance ?? m.hearts)} 💛 · <b>Ngày tham gia:</b> ${fmtDate(m.created_at)}`;
+      wrap.appendChild(summary);
+
+      const hVotes = document.createElement("h3");
+      hVotes.textContent = `Lịch sử gửi bill vote (${votes.length})`;
+      wrap.appendChild(hVotes);
+
+      if (!votes.length) {
+        const p = document.createElement("p");
+        p.className = "muted";
+        p.textContent = "Chưa có bill vote nào.";
+        wrap.appendChild(p);
+      } else {
+        votes.forEach(v => {
+          const box = document.createElement("div");
+          box.className = "item";
+          const line = document.createElement("div");
+          line.className = "row between auto";
+          line.innerHTML = `<span><b>+${fmtNum(v.vote_count)} vote</b> (${v.vote_date || "-"}) · Gửi lúc: ${fmtDate(v.created_at)}</span>`;
+          line.appendChild(makeBadge(v.status || "approved"));
+          box.appendChild(line);
+
+          if (v.proof_url) {
+            const btn = document.createElement("button");
+            btn.className = "secondary sm";
+            btn.style.marginTop = "6px";
+            btn.textContent = "Xem ảnh bill";
+            btn.onclick = () => openImagePreview(v.proof_url, `Bill vote (${v.vote_date || ""}) – ${nickname || ""}`);
+            box.appendChild(btn);
+          }
+          wrap.appendChild(box);
+        });
+      }
+
+      const hOrders = document.createElement("h3");
+      hOrders.textContent = `Lịch sử đổi quà (${orders.length})`;
+      wrap.appendChild(hOrders);
+
+      if (!orders.length) {
+        const p = document.createElement("p");
+        p.className = "muted";
+        p.textContent = "Chưa có đơn đổi quà nào.";
+        wrap.appendChild(p);
+      } else {
+        orders.forEach(o => {
+          const box = document.createElement("div");
+          box.className = "item";
+          box.innerHTML = `<b>${o.gift_title || "Quà tặng"}</b> (${fmtNum(o.hearts_spent)} 💛) – Trạng thái: ${statusLabel(o.status)}<br><span class="muted">${fmtDate(o.created_at)}</span>`;
+          wrap.appendChild(box);
+        });
+      }
+
+      $("modalMemberBody").innerHTML = "";
+      $("modalMemberBody").appendChild(wrap);
+    } catch (e) {
+      $("modalMemberBody").innerHTML = `<div class="status error">Không tải được chi tiết: ${e.message}</div>`;
+    }
+  }
+  $("closeMemberModal").onclick = () => $("memberModal").classList.add("hidden");
+  $("memberModal").onclick = e => { if (e.target === $("memberModal")) $("memberModal").classList.add("hidden"); };
+
+  // ==========================================
+  // D. QUẢN LÝ QUÀ ĐÓNG GÓP (GA)
+  // ==========================================
+  function extractDonorInfo(obj) {
+    const donor = obj.donor || {};
+    return {
+      name: obj.donor_name || obj.owner_name || donor.name || donor.nickname || "-",
+      email: obj.donor_email || obj.owner_email || obj.email || donor.email || "Chưa có email",
+      contact: obj.donor_contact || obj.donor_phone || obj.contact || donor.contact || donor.phone || "-"
+    };
+  }
+
+  async function loadGifts() {
+    const status = $("giftsStatus"), list = $("giftList");
+    list.textContent = "Đang tải danh sách quà...";
+    clearStatus(status);
+    try {
+      const data = await request(FAN_ADMIN, { action: "list_gifts" }, true);
+      giftsCache = data.gifts || data.rows || [];
+      renderGifts();
+    } catch (e) {
+      list.textContent = "";
+      showStatus(status, "Không tải được danh sách quà: " + e.message);
+    }
+  }
+
+  function renderGifts() {
+    const list = $("giftList");
+    const filter = $("giftStatusFilter").value;
+    const filtered = giftsCache.filter(g => filter === "all" || (g.status || "pending") === filter);
+    list.innerHTML = "";
+
+    if (!filtered.length) {
+      list.textContent = "Không có quà đóng góp nào phù hợp.";
+      return;
+    }
+
+    filtered.forEach(g => {
+      const donor = extractDonorInfo(g);
+      const box = document.createElement("div");
+      box.className = "item" + (g.image_url ? " media-card" : "");
+
+      const info = document.createElement("div");
+      const head = document.createElement("div");
+      head.className = "row between auto";
+      const title = document.createElement("b");
+      title.textContent = `${g.title || "Quà tặng"} (${fmtNum(g.hearts_cost)} 💛)`;
+      head.append(title, makeBadge(g.status || "pending"));
+
+      const meta = document.createElement("p");
+      meta.innerHTML =
+        `<b>Người tặng:</b> ${donor.name} · <b>Email:</b> <span style="color:#8a6100;font-weight:700">${donor.email}</span> · <b>SĐT/LH:</b> ${donor.contact}<br>` +
+        `<b>Số lượng:</b> còn ${fmtNum(g.remaining_qty ?? g.quantity)} / ${fmtNum(g.quantity)} · <b>Phí ship:</b> ${shipLabel(g.shipping_payer)}<br>` +
+        `<b>Mô tả:</b> ${g.description || "Không có mô tả"}<br>` +
+        `<b>Ngày gửi:</b> ${fmtDate(g.created_at)}`;
+
+      const note = document.createElement("textarea");
+      note.rows = 2;
+      note.placeholder = "Ghi chú Admin (lý do từ chối / lưu ý)...";
+      note.value = g.admin_note || "";
+
+      const actions = document.createElement("div");
+      actions.className = "row auto";
+      actions.style.marginTop = "8px";
+
+      const statuses = [
+        { st: "active", label: "Duyệt & Mở đổi", cls: "ok-btn" },
+        { st: "hidden", label: "Ẩn quà", cls: "secondary" },
+        { st: "sold_out", label: "Đánh dấu hết quà", cls: "secondary" },
+        { st: "rejected", label: "Từ chối", cls: "danger" }
+      ];
+      statuses.forEach(s => {
+        if ((g.status || "pending") === s.st) return;
+        const btn = document.createElement("button");
+        btn.className = s.cls + " sm";
+        btn.textContent = s.label;
+        btn.onclick = () => updateGift(g.id, s.st, note.value, btn);
+        actions.appendChild(btn);
+      });
+
+      info.append(head, meta, note, actions);
+      box.appendChild(info);
+
+      if (g.image_url) {
+        const img = document.createElement("img");
+        img.src = g.image_url;
+        img.alt = g.title || "Ảnh quà tặng";
+        img.onclick = () => openImagePreview(g.image_url, g.title || "Ảnh quà đóng góp");
+        box.appendChild(img);
+      }
+      list.appendChild(box);
+    });
+  }
+
+  async function updateGift(id, status, admin_note, btnEl) {
+    if (btnEl) btnEl.disabled = true;
+    clearStatus($("giftsStatus"));
+    try {
+      await requestFallback(FAN_ADMIN, [
+        { action: "update_gift", id, gift_id: id, status, admin_note },
+        { action: "review_gift", id, gift_id: id, status, admin_note },
+        { action: "approve_gift", id, gift_id: id, status, admin_note }
+      ], true);
+      showStatus($("giftsStatus"), "Đã cập nhật trạng thái quà thành công.", true);
+      await loadGifts();
+    } catch (e) {
+      showStatus($("giftsStatus"), "Cập nhật quà thất bại: " + e.message);
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  }
+  $("reloadGifts").onclick = loadGifts;
+  $("giftStatusFilter").onchange = renderGifts;
+
+  // ==========================================
+  // E. DANH SÁCH ĐỔI QUÀ
+  // ==========================================
+  function enrichOrderWithGift(o) {
+    const gift = giftsCache.find(g => g.id === o.gift_id) || o.gift || {};
+    const donor = extractDonorInfo({ ...gift, ...o });
+    return {
+      ...o,
+      _giftTitle: o.gift_title || gift.title || "Quà tặng",
+      _donorName: donor.name,
+      _donorEmail: donor.email,
+      _donorContact: donor.contact,
+      _shipPayer: o.shipping_payer || gift.shipping_payer || "recipient_pays"
+    };
+  }
+
+  function buildDonorEmailText(ord) {
+    const subject = `[Khách iu – Hái Mai Cho Bùi Công Nam] Thông tin người nhận quà: ${ord._giftTitle}`;
+    const body =
+`Chào ${ord._donorName !== "-" ? ord._donorName : "bạn"},
+
+Cảm ơn bạn đã đóng góp phần quà "${ord._giftTitle}" cho project Hái Mai Cho Bùi Công Nam!
+Hiện đã có thành viên đổi quà hợp lệ. Admin gửi bạn thông tin người nhận để tiến hành gửi quà nhé:
+
+- Tên quà: ${ord._giftTitle}
+- Họ tên người nhận: ${ord.recipient_name || "-"}
+- Số điện thoại: ${ord.recipient_phone || "-"}
+- Địa chỉ nhận hàng: ${ord.recipient_address || "-"}
+- Hình thức phí ship: ${shipLabel(ord._shipPayer)}
+${ord.admin_note ? `- Ghi chú thêm: ${ord.admin_note}\n` : ""}
+Khi gửi hàng xong, bạn phản hồi lại email này (kèm mã vận đơn nếu có) giúp team nha.
+Trân trọng cảm ơn bạn rất nhiều! 💛`;
+    return { subject, body };
+  }
+
+  async function loadOrders() {
+    const status = $("ordersStatus"), list = $("orderList");
+    list.textContent = "Đang tải danh sách đổi quà...";
+    clearStatus(status);
+    try {
+      const promises = [request(FAN_ADMIN, { action: "list_orders" }, true)];
+      if (!giftsCache.length) {
+        promises.push(request(FAN_ADMIN, { action: "list_gifts" }, true).catch(() => ({ gifts: [] })));
+      }
+      const [ordData, giftData] = await Promise.all(promises);
+      if (giftData) giftsCache = giftData.gifts || giftData.rows || [];
+      ordersCache = (ordData.orders || ordData.rows || []).map(enrichOrderWithGift);
+      renderOrders();
+    } catch (e) {
+      list.textContent = "";
+      showStatus(status, "Không tải được danh sách đổi quà: " + e.message);
+    }
+  }
+
+  function renderOrders() {
+    const list = $("orderList");
+    const q = $("orderSearch").value.trim().toLowerCase();
+    const stFilter = $("orderStatusFilter").value;
+
+    const filtered = ordersCache.filter(o => {
+      const st = o.status || "pending";
+      const matchSt = stFilter === "all" || (stFilter === "rejected" ? (st === "rejected" || st === "cancelled") : st === stFilter);
+      if (!matchSt) return false;
+      if (!q) return true;
+      const hay = [o._giftTitle, o.member_nickname, o.recipient_name, o.recipient_phone, o.recipient_address, o._donorName, o._donorEmail]
+        .filter(Boolean).join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    list.innerHTML = "";
+    if (!filtered.length) {
+      list.textContent = "Chưa có đơn đổi quà nào phù hợp.";
+      return;
+    }
+
+    filtered.forEach(o => {
+      const box = document.createElement("div");
+      box.className = "item";
+
+      const head = document.createElement("div");
+      head.className = "row between auto";
+      const title = document.createElement("b");
+      title.textContent = `${o._giftTitle} · Người đổi: ${o.member_nickname || "-"} (${fmtNum(o.hearts_spent)} 💛)`;
+      head.append(title, makeBadge(o.status || "pending"));
+
+      const detail = document.createElement("p");
+      detail.innerHTML =
+        `<b>Người nhận:</b> ${o.recipient_name || "-"} · <b>SĐT:</b> ${o.recipient_phone || "-"}<br>` +
+        `<b>Địa chỉ:</b> ${o.recipient_address || "-"}<br>` +
+        `<b>Bên tặng quà:</b> ${o._donorName} · <b>Email chủ quà:</b> <span style="color:#8a6100;font-weight:700">${o._donorEmail}</span> · <b>Ship:</b> ${shipLabel(o._shipPayer)}<br>` +
+        `<b>Thời gian đổi:</b> ${fmtDate(o.created_at)}`;
+
+      const note = document.createElement("textarea");
+      note.rows = 2;
+      note.placeholder = "Ghi chú vận đơn / liên hệ chủ quà...";
+      note.value = o.admin_note || "";
+
+      const actions = document.createElement("div");
+      actions.className = "row auto";
+      actions.style.marginTop = "8px";
+
+      // Link/nút xem lịch sử vote của người đổi quà
+      const inspectBtn = document.createElement("button");
+      inspectBtn.className = "secondary sm";
+      inspectBtn.textContent = "🔍 Xem lịch sử & bill vote";
+      inspectBtn.onclick = () => openMemberDetail(o.member_id, o.member_nickname);
+      actions.appendChild(inspectBtn);
+
+      // Các nút duyệt & cập nhật trạng thái đơn
+      const orderSteps = [
+        { st: "approved", label: "✓ Duyệt đơn", cls: "ok-btn" },
+        { st: "contacted", label: "Đã báo chủ quà", cls: "secondary" },
+        { st: "shipping", label: "Đang giao", cls: "secondary" },
+        { st: "completed", label: "Hoàn tất", cls: "ok-btn" },
+        { st: "rejected", label: "Từ chối / Hủy", cls: "danger" }
+      ];
+      orderSteps.forEach(s => {
+        if ((o.status || "pending") === s.st) return;
+        const btn = document.createElement("button");
+        btn.className = s.cls + " sm";
+        btn.textContent = s.label;
+        btn.onclick = () => updateOrder(o.id, s.st, note.value, btn);
+        actions.appendChild(btn);
+      });
+
+      box.append(head, detail, note, actions);
+
+      // Khung gửi email thông tin người nhận cho bên người tặng (hiện ngay khi đơn đã duyệt hoặc bấm duyệt)
+      const isApprovedFlow = ["approved", "contacted", "shipping", "completed"].includes(o.status);
+      const emailSection = document.createElement("div");
+      emailSection.className = "email-box" + (isApprovedFlow ? "" : " hidden");
+
+      const { subject, body } = buildDonorEmailText({ ...o, admin_note: note.value });
+      const hasValidEmail = o._donorEmail && o._donorEmail.includes("@");
+      const mailtoHref = hasValidEmail
+        ? `mailto:${encodeURIComponent(o._donorEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+        : "#";
+
+      emailSection.innerHTML = `
+        <h4>✉️ Gửi email thông tin người nhận cho bên người tặng (${o._donorEmail})</h4>
+        <textarea rows="5" readonly style="background:#fff;font-size:12px">${body}</textarea>
+      `;
+      const emailActions = document.createElement("div");
+      emailActions.className = "row auto";
+      emailActions.style.marginTop = "8px";
+
+      if (hasValidEmail) {
+        const sendLink = document.createElement("a");
+        sendLink.className = "btn-link ok-btn sm";
+        sendLink.href = mailtoHref;
+        sendLink.target = "_blank";
+        sendLink.textContent = "Gửi Email ngay cho người tặng";
+        emailActions.appendChild(sendLink);
+      }
+
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "secondary sm";
+      copyBtn.textContent = "Copy nội dung email";
+      copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(`Người nhận email: ${o._donorEmail}\nTiêu đề: ${subject}\n\n${body}`);
+          copyBtn.textContent = "✓ Đã copy!";
+          setTimeout(() => copyBtn.textContent = "Copy nội dung email", 2000);
+        } catch {
+          showStatus($("ordersStatus"), "Không tự copy được, bạn bôi đen khung chữ để copy nhé.");
+        }
+      };
+      emailActions.appendChild(copyBtn);
+      emailSection.appendChild(emailActions);
+      box.appendChild(emailSection);
+
+      list.appendChild(box);
+    });
+  }
+
+  async function updateOrder(id, status, admin_note, btnEl) {
+    if (btnEl) btnEl.disabled = true;
+    clearStatus($("ordersStatus"));
+    try {
+      await requestFallback(FAN_ADMIN, [
+        { action: "update_order", id, order_id: id, status, admin_note },
+        { action: "review_order", id, order_id: id, status, admin_note }
+      ], true);
+      const msg = status === "approved"
+        ? "Đã duyệt đơn! Khung gửi email thông tin người nhận cho chủ quà đã sẵn sàng bên dưới."
+        : "Đã cập nhật trạng thái đơn đổi quà.";
+      showStatus($("ordersStatus"), msg, true);
+      await loadOrders();
+    } catch (e) {
+      showStatus($("ordersStatus"), "Cập nhật đơn thất bại: " + e.message);
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  }
+  $("reloadOrders").onclick = loadOrders;
+  $("orderSearch").oninput = renderOrders;
+  $("orderStatusFilter").onchange = renderOrders;
+
+  $("exportOrdersCsv").onclick = () => {
+    if (!ordersCache.length) {
+      showStatus($("ordersStatus"), "Không có dữ liệu đơn đổi quà để xuất.");
+      return;
+    }
+    const headers = [
+      "ID Đơn", "Tên Quà", "Nickname Người Đổi", "Tim Đã Đổi",
+      "Tên Người Nhận", "SĐT Người Nhận", "Địa Chỉ Người Nhận",
+      "Tên Người Tặng Quà", "Email Người Tặng Quà", "Liên Hệ Người Tặng",
+      "Bên Trả Ship", "Trạng Thái Đơn", "Ghi Chú Admin", "Thời Gian Đổi"
+    ];
+    const keys = [
+      "id", "_giftTitle", "member_nickname", "hearts_spent",
+      "recipient_name", "recipient_phone", "recipient_address",
+      "_donorName", "_donorEmail", "_donorContact",
+      "_shipPayer", "status", "admin_note", "created_at"
+    ];
+    const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const rows = ordersCache.map(o => keys.map(k => {
+      if (k === "_shipPayer") return esc(shipLabel(o[k]));
+      return esc(o[k]);
+    }).join(","));
+    const csv = "\uFEFF" + [headers.map(esc).join(","), ...rows].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "khach-iu-danh-sach-doi-qua-va-chu-qua.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  // ==========================================
+  // F. QUẢN LÝ DONATE
+  // ==========================================
+  async function loadDonations() {
+    const list = $("donationList"), status = $("donationsStatus");
+    list.textContent = "Đang tải danh sách Donate...";
+    clearStatus(status);
+    try {
+      const data = await request(DONATE_API, { action: "admin_list" }, true);
+      donationsCache = Array.isArray(data.rows) ? data.rows : (Array.isArray(data.donations) ? data.donations : (Array.isArray(data.data) ? data.data : []));
+      renderDonations();
+    } catch (e) {
+      list.textContent = "";
+      showStatus(status, "Không tải được Donate: " + e.message);
+    }
+  }
+
+  function renderDonations() {
+    const list = $("donationList");
+    const filter = $("donateStatusFilter").value;
+
+    let sumApproved = 0, sumPending = 0, sumRejected = 0;
+    donationsCache.forEach(d => {
+      const amt = Number(d.amount) || 0;
+      if (d.status === "approved") sumApproved += amt;
+      else if (d.status === "rejected") sumRejected += amt;
+      else sumPending += amt;
+    });
+    $("donateApprovedSum").textContent = fmtMoney(sumApproved);
+    $("donatePendingSum").textContent = fmtMoney(sumPending);
+    $("donateRejectedSum").textContent = fmtMoney(sumRejected);
+
+    const filtered = donationsCache.filter(d => filter === "all" || (d.status || "pending") === filter);
+    list.innerHTML = "";
+    if (!filtered.length) {
+      list.textContent = "Chưa có khoản Donate nào phù hợp.";
+      return;
+    }
+
+    filtered.forEach(d => {
+      const box = document.createElement("div");
+      box.className = "item media-card";
+
+      const info = document.createElement("div");
+      const head = document.createElement("div");
+      head.className = "row between auto";
+      const title = document.createElement("b");
+      title.textContent = `${d.nickname || "Khách iu"} · ${fmtMoney(d.amount)}`;
+      head.append(title, makeBadge(d.status || "pending"));
+
+      const detail = document.createElement("p");
+      detail.textContent =
+        `Email: ${d.email || "-"} · ${d.is_anonymous ? "Ẩn danh" : "Hiện tên"}\n` +
+        `Lời nhắn: ${d.message || "Không có"}\n` +
+        `Ngày gửi: ${fmtDate(d.created_at)}`;
+
+      const note = document.createElement("textarea");
+      note.rows = 2;
+      note.placeholder = "Ghi chú Admin";
+      note.value = d.admin_note || "";
+
+      const actions = document.createElement("div");
+      actions.className = "row auto";
+      actions.style.marginTop = "8px";
+      const approve = document.createElement("button");
+      approve.className = "ok-btn sm";
+      approve.textContent = "Duyệt";
+      approve.onclick = () => updateDonation(d.id, "approved", note.value);
+
+      const reject = document.createElement("button");
+      reject.className = "danger sm";
+      reject.textContent = "Từ chối";
+      reject.onclick = () => updateDonation(d.id, "rejected", note.value);
+
+      actions.append(approve, reject);
+      info.append(head, detail, note, actions);
+      box.appendChild(info);
+
+      if (d.receipt_url) {
+        const img = document.createElement("img");
+        img.src = d.receipt_url;
+        img.alt = "Ảnh minh chứng chuyển khoản";
+        img.onclick = () => openImagePreview(d.receipt_url, "Minh chứng Donate – " + (d.nickname || "Khách iu"));
+        box.appendChild(img);
+      } else {
+        const no = document.createElement("div");
+        no.className = "muted";
+        no.textContent = "Không có ảnh minh chứng";
+        box.appendChild(no);
+      }
+      list.appendChild(box);
+    });
+  }
+
+  async function updateDonation(id, status, admin_note) {
+    try {
+      await request(DONATE_API, { action: "admin_update", id, status, admin_note }, true);
+      showStatus($("donationsStatus"), "Đã cập nhật trạng thái Donate.", true);
+      loadDonations();
+    } catch (e) {
+      showStatus($("donationsStatus"), "Cập nhật thất bại: " + e.message);
+    }
+  }
+  $("reloadDonations").onclick = loadDonations;
+  $("donateStatusFilter").onchange = renderDonations;
+  $("exportCsv").onclick = () => {
+    if (!donationsCache.length) {
+      showStatus($("donationsStatus"), "Không có dữ liệu để xuất.");
+      return;
+    }
+    const cols = ["id", "nickname", "email", "amount", "is_anonymous", "status", "admin_note", "created_at"];
+    const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const csv = "\uFEFF" + [cols.join(","), ...donationsCache.map(d => cols.map(k => esc(d[k])).join(","))].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "khach-iu-donations.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  // ==========================================
+  // G. HỘP THƯ MAY MẮN
+  // ==========================================
+  async function loadPhrases() {
+    const list = $("phraseList"), status = $("phrasesStatus");
+    list.textContent = "Đang tải...";
+    clearStatus(status);
+    try {
+      const data = await request(FAN_ADMIN, { action: "list_phrases" }, true);
+      list.innerHTML = "";
+      (data.phrases || []).forEach(p => {
+        const box = document.createElement("div");
+        box.className = "item";
+
+        const text = document.createElement("p");
+        text.textContent = p.phrase;
+
+        const row = document.createElement("div");
+        row.className = "row between auto";
+        const state = document.createElement("span");
+        state.className = "badge " + (p.is_active ? "active" : "hidden");
+        state.textContent = p.is_active ? "Đang bật" : "Đang tắt";
+
+        const actions = document.createElement("div");
+        actions.className = "row auto";
+
+        const edit = document.createElement("button");
+        edit.className = "secondary sm";
+        edit.textContent = "Sửa";
+        edit.onclick = async () => {
+          const value = prompt("Chỉnh sửa câu nói:", p.phrase);
+          if (value === null || !value.trim()) return;
+          try {
+            await request(FAN_ADMIN, { action: "edit_phrase", id: p.id, phrase: value.trim() }, true);
+            loadPhrases();
+          } catch (e) { showStatus(status, e.message); }
+        };
+
+        const toggle = document.createElement("button");
+        toggle.className = "secondary sm";
+        toggle.textContent = p.is_active ? "Tắt" : "Bật";
+        toggle.onclick = async () => {
+          try {
+            await request(FAN_ADMIN, { action: "toggle_phrase", id: p.id, is_active: !p.is_active }, true);
+            loadPhrases();
+          } catch (e) { showStatus(status, e.message); }
+        };
+
+        const del = document.createElement("button");
+        del.className = "danger sm";
+        del.textContent = "Xóa (tắt)";
+        del.onclick = async () => {
+          if (!confirm("Tắt câu nói này?")) return;
+          try {
+            await request(FAN_ADMIN, { action: "delete_phrase", id: p.id }, true);
+            loadPhrases();
+          } catch (e) { showStatus(status, e.message); }
+        };
+
+        actions.append(edit, toggle, del);
+        row.append(state, actions);
+        box.append(text, row);
+        list.appendChild(box);
+      });
+      if (!(data.phrases || []).length) list.textContent = "Chưa có câu nói nào.";
+    } catch (e) {
+      list.textContent = "";
+      showStatus(status, "Không tải được câu nói: " + e.message);
+    }
+  }
+  $("reloadPhrases").onclick = loadPhrases;
+  $("addPhrase").onclick = async () => {
+    const phrase = $("newPhrase").value.trim();
+    if (!phrase) {
+      showStatus($("phrasesStatus"), "Vui lòng nhập câu nói trước nha.");
+      return;
+    }
+    try {
+      await request(FAN_ADMIN, { action: "add_phrase", phrase }, true);
+      $("newPhrase").value = "";
+      showStatus($("phrasesStatus"), "Đã thêm câu nói.", true);
+      loadPhrases();
+    } catch (e) {
+      showStatus($("phrasesStatus"), "Không thêm được: " + e.message);
+    }
+  };
+
+  // ==========================================
+  // H. HOẠT ĐỘNG CỘNG ĐỒNG
+  // ==========================================
+  async function loadActivities() {
+    const status = $("activitiesStatus"), list = $("activityAdminList");
+    list.textContent = "Đang tải danh sách hoạt động...";
+    clearStatus(status);
+    try {
+      const data = await request(FAN_ADMIN, { action: "list_activities" }, true);
+      activitiesCache = data.activities || data.rows || [];
+      renderActivities();
+    } catch (e) {
+      list.textContent = "";
+      showStatus(status, "Không tải được hoạt động: " + e.message);
+    }
+  }
+
+  function renderActivities() {
+    const list = $("activityAdminList");
+    const filter = $("activityStatusFilter").value;
+    const filtered = activitiesCache.filter(a => filter === "all" || (a.status || "pending") === filter);
+    list.innerHTML = "";
+
+    if (!filtered.length) {
+      list.textContent = "Không có hoạt động nào phù hợp.";
+      return;
+    }
+
+    filtered.forEach(a => {
+      const box = document.createElement("div");
+      box.className = "item" + (a.image_url ? " media-card" : "");
+
+      const info = document.createElement("div");
+      const head = document.createElement("div");
+      head.className = "row between auto";
+      const title = document.createElement("b");
+      title.textContent = a.title || "Hoạt động cộng đồng";
+      head.append(title, makeBadge(a.status || "pending"));
+
+      const meta = document.createElement("p");
+      meta.textContent =
+        `Người đăng: ${a.author_name || a.nickname || a.creator_name || "-"} · Thời gian diễn ra: ${a.event_date || a.date || "-"}\n` +
+        `Địa điểm / Link: ${a.location || a.link || a.url || "-"}\n` +
+        `Nội dung: ${a.description || a.content || "-"}\n` +
+        `Ngày gửi: ${fmtDate(a.created_at)}`;
+
+      const note = document.createElement("textarea");
+      note.rows = 2;
+      note.placeholder = "Ghi chú Admin (nếu có)...";
+      note.value = a.admin_note || "";
+
+      const actions = document.createElement("div");
+      actions.className = "row auto";
+      actions.style.marginTop = "8px";
+
+      const actSteps = [
+        { st: "approved", label: "✓ Duyệt hiển thị", cls: "ok-btn" },
+        { st: "hidden", label: "Ẩn", cls: "secondary" },
+        { st: "rejected", label: "Từ chối", cls: "danger" }
+      ];
+      actSteps.forEach(s => {
+        if ((a.status || "pending") === s.st) return;
+        const btn = document.createElement("button");
+        btn.className = s.cls + " sm";
+        btn.textContent = s.label;
+        btn.onclick = () => updateActivity(a.id, s.st, note.value, btn);
+        actions.appendChild(btn);
+      });
+
+      info.append(head, meta, note, actions);
+      box.appendChild(info);
+
+      if (a.image_url) {
+        const img = document.createElement("img");
+        img.src = a.image_url;
+        img.alt = a.title || "Ảnh hoạt động";
+        img.onclick = () => openImagePreview(a.image_url, a.title || "Ảnh hoạt động");
+        box.appendChild(img);
+      }
+      list.appendChild(box);
+    });
+  }
+
+  async function updateActivity(id, status, admin_note, btnEl) {
+    if (btnEl) btnEl.disabled = true;
+    clearStatus($("activitiesStatus"));
+    try {
+      await requestFallback(FAN_ADMIN, [
+        { action: "update_activity", id, activity_id: id, status, admin_note },
+        { action: "review_activity", id, activity_id: id, status, admin_note },
+        { action: "approve_activity", id, activity_id: id, status, admin_note }
+      ], true);
+      showStatus($("activitiesStatus"), "Đã cập nhật trạng thái hoạt động thành công.", true);
+      await loadActivities();
+    } catch (e) {
+      showStatus($("activitiesStatus"), "Cập nhật hoạt động thất bại: " + e.message);
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  }
+  $("reloadActivities").onclick = loadActivities;
+  $("activityStatusFilter").onchange = renderActivities;
+
+  // ==========================================
+  // CHUYỂN TAB & KHÔI PHỤC PHIÊN ĐĂNG NHẬP
+  // ==========================================
+  const TAB_LOADERS = {
+    overview: loadOverview,
+    votes: loadVotes,
+    members: loadMembers,
+    gifts: loadGifts,
+    orders: loadOrders,
+    donations: loadDonations,
+    phrases: loadPhrases,
+    activities: loadActivities
+  };
+
+  document.querySelectorAll("#tabNav [data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll("#tabNav [data-tab]").forEach(b => b.classList.toggle("active", b === btn));
+      Object.keys(TAB_LOADERS).forEach(k => {
+        const panel = $(k + "Tab");
+        if (panel) panel.classList.toggle("hidden", k !== tab);
+      });
+      if (TAB_LOADERS[tab]) TAB_LOADERS[tab]();
+    });
+  });
+
+  if (token) {
+    setLoggedIn("Admin");
+  }
+})();
+</script>
+</body>
+</html>
