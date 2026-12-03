@@ -858,6 +858,33 @@ footer::before{
   .hero-actions{justify-content:center}
   .dual-boards{grid-template-columns:1fr}
 }
+
+}
+  /* Fix tràn thông tin chuyển khoản trên điện thoại */
+.transfer-info,
+.bank-info,
+.bank-transfer-info {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.transfer-info *,
+.bank-info *,
+.bank-transfer-info * {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.transfer-info input,
+.bank-info input,
+.bank-transfer-info input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 @media(max-width:650px){
   .donate-qr-grid{grid-template-columns:1fr}
