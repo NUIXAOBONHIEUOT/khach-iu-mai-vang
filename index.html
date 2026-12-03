@@ -1497,15 +1497,17 @@ function showGiftAlert(htmlContent,type="error"){
   box.className="alert-banner "+type;
 }
 
+
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&",
-    "<":"<",
-    ">":">",
-    '"':""",
-    "'":"'"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   }[ch]));
 }
+
 
 function shippingText(code){
   if(code==="donor_pays") return "🚚 Người gửi trả ship";
