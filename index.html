@@ -2254,6 +2254,7 @@ $("giftSubmitForm").addEventListener("submit",async e=>{
     form.append("heart_price",$("giftPrice").value);
     form.append("quantity",$("giftQuantity").value);
     form.append("ga_email",$("giftEmail").value.trim());
+    form.append("donor_phone",$("giftPhone").value.trim());
     form.append("shipping_option",chosenShipping);
     form.append("shipping_choice",chosenShipping);
     form.append("image",file);
