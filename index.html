@@ -220,7 +220,6 @@ p{line-height:1.65}
   overflow:hidden;
   box-shadow:0 14px 36px rgba(186, 141, 32, 0.12);
 }
-/* Trang trí trái tim vàng nền Hero */
 .hero::before{
   content:"💛";
   position:absolute;
@@ -356,6 +355,19 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:16px 0
   font-weight:700;
   margin-bottom:8px;
 }
+.ship-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  border-radius:10px;
+  padding:6px 10px;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:12px;
+  background:#fff8e1;
+  color:#7c560d;
+  border:1px solid #ebd594;
+}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .tabs button{border:1px solid var(--line);border-radius:25px;padding:9px 14px;background:white;color:var(--brown);font-size:13px;font-weight:600}
 .tabs button.active{background:var(--gold-light);border-color:var(--gold)}
@@ -373,6 +385,24 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:16px 0
 .msg{font-size:13.5px;margin-top:12px;line-height:1.6;font-weight:500}
 .msg.error{color:var(--red)}
 .msg.success{color:var(--green)}
+.alert-banner{
+  padding:12px 15px;
+  border-radius:12px;
+  font-size:13.5px;
+  font-weight:600;
+  margin-bottom:14px;
+  line-height:1.5;
+}
+.alert-banner.error{
+  background:#fbeae8;
+  border:1px solid #ecc9c4;
+  color:var(--red);
+}
+.alert-banner.success{
+  background:#e8f6ed;
+  border:1px solid #bfe2cb;
+  color:var(--green);
+}
 .gift-img{
   width:100%;
   height:190px;
@@ -413,8 +443,8 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:16px 0
   border-radius:99px;
 }
 .gift-card{
-  flex:0 0 260px;
-  width:260px;
+  flex:0 0 270px;
+  width:270px;
   min-width:0;
   margin:0!important;
   scroll-snap-align:start;
@@ -431,7 +461,7 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:16px 0
 }
 .gift-card .gift-description{
   flex:1;
-  min-height:40px;
+  min-height:42px;
   overflow-wrap:anywhere;
 }
 .gift-card .btn{margin-top:auto}
@@ -443,6 +473,32 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:16px 0
   border-radius:50%;
   font-size:20px;
 }
+
+/* MODAL ĐỔI QUÀ */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(45, 33, 12, 0.55);
+  backdrop-filter:blur(4px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:60;
+}
+.modal-box{
+  background:#fffdf7;
+  border:1px solid #e8d49b;
+  border-radius:20px;
+  max-width:480px;
+  width:100%;
+  padding:24px;
+  box-shadow:0 18px 42px rgba(61, 44, 17, 0.25);
+  max-height:90vh;
+  overflow-y:auto;
+}
+
+/* HỘP THƯ MAY MẮN */
 .phrase-box{
   text-align:center;
   padding:34px 24px;
@@ -473,6 +529,25 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:16px 0
   font-size:20px;
   opacity:.35;
 }
+.phrase-history-item{
+  border:1px solid #efe2be;
+  border-left:4px solid #eab308;
+  border-radius:13px;
+  padding:14px 16px;
+  background:#fffdf7;
+}
+.phrase-history-item .quote{
+  font-size:14.5px;
+  font-weight:600;
+  color:#473514;
+  line-height:1.65;
+  margin:0 0 6px;
+}
+.phrase-history-item .time{
+  font-size:12px;
+  color:var(--muted);
+}
+
 .section-note{
   background:#fff9e6;
   border:1px solid #ebd79c;
@@ -630,7 +705,7 @@ footer::before{
   .hero-actions .btn{width:100%}
   .gift-carousel-shell{display:block}
   .gift-track{gap:12px;padding-bottom:14px}
-  .gift-card{flex-basis:78%;width:78%}
+  .gift-card{flex-basis:80%;width:80%}
   .gift-nav{display:none}
 }
 </style>
@@ -858,6 +933,14 @@ footer::before{
     </button>
     <div id="mailboxMessage" class="msg"></div>
   </div>
+
+  <div class="panel">
+    <h2>📜 Những lời chúc khách iu đã đổi</h2>
+    <p class="small">Tất cả lời nhắn khách iu đã mở từ hộp thư may mắn đều được lưu tại đây để đọc lại bất cứ lúc nào.</p>
+    <div id="mailboxHistoryList" class="list">
+      <div class="empty">Đăng nhập để xem lại các lời chúc khách iu đã mở nhé! 💛</div>
+    </div>
+  </div>
 </section>
 
 <!-- GIAN HÀNG QUÀ -->
@@ -865,8 +948,9 @@ footer::before{
   <div class="panel">
     <h2>🎁 Gian hàng quà tặng</h2>
     <p class="small">
-      Những món quà do khách iu đóng góp. Mỗi món quà có mức tim và số lượng riêng.
+      Những món quà do khách iu đóng góp. Hãy xem kỹ số tim cần và hình thức vận chuyển trước khi đổi nhé!
     </p>
+    <div id="giftListAlert" class="alert-banner hidden"></div>
     <div class="gift-carousel-shell">
       <button class="btn secondary gift-nav"
         type="button"
@@ -892,10 +976,10 @@ footer::before{
 
     <form id="giftSubmitForm">
       <label>Tên món quà</label>
-      <input id="giftName" maxlength="120" required>
+      <input id="giftName" maxlength="100" required>
 
       <label>Mô tả</label>
-      <textarea id="giftDescription" maxlength="1500"></textarea>
+      <textarea id="giftDescription" maxlength="1500" placeholder="Mô tả chi tiết món quà, tình trạng, lưu ý..."></textarea>
 
       <div class="grid">
         <div>
@@ -915,11 +999,10 @@ footer::before{
       <input id="giftImage" type="file"
         accept="image/jpeg,image/png,image/webp" required>
 
-      <label>Phí vận chuyển</label>
+      <label>Phí vận chuyển (Người tặng chọn)</label>
       <select id="giftShipping" required>
-        <option value="donor_pays">Người tặng chịu phí ship</option>
-        <option value="recipient_pays">Người nhận chịu phí ship</option>
-        <option value="mutual_agreement">Hai bên thỏa thuận</option>
+        <option value="donor_pays">Người gửi trả ship</option>
+        <option value="recipient_pays">Người nhận trả ship</option>
       </select>
 
       <div class="actions">
@@ -1009,6 +1092,32 @@ footer::before{
 
 </div>
 
+<!-- MODAL NHẬP THÔNG TIN NHẬN QUÀ -->
+<div id="redeemModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h2 style="margin-bottom:6px">🎁 Xác nhận đổi quà</h2>
+    <div id="redeemGiftSummary" class="section-note small" style="margin:10px 0"></div>
+
+    <form id="redeemForm">
+      <label>Tên người nhận quà</label>
+      <input id="redeemName" maxlength="80" placeholder="Nhập họ tên người nhận" required>
+
+      <label>Số điện thoại người nhận</label>
+      <input id="redeemPhone" maxlength="20" placeholder="Nhập số điện thoại liên hệ" required>
+
+      <label>Địa chỉ nhận quà</label>
+      <textarea id="redeemAddress" maxlength="300" placeholder="Nhập địa chỉ chi tiết để nhận quà..." required></textarea>
+
+      <div id="redeemModalMsg" class="msg"></div>
+
+      <div class="actions">
+        <button class="btn" id="redeemConfirmBtn" type="submit">Xác nhận đổi quà 💛</button>
+        <button class="btn secondary" type="button" onclick="closeRedeemModal()">Hủy</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 "use strict";
 
@@ -1029,12 +1138,14 @@ const TOKEN_KEY = "khachiu_maivang_session";
 let token = localStorage.getItem(TOKEN_KEY) || "";
 let profile = null;
 let dashboardData = null;
+let mailboxHistory = [];
 let publicData = {
   leaderboard:[],
   gifts:[],
   mailbox_phrases:[]
 };
 let authMode = "login";
+let selectedGiftToRedeem = null;
 
 const $ = id => document.getElementById(id);
 
@@ -1042,6 +1153,17 @@ function message(id,text,type=""){
   const el=$(id);
   el.textContent=text;
   el.className="msg "+type;
+}
+
+function showGiftAlert(text,type="error"){
+  const box=$("giftListAlert");
+  if(!text){
+    box.classList.add("hidden");
+    box.textContent="";
+    return;
+  }
+  box.textContent=text;
+  box.className="alert-banner "+type;
 }
 
 function escapeHTML(value){
@@ -1052,6 +1174,12 @@ function escapeHTML(value){
     '"':"&quot;",
     "'":"&#39;"
   }[ch]));
+}
+
+function shippingText(code){
+  if(code==="donor_pays") return "🚚 Người gửi trả ship";
+  if(code==="recipient_pays") return "📦 Người nhận trả ship";
+  return "📦 Người nhận trả ship";
 }
 
 async function apiJSON(url,body={},auth=true){
@@ -1105,10 +1233,11 @@ function goPage(name){
   });
 
   if(name==="home" || name==="gifts"){
+    showGiftAlert("");
     loadPublic();
   }
 
-  if(name==="vote" || name==="gifts"){
+  if(name==="vote" || name==="gifts" || name==="mailbox"){
     if(token) loadDashboard();
   }
 
@@ -1193,8 +1322,10 @@ async function logout(){
   setToken("");
   profile=null;
   dashboardData=null;
+  mailboxHistory=[];
 
   updateMemberUI();
+  renderMailboxHistory();
   goPage("home");
 }
 
@@ -1232,10 +1363,12 @@ async function loadDashboard(){
 
     dashboardData=data;
     profile=data.profile || profile;
+    mailboxHistory=Array.isArray(data.mailbox_history) ? data.mailbox_history : [];
 
     updateMemberUI();
     renderVoteHistory(data.votes || []);
     renderOrders(data.orders || []);
+    renderMailboxHistory();
 
   }catch(err){
     console.error("Dashboard:",err);
@@ -1246,7 +1379,9 @@ async function loadDashboard(){
     ){
       setToken("");
       profile=null;
+      mailboxHistory=[];
       updateMemberUI();
+      renderMailboxHistory();
     }
   }
 }
@@ -1423,6 +1558,35 @@ function renderTopHaiMai(){
 }
 
 /* ================= HỘP THƯ MAY MẮN ================= */
+function renderMailboxHistory(){
+  const box=$("mailboxHistoryList");
+  if(!box) return;
+  box.replaceChildren();
+
+  if(!token){
+    box.innerHTML='<div class="empty">Đăng nhập để xem lại các lời chúc khách iu đã mở nhé! 💛</div>';
+    return;
+  }
+
+  if(!mailboxHistory.length){
+    box.innerHTML='<div class="empty">Khách iu chưa mở lời chúc nào. Nhấn nút bên trên để nhận lời nhắn đầu tiên nhé! 💌</div>';
+    return;
+  }
+
+  mailboxHistory.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="phrase-history-item";
+    const timeStr=item.created_at
+      ? new Date(item.created_at).toLocaleString("vi-VN")
+      : "Vừa mở";
+    div.innerHTML=`
+      <p class="quote">💌 "${escapeHTML(item.phrase)}"</p>
+      <div class="time">Đã mở lúc: ${escapeHTML(timeStr)}</div>
+    `;
+    box.appendChild(div);
+  });
+}
+
 async function openMailbox(){
   if(!token){
     message("mailboxMessage","Khách iu đăng nhập để mở hộp thư nhé.","error");
@@ -1445,8 +1609,16 @@ async function openMailbox(){
       throw new Error(data.error || "Chưa mở được hộp thư.");
     }
 
-    $("mailboxResult").textContent=
-      "💌 "+(data.phrase || "Một lời nhắn yêu thương gửi đến khách iu!");
+    const openedPhrase=data.phrase || "Một lời nhắn yêu thương gửi đến khách iu!";
+    $("mailboxResult").textContent="💌 "+openedPhrase;
+
+    // Hiển thị ngay vào danh sách bên dưới
+    mailboxHistory.unshift({
+      id:data.opening_id || String(Date.now()),
+      phrase:openedPhrase,
+      created_at:new Date().toISOString()
+    });
+    renderMailboxHistory();
 
     message(
       "mailboxMessage",
@@ -1497,11 +1669,14 @@ function renderGifts(){
     div.innerHTML=`
       ${img}
       <h3 style="margin-top:14px">${escapeHTML(gift.name)}</h3>
-      <p class="small gift-description">${escapeHTML(gift.description || "")}</p>
-      <p style="margin:12px 0">
+      <p class="small gift-description">${escapeHTML(gift.description || "Không có mô tả thêm.")}</p>
+      <p style="margin:10px 0 6px">
         <strong style="color:#986811;font-size:16px">${Number(gift.heart_price)||0} 💛</strong>
         <span class="small"> · Còn ${Number(gift.quantity)||0} phần</span>
       </p>
+      <div>
+        <span class="ship-tag">${escapeHTML(shippingText(gift.shipping_option))}</span>
+      </div>
       <button class="btn block"
         ${Number(gift.quantity)<=0?"disabled":""}
         data-redeem="${escapeHTML(gift.id)}">
@@ -1510,83 +1685,97 @@ function renderGifts(){
     `;
 
     div.querySelector("[data-redeem]").addEventListener("click",()=>{
-      redeemGift(gift);
+      openRedeemModal(gift);
     });
 
     box.appendChild(div);
   });
 }
 
-async function redeemGift(gift){
+function openRedeemModal(gift){
+  showGiftAlert("");
+
   if(!token){
-    alert("Khách iu đăng nhập trước khi đổi quà nhé.");
+    showGiftAlert("Khách iu đăng nhập trước khi đổi quà nhé.","error");
     return;
   }
 
-  const recipient_name=prompt("Tên người nhận quà:");
-  if(!recipient_name) return;
+  const currentHearts=Number(dashboardData?.hearts ?? 0);
+  const price=Number(gift.heart_price || 0);
 
-  const recipient_phone=prompt("Số điện thoại người nhận:");
-  if(!recipient_phone) return;
-
-  const recipient_address=prompt("Địa chỉ nhận quà:");
-  if(!recipient_address) return;
-
-  const shippingOptions={
-    donor_pays:"Người tặng chịu phí ship",
-    recipient_pays:"Người nhận chịu phí ship",
-    mutual_agreement:"Hai bên thỏa thuận"
-  };
-
-  const shipping_choice=prompt(
-    "Chọn phí vận chuyển:\n1. Người tặng chịu phí\n2. Người nhận chịu phí\n3. Hai bên thỏa thuận",
-    "3"
-  );
-
-  if(!shipping_choice) return;
-
-  const shippingValue={
-    "1":"donor_pays",
-    "2":"recipient_pays",
-    "3":"mutual_agreement"
-  }[shipping_choice];
-
-  if(!shippingValue){
-    alert("Lựa chọn phí vận chuyển chưa hợp lệ.");
+  if(currentHearts < price){
+    showGiftAlert(
+      `Xin lỗi, số tim của bạn không đủ (Bạn hiện có ${currentHearts} 💛, cần ${price} 💛 để đổi "${gift.name}").`,
+      "error"
+    );
     return;
   }
 
-  if(!confirm(
-    `Xác nhận đổi "${gift.name}" với giá ${gift.heart_price} tim?\n`+
-    `Phí vận chuyển: ${shippingOptions[shippingValue]}\n`+
-    `Tim sẽ được trừ khi đổi quà thành công.`
-  )){
+  selectedGiftToRedeem=gift;
+  $("redeemGiftSummary").innerHTML=`
+    <strong>Món quà:</strong> ${escapeHTML(gift.name)}<br>
+    <strong>Số tim cần đổi:</strong> ${price} 💛 (Số dư hiện tại: ${currentHearts} 💛)<br>
+    <strong>Vận chuyển:</strong> ${escapeHTML(shippingText(gift.shipping_option))}
+  `;
+  $("redeemForm").reset();
+  message("redeemModalMsg","");
+  $("redeemModal").classList.remove("hidden");
+}
+
+function closeRedeemModal(){
+  selectedGiftToRedeem=null;
+  $("redeemModal").classList.add("hidden");
+}
+
+$("redeemModal").addEventListener("click",e=>{
+  if(e.target===$("redeemModal")) closeRedeemModal();
+});
+
+$("redeemForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!selectedGiftToRedeem) return;
+
+  const recipient_name=$("redeemName").value.trim();
+  const recipient_phone=$("redeemPhone").value.trim();
+  const recipient_address=$("redeemAddress").value.trim();
+
+  if(!recipient_name || !recipient_phone || !recipient_address){
+    message("redeemModalMsg","Khách iu điền đầy đủ thông tin nhận quà nhé.","error");
     return;
   }
+
+  const btn=$("redeemConfirmBtn");
+  btn.disabled=true;
+  message("redeemModalMsg","Đang xử lý đổi quà...");
 
   try{
     const data=await apiJSON(API.gift,{
       action:"redeem",
-      gift_id:gift.id,
+      gift_id:selectedGiftToRedeem.id,
       recipient_name,
       recipient_phone,
-      recipient_address,
-      shipping_choice:shippingValue
+      recipient_address
     });
 
-    alert(
-      "Đổi quà thành công! 💛\n"+
-      "Email GA: "+
-      (data.ga_email || data.order?.ga_email || "Vui lòng kiểm tra đơn đổi quà.")
+    const gaEmail=data.ga_email || data.order?.ga_email || "";
+    const giftName=selectedGiftToRedeem.name;
+    closeRedeemModal();
+
+    showGiftAlert(
+      `Đổi quà "${giftName}" thành công! 💛` +
+      (gaEmail ? ` Email GA liên hệ chủ quà: ${gaEmail}` : " Bạn có thể xem chi tiết bên dưới mục Quà khách iu đã đổi."),
+      "success"
     );
 
     await loadPublic();
     await loadDashboard();
 
   }catch(err){
-    alert(err.message);
+    message("redeemModalMsg",err.message,"error");
+  }finally{
+    btn.disabled=false;
   }
-}
+});
 
 /* ================= GỬI TẶNG QUÀ ================= */
 $("giftSubmitForm").addEventListener("submit",async e=>{
@@ -1621,6 +1810,7 @@ $("giftSubmitForm").addEventListener("submit",async e=>{
 
   try{
     const form=new FormData();
+    const chosenShipping=$("giftShipping").value;
 
     form.append("action","submit_gift");
     form.append("name",$("giftName").value.trim());
@@ -1628,9 +1818,9 @@ $("giftSubmitForm").addEventListener("submit",async e=>{
     form.append("heart_price",$("giftPrice").value);
     form.append("quantity",$("giftQuantity").value);
     form.append("ga_email",$("giftEmail").value.trim());
-    form.append("shipping_option","choice");
+    form.append("shipping_option",chosenShipping);
+    form.append("shipping_choice",chosenShipping);
     form.append("image",file);
-    form.append("shipping_choice",$("giftShipping").value);
 
     const response=await fetch(API.gift,{
       method:"POST",
@@ -1687,8 +1877,8 @@ function renderOrders(rows){
     div.className="card";
 
     div.innerHTML=`
-      <strong>Đơn đổi quà</strong>
-      <p class="small">Mã quà: ${escapeHTML(order.gift_id || "")}</p>
+      <strong>${escapeHTML(order.gift_name || "Đơn đổi quà")}</strong>
+      <p class="small">Vận chuyển: ${escapeHTML(shippingText(order.shipping_choice))}</p>
       <p>Đã dùng: <strong>${Number(order.hearts_spent)||0} 💛</strong></p>
       <span class="pill">
         ${statusLabels[order.status] || escapeHTML(order.status)}
@@ -1703,6 +1893,7 @@ function renderOrders(rows){
 async function startApp(){
   if(!token){
     updateMemberUI();
+    renderMailboxHistory();
     await loadPublic();
     return;
   }
@@ -1720,6 +1911,7 @@ async function startApp(){
   }
 
   updateMemberUI();
+  renderMailboxHistory();
   await loadPublic();
 }
 
