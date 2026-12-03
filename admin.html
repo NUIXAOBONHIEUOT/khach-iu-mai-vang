@@ -1,1156 +1,2479 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f8d45b">
-<title>Khách iu – Quản trị</title>
+<title>Khách iu – Hái Mai Cho Bùi Công Nam</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 :root{
-  --yellow:#f8d45b;--yellow-soft:#fff8df;--gold:#b8860b;--ink:#29251b;
-  --muted:#736b58;--line:#eee4c7;--bg:#fffaf0;--white:#fff;
-  --ok-bg:#eef9ee;--ok-ink:#1f6828;--err-bg:#fff0ed;--err-ink:#a32d1d;
-  --warn-bg:#fff6dc;--warn-ink:#8a6100;
+  --gold:#eab308;
+  --gold-bright:#facc15;
+  --gold-dark:#9a6b13;
+  --gold-light:#fef6d8;
+  --gold-soft:#fffbeb;
+  --cream:#fdfbf4;
+  --brown:#3d2c11;
+  --muted:#85755a;
+  --line:#efe4c6;
+  --green:#2e7d52;
+  --red:#c0483e;
+  --shadow:0 12px 32px -6px rgba(138, 102, 22, 0.08), 0 4px 12px -2px rgba(138, 102, 22, 0.04);
+  --shadow-hover:0 16px 38px -6px rgba(154, 107, 19, 0.14);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',sans-serif;line-height:1.45}
-.wrap{max-width:1160px;margin:0 auto;padding:22px 16px 70px}
-.brand{text-align:center;margin:6px 0 20px}
-.brand h1{font-size:24px;margin:0 0 4px}
-.brand p{margin:0;color:var(--muted);font-size:13px}
-.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #8b6d180e}
-h2{font-size:18px;margin:0 0 12px}
-h3{font-size:15px;margin:14px 0 8px}
-label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
-input,textarea,select{font:inherit;font-size:13px;width:100%;border:1px solid #e4dcc8;border-radius:11px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}
-input:focus,textarea:focus,select:focus{border-color:#d4a900}
-button{font:inherit;font-size:13px;border:0;border-radius:11px;padding:10px 15px;background:var(--yellow);font-weight:700;color:#332800;cursor:pointer;transition:opacity .15s}
-button:hover{opacity:.9}
-button.secondary{background:#f4f0e5;color:#3b3424}
-button.danger{background:var(--err-bg);color:var(--err-ink)}
-button.ok-btn{background:var(--ok-bg);color:var(--ok-ink)}
-button.sm{padding:6px 10px;font-size:12px;border-radius:8px}
-button:disabled{opacity:.55;cursor:wait}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background-color:var(--cream);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(252, 211, 77, 0.18) 0%, transparent 38%),
+    radial-gradient(circle at 88% 22%, rgba(253, 224, 71, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 50% 85%, rgba(254, 240, 138, 0.2) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 22.5c-1.8-2.4-5.2-2.4-7 0-1.6 2.1-1.2 5.1.8 6.9L30 35l6.2-5.6c2-1.8 2.4-4.8.8-6.9-1.8-2.4-5.2-2.4-7 0z' fill='%23eab308' fill-opacity='0.055'/%3E%3C/svg%3E");
+  color:var(--brown);
+  font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;
+  letter-spacing:.1px;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+a{color:var(--gold-dark);font-weight:600;text-decoration:none;transition:.2s}
+a:hover{text-decoration:underline;color:#785109}
+.wrap{max-width:1100px;margin:auto;padding:0 20px 60px;position:relative}
 
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.row.between{justify-content:space-between}
-.row>*{flex:1}
-.row.auto>*{flex:0 0 auto}
+/* HEADER */
+header{
+  text-align:center;
+  padding:36px 0 22px;
+  position:relative;
+}
+.logo{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font-size:32px;
+  margin-bottom:10px;
+  padding:9px 20px;
+  background:linear-gradient(135deg, #fffdf5 0%, #fef0be 100%);
+  border:1px solid #f2dc9b;
+  border-radius:99px;
+  box-shadow:0 8px 20px rgba(217, 165, 32, 0.14);
+  position:relative;
+}
+.logo::before, .logo::after{
+  content:"💛";
+  position:absolute;
+  font-size:14px;
+  opacity:.85;
+  animation:floatHeart 3.2s ease-in-out infinite;
+}
+.logo::before{top:-8px;left:-10px;animation-delay:0s}
+.logo::after{bottom:-6px;right:-10px;animation-delay:1.6s}
+
+@keyframes floatHeart{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-5px) scale(1.12)}
+}
+
+header h1{
+  font-size:clamp(22px,3.2vw,30px);
+  font-weight:800;
+  letter-spacing:.4px;
+  line-height:1.35;
+  margin:8px 0;
+  color:#422f10;
+  text-shadow:0 1px 0 rgba(255,255,255,.8);
+}
+header p{
+  color:var(--muted);
+  font-size:14px;
+  margin:6px 0 0;
+  font-weight:500;
+}
+
+/* NAVIGATION */
+nav{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  overflow-x:auto;
+  padding:10px 12px;
+  margin:0 auto 22px;
+  position:sticky;
+  top:12px;
+  z-index:30;
+  background:rgba(255, 252, 240, 0.88);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid #eedcb0;
+  border-radius:16px;
+  box-shadow:0 8px 24px rgba(120, 88, 20, 0.07);
+  scrollbar-width:thin;
+}
+nav button{
+  white-space:nowrap;
+  border:1px solid transparent;
+  border-radius:11px;
+  padding:10px 15px;
+  background:transparent;
+  color:#6e5c3e;
+  font-size:13.5px;
+  font-weight:600;
+  transition:all .22s cubic-bezier(.2,.8,.2,1);
+}
+nav button:hover{
+  background:#fff6d6;
+  color:#7a5612;
+}
+nav button.active{
+  background:linear-gradient(135deg, #fce28b 0%, #f5cb54 100%);
+  border-color:#e4b63d;
+  color:#422e0b;
+  font-weight:700;
+  box-shadow:0 4px 12px rgba(218, 165, 32, 0.25);
+}
+
+/* GENERAL */
+.panel{
+  background:rgba(255, 255, 255, 0.95);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:24px 26px;
+  margin:0 0 20px;
+  box-shadow:var(--shadow);
+  position:relative;
+  transition:box-shadow .25s ease;
+}
+.panel:hover{
+  box-shadow:var(--shadow-hover);
+}
+h2{
+  font-size:19px;
+  font-weight:800;
+  margin:0 0 14px;
+  color:#422f10;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+h3{font-size:15.5px;font-weight:700;margin:0 0 8px;color:#523c16}
+p{line-height:1.65}
+.small{font-size:13px;color:var(--muted);line-height:1.7}
 .hidden{display:none!important}
-.status{font-size:13px;margin:10px 0;padding:10px 13px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
-.error{background:var(--err-bg);color:var(--err-ink)}
-.ok{background:var(--ok-bg);color:var(--ok-ink)}
-.muted{color:var(--muted);font-size:12px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 
-.tabs{display:flex;gap:7px;margin:14px 0;flex-wrap:wrap}
-.tabs button{flex:1 1 auto;min-width:125px;background:#f4efe1;color:#4a412a}
-.tabs button.active{background:#302b1f;color:#fff}
+.stat{
+  background:linear-gradient(145deg, #fffdf7 0%, #fff6d8 100%);
+  border:1px solid #f0dfa8;
+  border-radius:15px;
+  padding:15px 16px;
+  position:relative;
+  overflow:hidden;
+  transition:transform .2s ease;
+}
+.stat:hover{transform:translateY(-2px)}
+.stat::after{
+  content:"💛";
+  position:absolute;
+  right:12px;
+  bottom:8px;
+  font-size:20px;
+  opacity:.18;
+}
+.stat strong{font-size:24px;display:block;color:#986811;font-weight:800;margin-bottom:2px}
+.stat span{font-size:12.5px;color:#78684d;font-weight:500}
 
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:8px}
-.stat-card{background:var(--yellow-soft);border:1px solid var(--line);border-radius:14px;padding:15px}
-.stat-card.green{background:var(--ok-bg);border-color:#cde8cf}
-.stat-card.red{background:var(--err-bg);border-color:#f5d3cc}
-.stat-card .lbl{font-size:12px;color:var(--muted);font-weight:600}
-.stat-card .val{font-size:22px;font-weight:800;margin-top:5px;color:var(--ink)}
-.stat-card.green .val{color:var(--ok-ink)}
-.stat-card.red .val{color:var(--err-ink)}
+.card{
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:18px;
+  background:#fffefb;
+  transition:all .22s ease;
+}
+.card+.card{margin-top:12px}
+.card:hover{
+  border-color:#e5ca82;
+  background:#fffdf5;
+  box-shadow:0 8px 20px rgba(168, 124, 28, 0.08);
+  transform:translateY(-2px);
+}
+.card p{margin:7px 0}
 
-.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
-.badge.pending{background:var(--warn-bg);color:var(--warn-ink)}
-.badge.approved,.badge.active,.badge.completed,.badge.delivered{background:var(--ok-bg);color:var(--ok-ink)}
-.badge.rejected,.badge.cancelled{background:var(--err-bg);color:var(--err-ink)}
-.badge.contacted,.badge.shipping,.badge.hidden,.badge.sold_out{background:#eef2ff;color:#2f459c}
+/* HERO WITH ORIGINAL ARTWORK */
+.hero{
+  background:linear-gradient(125deg, #ffefa8 0%, #fff7d6 55%, #fffdf5 100%);
+  border:1px solid #edd48c;
+  border-radius:24px;
+  padding:28px 30px;
+  margin:10px 0 22px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 14px 36px rgba(186, 141, 32, 0.12);
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns:1fr 270px;
+  gap:24px;
+  align-items:center;
+  position:relative;
+  z-index:1;
+}
+.hero-art-frame{
+  background:#000000;
+  border:3px solid #f3d26b;
+  border-radius:22px;
+  padding:6px;
+  box-shadow:0 12px 28px rgba(92, 66, 14, 0.22);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.hero-art-frame img{
+  width:100%;
+  height:auto;
+  aspect-ratio:1 / 1;
+  object-fit:contain;
+  display:block;
+  border-radius:16px;
+}
+.hero h2{
+  font-size:clamp(21px,3vw,27px);
+  line-height:1.38;
+  color:#45310e;
+  margin:8px 0 12px;
+  display:block;
+}
+.hero p{color:#6e5b3b;font-size:14.5px;margin:0}
+.hero-poem{
+  margin-top:14px;
+  padding:13px 16px;
+  background:rgba(255, 255, 255, 0.78);
+  border:1px solid #ebd082;
+  border-left:4px solid #eab308;
+  border-radius:13px;
+  font-size:14px;
+  font-weight:700;
+  color:#594014;
+  line-height:1.7;
+}
+.hero-label{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(255,255,255,.78);
+  border:1px solid #ead18a;
+  padding:5px 12px;
+  border-radius:99px;
+  color:#8f6514;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
 
-.table-wrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}
-table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
-th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:var(--yellow-soft);font-weight:700;white-space:nowrap}
-tr:last-child td{border-bottom:0}
+/* BUTTONS */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  text-align:center;
+  text-decoration:none!important;
+  border:1px solid #dca82a;
+  border-radius:12px;
+  padding:12px 20px;
+  background:linear-gradient(135deg, #f9dc78 0%, #f1c343 100%);
+  color:#3e2b0a;
+  font-weight:700;
+  font-size:13.5px;
+  box-shadow:0 4px 12px rgba(218, 165, 32, 0.22);
+  transition:all .2s cubic-bezier(.2,.8,.2,1);
+}
+.btn:hover:not(:disabled){
+  background:linear-gradient(135deg, #f6d35e 0%, #ebb72d 100%);
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px rgba(218, 165, 32, 0.32);
+}
+.btn:active:not(:disabled){transform:translateY(0)}
+.btn.secondary{
+  background:#ffffff;
+  border-color:#e5d8b8;
+  color:#635030;
+  box-shadow:0 2px 6px rgba(99, 80, 48, 0.05);
+}
+.btn.secondary:hover:not(:disabled){
+  background:#fff9e6;
+  border-color:#d8be7d;
+  color:#473618;
+}
+.btn.sm{
+  padding:8px 14px;
+  font-size:12.5px;
+  border-radius:99px;
+}
+.btn.green{background:#e8f6ed;border-color:#bfe2cb;color:#23633e;box-shadow:none}
+.btn.red{background:#fbeae8;border-color:#ecc9c4;color:#9e382f;box-shadow:none}
+.btn.block{width:100%}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.hero-actions .btn{min-height:46px;padding:12px 20px}
+.hero-actions .donate-btn{
+  background:rgba(255, 253, 245, 0.94);
+  border-color:#d6b463;
+  color:#755314;
+  box-shadow:0 4px 12px rgba(154, 107, 19, 0.08);
+}
+.hero-actions .donate-btn:hover:not(:disabled){
+  background:#fff4cc;
+  border-color:#c99f3c;
+}
 
-.item{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:#fff}
-.item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
-.media-card{display:grid;grid-template-columns:1fr 180px;gap:14px;align-items:start}
-.media-card img{width:100%;border-radius:10px;border:1px solid var(--line);max-height:200px;object-fit:contain;background:#fafafa;cursor:zoom-in}
+/* QUICK GIFT BAR ON HOME */
+.quick-gift-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  background:linear-gradient(135deg, #fffdf4 0%, #fff4cb 100%);
+  border:1px solid #ebd38c;
+  border-radius:16px;
+  padding:14px 18px;
+  margin:0 0 20px;
+  box-shadow:0 6px 18px rgba(154, 107, 19, 0.06);
+}
+.quick-gift-bar .title{
+  font-size:14px;
+  font-weight:700;
+  color:#4d3712;
+}
 
-.modal-backdrop{position:fixed;inset:0;background:rgba(25,20,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-.modal-box{background:#fff;border-radius:18px;max-width:780px;width:100%;max-height:86vh;overflow-y:auto;padding:20px;box-shadow:0 12px 35px rgba(0,0,0,.22)}
+/* DONATE QR BOX */
+.donate-qr-grid{
+  display:grid;
+  grid-template-columns:230px 1fr;
+  gap:20px;
+  align-items:center;
+  background:linear-gradient(145deg, #fffdf6 0%, #fff6d9 100%);
+  border:1px solid #ecd695;
+  border-radius:18px;
+  padding:18px;
+  margin:14px 0;
+}
+.donate-qr-box{
+  background:#fff;
+  border:1px solid #ead59b;
+  border-radius:16px;
+  padding:12px;
+  text-align:center;
+  box-shadow:0 6px 16px rgba(138, 102, 22, 0.07);
+}
+.donate-qr-box img{
+  width:100%;
+  max-width:205px;
+  border-radius:10px;
+  display:block;
+  margin:0 auto;
+}
+.bank-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:8px 0;
+  border-bottom:1px dashed #ead8a4;
+  font-size:13.5px;
+}
+.bank-row:last-child{border-bottom:0}
+.check-line{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-top:14px;
+  font-size:13.5px;
+  font-weight:600;
+  color:#5c4622;
+  cursor:pointer;
+}
+.check-line input[type="checkbox"]{
+  width:18px;
+  height:18px;
+  margin:0;
+  accent-color:#eab308;
+}
 
-@media(max-width:700px){
-  .media-card{grid-template-columns:1fr}
-  .media-card img{max-width:240px}
-  .wrap{padding:14px 10px 50px}
-  .tabs button{min-width:calc(50% - 7px);font-size:12px;padding:9px 8px}
+/* FORMS */
+input,textarea,select{
+  width:100%;
+  border:1.5px solid #e8dcc0;
+  border-radius:12px;
+  padding:13px 15px;
+  background:#fffefa;
+  color:#3d2c11;
+  outline:none;
+  font-size:14px;
+  transition:all .2s ease;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:#dfb034;
+  background:#ffffff;
+  box-shadow:0 0 0 4px rgba(244, 196, 48, 0.18);
+}
+input[type="file"]{
+  padding:10px 12px;
+  background:#fffbf0;
+  border-style:dashed;
+  border-color:#dcc484;
+}
+textarea{min-height:92px;resize:vertical}
+label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:14px 0 6px}
+
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  border-radius:99px;
+  padding:5px 12px;
+  font-size:11.5px;
+  background:#fff3c4;
+  color:#855c0b;
+  border:1px solid #edd796;
+  font-weight:700;
+  margin-bottom:8px;
+}
+.ship-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  border-radius:10px;
+  padding:6px 10px;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:12px;
+  background:#fff8e1;
+  color:#7c560d;
+  border:1px solid #ebd594;
+}
+.empty{
+  text-align:center;
+  padding:30px 18px;
+  color:#8f7f63;
+  font-size:13.5px;
+  line-height:1.7;
+  background:#fffdf7;
+  border:1px dashed #e8d9b0;
+  border-radius:14px;
+}
+.list{display:grid;gap:12px}
+.msg{font-size:13.5px;margin-top:12px;line-height:1.6;font-weight:500}
+.msg.error{color:var(--red)}
+.msg.success{color:var(--green)}
+.alert-banner{
+  padding:12px 15px;
+  border-radius:12px;
+  font-size:13.5px;
+  font-weight:600;
+  margin-bottom:14px;
+  line-height:1.5;
+}
+.alert-banner.error{
+  background:#fbeae8;
+  border:1px solid #ecc9c4;
+  color:var(--red);
+}
+.alert-banner.success{
+  background:#e8f6ed;
+  border:1px solid #bfe2cb;
+  color:var(--green);
+}
+.gift-img{
+  width:100%;
+  height:190px;
+  object-fit:cover;
+  border-radius:12px;
+  background:linear-gradient(135deg,#fff8de,#ffefb8);
+  border:1px solid #efe0b4;
+}
+
+/* GIAN HÀNG QUÀ - CAROUSEL + SOLD OUT DIMMING */
+.gift-carousel-shell{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.gift-track{
+  display:flex;
+  gap:16px;
+  width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:8px 3px 16px;
+  scroll-behavior:smooth;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:thin;
+  scrollbar-color:#e6c65e #fff8e5;
+  -webkit-overflow-scrolling:touch;
+}
+.gift-track::-webkit-scrollbar{height:6px}
+.gift-track::-webkit-scrollbar-track{
+  background:#fff8e5;
+  border-radius:99px;
+}
+.gift-track::-webkit-scrollbar-thumb{
+  background:#e6c65e;
+  border-radius:99px;
+}
+.gift-card{
+  flex:0 0 270px;
+  width:270px;
+  min-width:0;
+  margin:0!important;
+  scroll-snap-align:start;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+.gift-card.sold-out{
+  opacity:.62;
+  filter:grayscale(.45);
+  background:#f8f6ef;
+}
+.sold-out-ribbon{
+  position:absolute;
+  top:14px;
+  right:14px;
+  background:rgba(61, 44, 17, 0.88);
+  color:#fff8dc;
+  font-size:11.5px;
+  font-weight:800;
+  padding:5px 11px;
+  border-radius:99px;
+  letter-spacing:.3px;
+  z-index:2;
+}
+.gift-card .gift-img{
+  height:190px;
+  flex-shrink:0;
+}
+.gift-card h3{
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.gift-card .gift-description{
+  flex:1;
+  min-height:42px;
+  overflow-wrap:anywhere;
+}
+.gift-card .btn{margin-top:auto}
+.gift-nav{
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  padding:0;
+  border-radius:50%;
+  font-size:20px;
+}
+
+/* ACTIVITIES GRID */
+.activity-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:16px;
+}
+.activity-card{
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  background:#fffefb;
+  display:flex;
+  flex-direction:column;
+}
+.activity-card img{
+  width:100%;
+  height:190px;
+  object-fit:cover;
+  background:#fff6d6;
+  border-bottom:1px solid var(--line);
+}
+.activity-card .body{
+  padding:16px;
+  flex:1;
+}
+
+/* MODAL ĐỔI QUÀ */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(45, 33, 12, 0.55);
+  backdrop-filter:blur(4px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:60;
+}
+.modal-box{
+  background:#fffdf7;
+  border:1px solid #e8d49b;
+  border-radius:20px;
+  max-width:480px;
+  width:100%;
+  padding:24px;
+  box-shadow:0 18px 42px rgba(61, 44, 17, 0.25);
+  max-height:90vh;
+  overflow-y:auto;
+}
+
+/* HỘP THƯ MAY MẮN */
+.phrase-box{
+  text-align:center;
+  padding:34px 24px;
+  background:linear-gradient(145deg, #fffbe8 0%, #fff0b8 100%);
+  border:1.5px solid #e8cf84;
+  border-radius:18px;
+  line-height:1.75;
+  font-size:18px;
+  font-weight:700;
+  color:#594014;
+  box-shadow:inset 0 2px 10px rgba(255,255,255,.7), 0 8px 20px rgba(186, 141, 32, 0.08);
+  position:relative;
+  overflow:hidden;
+}
+.phrase-box::before{
+  content:"💛";
+  position:absolute;
+  top:10px;
+  left:16px;
+  font-size:20px;
+  opacity:.35;
+}
+.phrase-box::after{
+  content:"💛";
+  position:absolute;
+  bottom:10px;
+  right:16px;
+  font-size:20px;
+  opacity:.35;
+}
+.phrase-history-item{
+  border:1px solid #efe2be;
+  border-left:4px solid #eab308;
+  border-radius:13px;
+  padding:14px 16px;
+  background:#fffdf7;
+}
+.phrase-history-item .quote{
+  font-size:14.5px;
+  font-weight:600;
+  color:#473514;
+  line-height:1.65;
+  margin:0 0 6px;
+}
+.phrase-history-item .time{
+  font-size:12px;
+  color:var(--muted);
+}
+
+.section-note{
+  background:#fff9e6;
+  border:1px solid #ebd79c;
+  border-left:4px solid #e4b436;
+  padding:14px 16px;
+  border-radius:12px;
+  margin:14px 0;
+  color:#5e4924;
+}
+.disclaimer-box{
+  margin-top:18px;
+  padding:12px 15px;
+  border-radius:12px;
+  background:#fbf7ea;
+  border:1px dashed #e3cf96;
+  font-size:12.5px;
+  color:#786748;
+  line-height:1.65;
+}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.actions>*{flex:1}
+
+/* DUAL LEADERBOARDS (VOTE & DONOR) */
+.dual-boards{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+  align-items:start;
+}
+.top-panel{
+  overflow:hidden;
+  border:1px solid #e8d296;
+  background:linear-gradient(180deg, #ffffff 0%, #fffdf5 100%);
+  margin:0;
+}
+.top-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.top-title{font-size:18px;font-weight:800;letter-spacing:.2px;color:#4f3914}
+.top-subtitle{font-size:12.5px;color:var(--muted);line-height:1.6;margin:0 0 14px}
+.top-label{
+  border:1px solid #e6cb80;
+  background:linear-gradient(135deg, #fff8dc, #ffefba);
+  color:#876114;
+  border-radius:99px;
+  padding:4px 11px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.6px;
+}
+.top-list{
+  display:grid;
+  gap:6px;
+}
+.top-member{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:#fffefa;
+  border:1px solid #f3ebd6;
+  min-height:48px;
+  transition:all .18s ease;
+}
+.top-member:hover{
+  background:#fff9e3;
+  border-color:#ead59b;
+  transform:translateX(3px);
+}
+.top-number{
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#f8f3e3;
+  color:#7d6942;
+  font-size:12px;
+  font-weight:800;
+  flex:0 0 32px;
+}
+.top-member:nth-child(1){
+  background:linear-gradient(90deg, #fff7d6 0%, #fffdf4 100%);
+  border-color:#ebd186;
+}
+.top-member:nth-child(1) .top-number{
+  background:linear-gradient(135deg, #f8d45b, #eab308);
+  color:#3e2b0a;
+  box-shadow:0 3px 8px rgba(234, 179, 8, 0.3);
+}
+.top-member:nth-child(2) .top-number{
+  background:#fae8a8;
+  color:#6e4e10;
+}
+.top-member:nth-child(3) .top-number{
+  background:#fdf0c4;
+  color:#7d5b18;
+}
+.top-nickname{flex:1;font-size:13.5px;font-weight:700;color:#47371c;overflow-wrap:anywhere}
+.top-heart{
+  color:#eab308;
+  font-size:15px;
+  filter:drop-shadow(0 2px 4px rgba(234,179,8,.25));
+}
+.top-bottom{
+  text-align:center;
+  padding-top:14px;
+  margin-top:12px;
+  border-top:1px solid #efe6ce;
+  font-size:12px;
+  color:#8c7c60;
+}
+.top-refresh{
+  border:1px solid #e6d4a3;
+  background:#fffaf0;
+  color:#876114;
+  border-radius:99px;
+  font-size:12px;
+  font-weight:700;
+  padding:7px 14px;
+  margin-top:8px;
+  transition:.2s;
+}
+.top-refresh:hover{
+  background:#fff1c2;
+  border-color:#d8b760;
+}
+
+/* FOOTER */
+footer{
+  text-align:center;
+  color:#85724e;
+  font-size:13px;
+  padding:30px 12px;
+  line-height:1.85;
+  border-top:1px solid var(--line);
+  margin-top:34px;
+  position:relative;
+}
+footer::before{
+  content:"💛 🌼 💛";
+  display:block;
+  font-size:14px;
+  margin-bottom:8px;
+  letter-spacing:6px;
+  opacity:.85;
+}
+.footer-message{font-size:15px;font-weight:800;color:#7a5814;margin-bottom:2px}
+.heart{color:#eab308}
+
+/* MOBILE */
+@media(max-width:840px){
+  .hero-grid{grid-template-columns:1fr;text-align:center}
+  .hero-art-frame{max-width:250px;margin:0 auto}
+  .hero-actions{justify-content:center}
+  .dual-boards{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  .donate-qr-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .wrap{padding:0 14px 40px}
+  header{padding:26px 0 18px}
+  header h1{font-size:21px}
+  .panel{padding:20px 18px;border-radius:16px}
+  .grid{grid-template-columns:1fr}
+  .hero{padding:22px 18px;border-radius:18px;margin-top:8px}
+  nav{
+    justify-content:flex-start;
+    margin:0 0 16px;
+    padding:8px 10px;
+    top:8px;
+    border-radius:13px;
+  }
+  nav button{padding:9px 13px;font-size:12.5px}
+  .btn{min-height:44px}
+  .actions{flex-direction:column}
+  .top-member{padding:10px 10px}
+  .hero-actions{flex-direction:column}
+  .hero-actions .btn{width:100%}
+  .gift-carousel-shell{display:block}
+  .gift-track{gap:12px;padding-bottom:14px}
+  .gift-card{flex-basis:80%;width:80%}
+  .gift-nav{display:none}
 }
 </style>
 </head>
+
 <body>
 <div class="wrap">
-  <header class="brand">
-    <h1>💛 KHÁCH IU – QUẢN TRỊ</h1>
-    <p>Hệ thống quản lý fan project Hái Mai Cho Bùi Công Nam</p>
-  </header>
 
-  <section id="loginPanel" class="panel" style="max-width:460px;margin:20px auto">
-    <h2>Đăng nhập Admin</h2>
-    <form id="loginForm">
-      <label for="username">ID Admin</label>
-      <input id="username" value="admin" autocomplete="username" required>
-      <label for="password">Mật khẩu</label>
-      <input id="password" type="password" autocomplete="current-password" required>
-      <div style="margin-top:16px"><button id="loginBtn" type="submit" style="width:100%">Đăng nhập</button></div>
-    </form>
-    <div id="loginStatus" aria-live="polite"></div>
-    <p class="muted" style="margin-top:10px">Dùng mật khẩu Admin trong Supabase Auth. Phiên đăng nhập được bảo vệ trên server.</p>
-  </section>
+<header>
+  <div class="logo">💛🌼</div>
+  <h1>KHÁCH IU – HÁI MAI CHO BÙI CÔNG NAM</h1>
+  <p>Cùng nhau góp những đóa mai vàng, tiếp sức cho Nam iu! 💛</p>
+</header>
 
-  <main id="adminPanel" class="hidden">
-    <div class="panel row between auto">
+<nav id="mainNav">
+  <button class="active" data-page="home">Trang chủ</button>
+  <button data-page="vote">Ghi nhận bình chọn</button>
+  <button data-page="mailbox">Hộp thư may mắn</button>
+  <button data-page="gifts">Gian hàng quà</button>
+  <button data-page="activities">Hoạt động</button>
+  <button data-page="guide">Hướng dẫn vote</button>
+</nav>
+
+<!-- TRANG CHỦ -->
+<section id="page-home" class="page">
+
+  <!-- HERO + BỨC VẼ NGUYÊN BẢN + THÔNG ĐIỆP -->
+  <div class="hero">
+    <div class="hero-grid">
       <div>
-        <b id="welcome">Đã đăng nhập</b>
-        <div class="muted">Phiên quản trị được xác thực</div>
-      </div>
-      <button class="secondary" id="logoutBtn">Đăng xuất</button>
-    </div>
+        <div class="hero-label">💛 Cùng khách iu đồng hành</div>
+        <h2>Mỗi lượt bình chọn – Một đóa mai dành tặng Nam iu!</h2>
+        <p>
+          Cùng nhau lan tỏa tình yêu thương và tiếp sức cho Bùi Công Nam
+          trên hành trình chinh phục Mai Vàng 2026 nhé. Nếu khách iu bận rộn không vote được thì có thể Donate ngay bên dưới để tiếp sức cùng team nhé! 💛
+        </p>
 
-    <nav class="tabs" id="tabNav">
-      <button class="active" data-tab="overview">A. Tổng quan</button>
-      <button data-tab="votes">B. Quản lý Vote</button>
-      <button data-tab="members">C. Thành viên</button>
-      <button data-tab="gifts">D. Quà đóng góp</button>
-      <button data-tab="orders">E. Đơn đổi quà</button>
-      <button data-tab="donations">F. Donate</button>
-      <button data-tab="phrases">G. Hộp thư may mắn</button>
-    </nav>
+        <div class="hero-poem">
+          10 năm Nam gieo nhạc.<br>
+          35 ngày Khách iu góp yêu thương.<br>
+          Hẹn Nam một mùa Mai Vàng thật đẹp 💛
+        </div>
 
-    <!-- A. TỔNG QUAN -->
-    <section id="overviewTab" class="panel">
-      <div class="row between auto">
-        <h2 style="margin:0">Tổng quan hệ thống</h2>
-        <button class="secondary" id="reloadOverview">Tải lại số liệu</button>
-      </div>
-      <div id="overviewStatus"></div>
-      <div class="stats-grid" id="overviewGrid">
-        <div class="stat-card"><div class="lbl">Tổng số thành viên</div><div class="val" id="statMembers">-</div></div>
-        <div class="stat-card"><div class="lbl">Tổng số vote hợp lệ</div><div class="val" id="statVotes">-</div></div>
-        <div class="stat-card"><div class="lbl">Tổng số tim đang lưu hành</div><div class="val" id="statHearts">-</div></div>
-        <div class="stat-card"><div class="lbl">Đơn đổi quà chờ xử lý</div><div class="val" id="statPendingOrders">-</div></div>
-        <div class="stat-card"><div class="lbl">Quà đóng góp chờ duyệt</div><div class="val" id="statPendingGifts">-</div></div>
-        <div class="stat-card green"><div class="lbl">Tổng tiền Donate đã duyệt</div><div class="val" id="statApprovedDonate">-</div></div>
-      </div>
-    </section>
-
-    <!-- B. QUẢN LÝ VOTE -->
-    <section id="votesTab" class="panel hidden">
-      <div class="row between auto">
-        <h2 style="margin:0">Quản lý minh chứng Vote</h2>
-        <button class="secondary" id="reloadVotes">Tải lại</button>
-      </div>
-      <div class="stats-grid" style="margin-bottom:12px">
-        <div class="stat-card"><div class="lbl">Tổng vote toàn hệ thống (hợp lệ)</div><div class="val" id="voteSystemTotal">0</div></div>
-        <div class="stat-card"><div class="lbl">Số lượt gửi minh chứng hiển thị</div><div class="val" id="voteRecordCount">0</div></div>
-      </div>
-      <div class="row" style="margin-bottom:10px">
-        <input id="voteSearch" placeholder="Tìm theo nickname thành viên...">
-        <select id="voteStatusFilter" style="max-width:220px">
-          <option value="all">Tất cả trạng thái</option>
-          <option value="approved">Đã duyệt / Hợp lệ</option>
-          <option value="pending">Chờ duyệt</option>
-          <option value="rejected">Từ chối</option>
-        </select>
-      </div>
-      <div id="votesStatus"></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Thành viên (Nickname)</th>
-              <th>Tổng vote thành viên</th>
-              <th>Ngày vote</th>
-              <th>Số vote lần gửi</th>
-              <th>Thời gian gửi</th>
-              <th>Trạng thái</th>
-              <th>Ảnh minh chứng</th>
-            </tr>
-          </thead>
-          <tbody id="voteTableBody"></tbody>
-        </table>
-      </div>
-      <p class="muted" style="margin-top:8px">Ảnh minh chứng được bảo vệ bằng Signed URL có thời hạn 10 phút. Bấm "Tải lại" nếu liên kết hết hạn.</p>
-    </section>
-
-    <!-- C. QUẢN LÝ THÀNH VIÊN -->
-    <section id="membersTab" class="panel hidden">
-      <div class="row between auto">
-        <h2 style="margin:0">Quản lý thành viên</h2>
-        <button class="secondary" id="reloadMembers">Tải lại</button>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <input id="memberSearch" placeholder="Tìm theo nickname thành viên...">
-        <select id="memberSort" style="max-width:230px">
-          <option value="newest">Mới đăng ký nhất</option>
-          <option value="votes">Tổng vote cao nhất</option>
-          <option value="hearts">Số dư tim nhiều nhất</option>
-        </select>
-      </div>
-      <div id="membersStatus"></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Nickname</th>
-              <th>Ngày đăng ký</th>
-              <th>Tổng vote</th>
-              <th>Số dư tim</th>
-              <th>Chi tiết hoạt động</th>
-            </tr>
-          </thead>
-          <tbody id="memberTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- D. QUẢN LÝ QUÀ ĐÓNG GÓP -->
-    <section id="giftsTab" class="panel hidden">
-      <div class="row between auto">
-        <h2 style="margin:0">Quản lý quà đóng góp (GA)</h2>
-        <button class="secondary" id="reloadGifts">Tải lại</button>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <select id="giftStatusFilter" style="max-width:240px">
-          <option value="all">Tất cả trạng thái quà</option>
-          <option value="pending">Chờ duyệt (pending)</option>
-          <option value="active">Đang mở đổi (active)</option>
-          <option value="rejected">Từ chối (rejected)</option>
-          <option value="hidden">Đang ẩn (hidden)</option>
-          <option value="sold_out">Hết quà (sold_out)</option>
-        </select>
-      </div>
-      <div id="giftsStatus"></div>
-      <div id="giftList"></div>
-      <p class="muted">Chỉ quà ở trạng thái "Đang mở đổi (active)" mới hiển thị cho thành viên đổi. Giá tim giữ nguyên theo người tặng đặt ra.</p>
-    </section>
-
-    <!-- E. QUẢN LÝ ĐƠN ĐỔI QUÀ -->
-    <section id="ordersTab" class="panel hidden">
-      <div class="row between auto">
-        <h2 style="margin:0">Quản lý đơn đổi quà</h2>
-        <button class="secondary" id="reloadOrders">Tải lại</button>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <input id="orderSearch" placeholder="Tìm theo tên quà, người đổi, người nhận hoặc SĐT...">
-        <select id="orderStatusFilter" style="max-width:240px">
-          <option value="all">Tất cả trạng thái đơn</option>
-          <option value="pending">Chờ xử lý (pending)</option>
-          <option value="contacted">Đã liên hệ chủ quà (contacted)</option>
-          <option value="shipping">Đang giao (shipping)</option>
-          <option value="delivered">Đã giao (delivered)</option>
-          <option value="completed">Hoàn tất (completed)</option>
-          <option value="cancelled">Đã hủy (cancelled)</option>
-        </select>
-      </div>
-      <div id="ordersStatus"></div>
-      <div id="orderList"></div>
-      <p class="muted">Lưu ý: Hệ thống chỉ cập nhật trạng thái xử lý đơn hàng, tuyệt đối không trừ tim lần thứ hai.</p>
-    </section>
-
-    <!-- F. QUẢN LÝ DONATE -->
-    <section id="donationsTab" class="panel hidden">
-      <div class="row between auto">
-        <h2 style="margin:0">Quản lý Donate</h2>
-        <div class="row auto">
-          <button class="secondary" id="reloadDonations">Tải lại</button>
-          <button class="secondary" id="exportCsv">Xuất CSV</button>
+        <div class="hero-actions">
+          <a class="btn" href="https://giaimaivang.com.vn/de-cu-giai-mai-vang.htm"
+             target="_blank" rel="noopener">
+            Truy cập Mai Vàng để bình chọn ↗
+          </a>
+          <a class="btn donate-btn" href="#homeDonateSection">
+            💛 Donate tiếp sức ↓
+          </a>
         </div>
       </div>
-      <div class="stats-grid" style="margin:12px 0">
-        <div class="stat-card green"><div class="lbl">Tổng tiền đã duyệt</div><div class="val" id="donateApprovedSum">0 đ</div></div>
-        <div class="stat-card"><div class="lbl">Tổng tiền chờ duyệt</div><div class="val" id="donatePendingSum">0 đ</div></div>
-        <div class="stat-card red"><div class="lbl">Tổng tiền bị từ chối</div><div class="val" id="donateRejectedSum">0 đ</div></div>
-      </div>
-      <div class="row" style="margin-bottom:8px">
-        <select id="donateStatusFilter" style="max-width:230px">
-          <option value="all">Tất cả trạng thái</option>
-          <option value="pending">Chờ duyệt (pending)</option>
-          <option value="approved">Đã duyệt (approved)</option>
-          <option value="rejected">Từ chối (rejected)</option>
-        </select>
-      </div>
-      <div id="donationsStatus"></div>
-      <div id="donationList"></div>
-      <p class="muted">Thông tin email, số tiền và ảnh chuyển khoản chỉ hiển thị trong khu vực Admin.</p>
-    </section>
 
-    <!-- G. HỘP THƯ MAY MẮN -->
-    <section id="phrasesTab" class="panel hidden">
-      <div class="row between auto">
-        <h2 style="margin:0">Quản lý câu nói Hộp thư may mắn</h2>
-        <button class="secondary" id="reloadPhrases">Tải lại</button>
+      <div class="hero-art-frame">
+        <img
+          src="https://moxoowsuenacqndqorht.supabase.co/storage/v1/object/public/assets/nam-mai-vang.jpg"
+          onerror="this.onerror=null;this.src='nam-mai-vang.jpg';"
+          alt="Bùi Công Nam – Hái Mai Vàng">
       </div>
-      <label for="newPhrase">Thêm câu nói mới</label>
-      <textarea id="newPhrase" rows="3" maxlength="1000" placeholder="Nhập lời chúc hoặc câu nói từ Bùi Công Nam..."></textarea>
-      <div style="margin-top:10px"><button id="addPhrase">Thêm câu nói</button></div>
-      <div id="phrasesStatus"></div>
-      <div id="phraseList"></div>
-    </section>
-  </main>
-</div>
-
-<!-- MODAL CHI TIẾT THÀNH VIÊN -->
-<div id="memberModal" class="modal-backdrop hidden">
-  <div class="modal-box">
-    <div class="row between auto">
-      <h2 id="modalMemberTitle" style="margin:0">Chi tiết thành viên</h2>
-      <button class="secondary sm" id="closeMemberModal">Đóng</button>
     </div>
-    <div id="modalMemberSub" class="muted" style="margin-top:4px"></div>
-    <div id="modalMemberBody" style="margin-top:12px">Đang tải...</div>
   </div>
+
+  <!-- NÚT LỐI TẮT KHO HÀNG QUÀ CỦA KHÁCH IU -->
+  <div class="quick-gift-bar">
+    <div>
+      <div class="title">🎁 Kho quà tặng của khách iu</div>
+      <div class="small" style="margin:0">Xem các phần quà do cộng đồng đóng góp hoặc đổi quà bằng tim 💛</div>
+    </div>
+    <button class="btn sm" type="button" onclick="goPage('gifts')">Vào kho quà ↗</button>
+  </div>
+
+  <!-- KHU VỰC ĐĂNG NHẬP -->
+  <div id="loggedOutHome" class="panel">
+    <h2>Chào mừng khách iu <span class="heart">💛</span></h2>
+    <p class="small">
+      Đăng ký hoặc đăng nhập để ghi nhận bình chọn, tích lũy tim
+      và tham gia các hoạt động dành cho khách iu.
+    </p>
+    <div class="grid">
+      <button class="btn" onclick="showAuth('register')">Đăng ký tài khoản</button>
+      <button class="btn secondary" onclick="showAuth('login')">Đăng nhập</button>
+    </div>
+  </div>
+
+  <!-- THÔNG TIN THÀNH VIÊN -->
+  <div id="memberSummary" class="hidden">
+    <div class="panel">
+      <div class="row" style="margin-bottom:14px">
+        <div>
+          <div class="small">Xin chào khách iu</div>
+          <h2 id="memberNickname" style="margin-bottom:0">Khách iu 💛</h2>
+        </div>
+        <div style="text-align:right">
+          <div class="small">Số tim hiện có</div>
+          <strong style="font-size:26px;color:#986811" id="memberHearts">0 💛</strong>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="stat">
+          <strong id="memberTotalVotes">0</strong>
+          <span>Tổng vote đã ghi nhận</span>
+        </div>
+        <div class="stat">
+          <strong id="memberTodayVotes">0</strong>
+          <span>Vote trong ngày</span>
+        </div>
+      </div>
+
+      <p class="small">
+        Số liệu được cập nhật từ hệ thống sau khi khách iu gửi minh chứng.
+      </p>
+      <button class="btn secondary" onclick="logout()">Đăng xuất</button>
+    </div>
+  </div>
+
+  <!-- KHU VỰC DONATE NGAY TRÊN TRANG CHỦ -->
+  <div id="homeDonateSection" class="panel">
+    <h2>💛 Donate tiếp sức Hái Mai cho Bùi Công Nam</h2>
+    <p class="small">
+      Nếu khách iu bận rộn không thể tự vote, mọi đóng góp tại đây sẽ được dùng để hỗ trợ đội ngũ bình chọn cho Bùi Công Nam trên hành trình Mai Vàng 2026. Cảm ơn tấm lòng của khách iu! 💛
+    </p>
+
+    <div class="donate-qr-grid">
+      <div class="donate-qr-box">
+        <img id="donateQrImg"
+          src="https://img.vietqr.io/image/963388-9021183230235-compact2.png?accountName=NGUYEN%20DAC%20AN%20THI&addInfo=KHACH%20IU%20HAI%20MAI"
+          alt="Mã QR chuyển khoản Timo">
+        <div class="small" style="margin-top:8px;font-weight:700;color:#7a5612">Quét mã VietQR / Napas 247</div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom:8px">Thông tin tài khoản nhận quỹ</h3>
+        <div class="bank-row">
+          <span class="small">Ngân hàng</span>
+          <strong>Timo Digital Bank by BVBank</strong>
+        </div>
+        <div class="bank-row">
+          <span class="small">Số tài khoản</span>
+          <div>
+            <strong id="donateStk" style="font-size:15px;color:#986811">9021183230235</strong>
+            <button class="btn secondary sm" type="button" style="margin-left:6px;padding:4px 10px" onclick="copyDonateStk()">Sao chép</button>
+          </div>
+        </div>
+        <div class="bank-row">
+          <span class="small">Chủ tài khoản</span>
+          <strong>NGUYEN DAC AN THI</strong>
+        </div>
+        <div class="bank-row">
+          <span class="small">Nội dung chuyển khoản</span>
+          <strong id="donateMemoText">KHACH IU HAI MAI</strong>
+        </div>
+        <p class="small" style="margin-top:8px">
+          💡 Nhập số tiền và nickname bên dưới để mã QR tự động điền sẵn thông tin chuyển khoản.
+        </p>
+      </div>
+    </div>
+
+    <form id="donateForm">
+      <div class="grid">
+        <div>
+          <label>Nickname hiển thị</label>
+          <input id="donateNickname" minlength="2" maxlength="60" placeholder="Tên khách iu muốn ghi nhận" required>
+        </div>
+        <div>
+          <label>Email liên hệ (Bảo mật – chỉ Admin xem)</label>
+          <input id="donateEmail" type="email" maxlength="254" placeholder="email@example.com" required>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label>Số tiền Donate (VNĐ)</label>
+          <input id="donateAmount" type="number" min="1000" max="100000000" step="1000" placeholder="Ví dụ: 50000" required>
+        </div>
+        <div>
+          <label>Ảnh minh chứng chuyển khoản (JPG, PNG, WEBP – tối đa 5MB)</label>
+          <input id="donateReceipt" type="file" accept="image/jpeg,image/png,image/webp" required>
+        </div>
+      </div>
+
+      <label class="check-line">
+        <input id="donateAnonymous" type="checkbox">
+        <span>Hiển thị tên dưới dạng "Khách iu ẩn danh" trên bảng danh sách Donor</span>
+      </label>
+
+      <div class="actions">
+        <button class="btn" id="donateSubmitBtn" type="submit">Gửi xác nhận Donate 💛</button>
+      </div>
+      <div id="donateMessage" class="msg"></div>
+    </form>
+  </div>
+
+  <!-- 2 BẢNG SONG SONG: DANH SÁCH VOTE & DANH SÁCH DONOR -->
+  <div class="dual-boards">
+    <!-- BẢNG 1: TOP HÁI MAI (DANH SÁCH VOTE) -->
+    <div class="panel top-panel">
+      <div class="top-heading">
+        <div class="top-title">🌼 TOP HÁI MAI (VOTE)</div>
+        <span class="top-label">💛 TOP 20</span>
+      </div>
+      <p class="top-subtitle">
+        Ghi nhận những khách iu đang cùng Nam hái thêm những đóa mai vàng.
+      </p>
+
+      <div id="topHaiMaiList" class="top-list">
+        <div class="empty">Đang tải danh sách khách iu...</div>
+      </div>
+
+      <div class="top-bottom">
+        Hiển thị tối đa 20 khách iu · Không công khai số vote và số tim
+        <br>
+        <button class="top-refresh" type="button" onclick="loadPublic()">↻ Cập nhật danh sách vote</button>
+      </div>
+    </div>
+
+    <!-- BẢNG 2: DANH SÁCH DONOR -->
+    <div class="panel top-panel">
+      <div class="top-heading">
+        <div class="top-title">💛 DANH SÁCH DONOR</div>
+        <span class="top-label">TRI ÂN</span>
+      </div>
+      <p class="top-subtitle">
+        Tri ân những khách iu đã đóng góp tiếp sức cho Nam. (Số tiền và email được bảo mật tuyệt đối).
+      </p>
+
+      <div id="donateTopList" class="top-list">
+        <div class="empty">Đang tải danh sách Donor...</div>
+      </div>
+
+      <div class="top-bottom">
+        Cập nhật sau khi Admin xác nhận minh chứng
+        <br>
+        <button class="top-refresh" type="button" onclick="loadDonateTop()">↻ Cập nhật danh sách donor</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    Lưu ý: Quy định bình chọn chính thức được áp dụng theo thông báo của Ban tổ chức. Website Khách iu là công cụ hỗ trợ cộng đồng BCN (nội bộ), không phải hệ thống bình chọn chính thức.
+  </div>
+
+</section>
+
+<!-- ĐĂNG NHẬP -->
+<section id="page-auth" class="page hidden">
+  <div class="panel">
+    <h2 id="authTitle">Đăng nhập khách iu</h2>
+
+    <form id="authForm">
+      <label>Nickname</label>
+      <input id="authNickname" minlength="2" maxlength="30"
+        placeholder="Tên khách iu muốn sử dụng" required>
+
+      <label>PIN 6 chữ số</label>
+      <input id="authPin" type="password" inputmode="numeric"
+        pattern="[0-9]{6}" maxlength="6"
+        placeholder="••••••" required>
+
+      <div class="actions">
+        <button class="btn" id="authSubmit" type="submit">Đăng nhập</button>
+        <button class="btn secondary" type="button"
+          onclick="goPage('home')">Quay lại</button>
+      </div>
+
+      <div id="authMessage" class="msg"></div>
+    </form>
+
+    <p class="small">
+      Khách iu vui lòng tự bảo mật PIN và không chia sẻ cho người khác nhé.
+    </p>
+  </div>
+</section>
+
+<!-- GHI NHẬN BÌNH CHỌN (FORM ĐIỀN LÊN ĐẦU, QUY ĐỔI TIM XUỐNG DƯỚI) -->
+<section id="page-vote" class="page hidden">
+  <div class="panel">
+    <h2>💛 Ghi nhận bình chọn</h2>
+    <p class="small">
+      Khách iu nhập số vote mới phát sinh trong lần này và tải ảnh minh chứng.
+      Hệ thống sẽ tự động cộng dồn vào tổng vote trong ngày và cộng tim theo mốc đạt được.
+    </p>
+
+    <form id="voteForm">
+      <label>Số vote mới phát sinh trong lần này</label>
+      <input id="voteCount" type="number" min="1" max="10000"
+        placeholder="Ví dụ: 10" required>
+      <p class="small" style="margin-top:4px">
+        Mỗi lần gửi chỉ nhập số vote mới phát sinh, không nhập lại tổng cũ đã gửi trước đó.
+      </p>
+
+      <label>Ảnh minh chứng (JPG, PNG hoặc WEBP – tối đa 8MB)</label>
+      <input id="voteProof" type="file"
+        accept="image/jpeg,image/png,image/webp" required>
+
+      <div class="actions">
+        <button class="btn" id="voteSubmit" type="submit">Gửi minh chứng 💛</button>
+      </div>
+      <div id="voteMessage" class="msg"></div>
+    </form>
+
+    <!-- CÁCH QUY ĐỔI TIM NHO NHỎ Ở DƯỚI -->
+    <div class="card" style="margin-top:22px;padding:14px 16px;background:#fffdf6">
+      <h3 style="font-size:14px;margin-bottom:8px">✨ Cách quy đổi tim mỗi ngày</h3>
+      <div class="grid" style="gap:8px">
+        <div class="stat" style="padding:10px 12px"><strong style="font-size:18px">1 💛</strong><span>Từ 5 đến 9 vote</span></div>
+        <div class="stat" style="padding:10px 12px"><strong style="font-size:18px">3 💛</strong><span>Từ 10 đến 19 vote</span></div>
+        <div class="stat" style="padding:10px 12px"><strong style="font-size:18px">7 💛</strong><span>Từ 20 vote trở lên</span></div>
+        <div class="stat" style="padding:10px 12px"><strong style="font-size:18px">0 💛</strong><span>Dưới 5 vote</span></div>
+      </div>
+      <p class="small" style="margin-top:8px;font-size:12px">
+        Chỉ nhận mức tim cao nhất đạt được trong ngày (ví dụ lần đầu gửi 10 vote nhận 3 tim, lần sau gửi thêm 10 vote đạt 20 vote sẽ được cộng thêm 4 tim chênh lệch).
+      </p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Lịch sử ghi nhận bình chọn</h2>
+    <div id="voteHistory" class="list">
+      <div class="empty">Đăng nhập để xem lịch sử.</div>
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    Lưu ý: Quy định bình chọn chính thức được áp dụng theo thông báo của Ban tổ chức. Website Khách iu là công cụ hỗ trợ cộng đồng BCN (nội bộ), không phải hệ thống bình chọn chính thức.
+  </div>
+</section>
+
+<!-- HỘP THƯ MAY MẮN -->
+<section id="page-mailbox" class="page hidden">
+  <div class="panel">
+    <h2>💌 Hộp thư may mắn</h2>
+    <p>Nhận một lời nhắn ngẫu nhiên gửi đến khách iu từ hộp thư nhỏ xinh này nhé!</p>
+
+    <div class="phrase-box" id="mailboxResult">
+      💛 Một lời nhắn yêu thương đang chờ khách iu...
+    </div>
+
+    <p class="small" style="text-align:center;margin:14px 0 16px">
+      Mỗi lượt mở hộp tốn 1 tim. Câu nói được chọn ngẫu nhiên
+      và có thể trùng với lần mở trước.
+    </p>
+
+    <button class="btn block" id="openMailboxBtn" onclick="openMailbox()">
+      Mở hộp thư – 1 💛
+    </button>
+    <div id="mailboxMessage" class="msg"></div>
+  </div>
+
+  <div class="panel">
+    <h2>📜 Những lời chúc khách iu đã đổi</h2>
+    <p class="small">Tất cả lời nhắn khách iu đã mở từ hộp thư may mắn đều được lưu tại đây để đọc lại bất cứ lúc nào.</p>
+    <div id="mailboxHistoryList" class="list">
+      <div class="empty">Đăng nhập để xem lại các lời chúc khách iu đã mở nhé! 💛</div>
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    Lưu ý: Quy định bình chọn chính thức được áp dụng theo thông báo của Ban tổ chức. Website Khách iu là công cụ hỗ trợ cộng đồng BCN (nội bộ), không phải hệ thống bình chọn chính thức.
+  </div>
+</section>
+
+<!-- GIAN HÀNG QUÀ -->
+<section id="page-gifts" class="page hidden">
+  <div class="panel">
+    <h2>🎁 Gian hàng quà tặng</h2>
+    <p class="small">
+      Những món quà do khách iu đóng góp. Hãy xem kỹ số tim cần, số lượng còn lại và hình thức vận chuyển trước khi đổi nhé!
+    </p>
+    <div id="giftListAlert" class="alert-banner hidden"></div>
+    <div class="gift-carousel-shell">
+      <button class="btn secondary gift-nav"
+        type="button"
+        onclick="scrollGiftList(-1)"
+        aria-label="Lướt sang trái">‹</button>
+
+      <div id="giftList" class="gift-track">
+        <div class="empty">Đang tải gian hàng...</div>
+      </div>
+
+      <button class="btn secondary gift-nav"
+        type="button"
+        onclick="scrollGiftList(1)"
+        aria-label="Lướt sang phải">›</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>💝 Gửi tặng một món quà</h2>
+    <p class="small">
+      Quà sẽ được Admin kiểm tra và duyệt trước khi hiển thị công khai.
+    </p>
+
+    <form id="giftSubmitForm">
+      <label>Tên món quà</label>
+      <input id="giftName" maxlength="100" required>
+
+      <label>Mô tả</label>
+      <textarea id="giftDescription" maxlength="1500" placeholder="Mô tả chi tiết món quà, tình trạng, lưu ý..."></textarea>
+
+      <div class="grid">
+        <div>
+          <label>Giá đổi (tim)</label>
+          <input id="giftPrice" type="number" min="1" required>
+        </div>
+        <div>
+          <label>Số lượng</label>
+          <input id="giftQuantity" type="number" min="1" required>
+        </div>
+      </div>
+
+      <label>Email GA nhận thông tin đổi quà</label>
+      <input id="giftEmail" type="email" required>
+
+      <label>Ảnh món quà (JPG, PNG, WEBP – tối đa 5MB)</label>
+      <input id="giftImage" type="file"
+        accept="image/jpeg,image/png,image/webp" required>
+
+      <label>Phí vận chuyển (Người tặng chọn 1 trong 2)</label>
+      <select id="giftShipping" required>
+        <option value="donor_pays">Người gửi trả ship</option>
+        <option value="recipient_pays">Người nhận trả ship</option>
+      </select>
+
+      <div class="actions">
+        <button class="btn" id="giftSubmitBtn" type="submit">
+          Gửi quà chờ duyệt 💛
+        </button>
+      </div>
+      <div id="giftSubmitMessage" class="msg"></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>📦 Quà khách iu đã đổi</h2>
+    <div id="myOrders" class="list">
+      <div class="empty">Đăng nhập để xem đơn đổi quà.</div>
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    Lưu ý: Quy định bình chọn chính thức được áp dụng theo thông báo của Ban tổ chức. Website Khách iu là công cụ hỗ trợ cộng đồng BCN (nội bộ), không phải hệ thống bình chọn chính thức.
+  </div>
+</section>
+
+<!-- HOẠT ĐỘNG CỘNG ĐỒNG -->
+<section id="page-activities" class="page hidden">
+  <div class="panel">
+    <h2>💛 Hoạt động cộng đồng Bùi Công Nam 💛</h2>
+    <p class="small">
+      Tổng hợp các hoạt động, dự án và sự kiện đồng hành của khách iu dành cho Bùi Công Nam.
+    </p>
+    <div id="activityList" class="activity-grid">
+      <div class="empty" style="grid-column:1/-1">Đang tải danh sách hoạt động...</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>📌 Đăng ký đăng tải hoạt động cộng đồng</h2>
+    <p class="small">
+      Khách iu có thể gửi thông tin hoạt động/project của nhóm để Admin kiểm tra và duyệt hiển thị công khai trên web.
+    </p>
+
+    <form id="activitySubmitForm">
+      <label>Tên hoạt động</label>
+      <input id="actTitle" maxlength="150" placeholder="Ví dụ: Project tiếp sức Mai Vàng 2026..." required>
+
+      <label>Tên người / nhóm tổ chức</label>
+      <input id="actOrganizer" maxlength="100" placeholder="Tên người tổ chức hoặc tên FC/nhóm" required>
+
+      <div class="grid">
+        <div>
+          <label>Thời gian bắt đầu</label>
+          <input id="actStart" type="datetime-local" required>
+        </div>
+        <div>
+          <label>Thời gian kết thúc</label>
+          <input id="actEnd" type="datetime-local" required>
+        </div>
+      </div>
+
+      <label>Hình ảnh hoạt động (JPG, PNG, WEBP – tối đa 5MB)</label>
+      <input id="actImage" type="file" accept="image/jpeg,image/png,image/webp" required>
+
+      <div class="actions">
+        <button class="btn" id="actSubmitBtn" type="submit">Gửi hoạt động chờ Admin duyệt 💛</button>
+      </div>
+      <div id="actSubmitMessage" class="msg"></div>
+    </form>
+  </div>
+
+  <div class="disclaimer-box">
+    Lưu ý: Quy định bình chọn chính thức được áp dụng theo thông báo của Ban tổ chức. Website Khách iu là công cụ hỗ trợ cộng đồng BCN (nội bộ), không phải hệ thống bình chọn chính thức.
+  </div>
+</section>
+
+<!-- HƯỚNG DẪN -->
+<section id="page-guide" class="page hidden">
+  <div class="panel">
+    <h2>📖 Hướng dẫn bình chọn Mai Vàng</h2>
+
+    <div class="card">
+      <h3>1. Truy cập trang bình chọn</h3>
+      <p class="small">
+        Khách iu truy cập trang chính thức của Giải Mai Vàng để xem thông tin
+        và thực hiện bình chọn theo hướng dẫn của Ban tổ chức.
+      </p>
+      <a href="https://giaimaivang.com.vn/de-cu-giai-mai-vang.htm"
+         target="_blank" rel="noopener">Trang Mai Vàng ↗</a>
+    </div>
+
+    <div class="card">
+      <h3>2. Ghi nhận bình chọn trên web Khách iu</h3>
+      <p class="small">
+        Sau khi vote, khách iu nhập số lượt vote mới phát sinh và tải ảnh minh chứng.
+        Các lần gửi sẽ được hệ thống tự động cộng dồn.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>3. Nhận tim</h3>
+      <p class="small">
+        Tim được cộng tự động theo tổng vote trong ngày:
+        từ 5 vote nhận 1 tim, từ 10 vote nhận 3 tim,
+        từ 20 vote nhận 7 tim.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>4. Sử dụng tim</h3>
+      <p class="small">
+        Khách iu chỉ cần 1 tim để mở Hộp thư may mắn
+        hoặc dùng tim để đổi các món quà đang có trong gian hàng.
+      </p>
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    Lưu ý: Quy định bình chọn chính thức được áp dụng theo thông báo của Ban tổ chức. Website Khách iu là công cụ hỗ trợ cộng đồng BCN (nội bộ), không phải hệ thống bình chọn chính thức.
+  </div>
+</section>
+
+<footer>
+  <div class="footer-message">Chúc khách iu ngày mới nhiều điều vui 💛</div>
+  <div>KHÁCH IU – HÁI MAI CHO BÙI CÔNG NAM</div>
+</footer>
+
 </div>
 
-<!-- MODAL PHÓNG TO ẢNH -->
-<div id="imageModal" class="modal-backdrop hidden">
-  <div class="modal-box" style="max-width:680px;text-align:center">
-    <div class="row between auto" style="margin-bottom:10px">
-      <b id="imageModalTitle">Ảnh minh chứng</b>
-      <button class="secondary sm" id="closeImageModal">Đóng</button>
-    </div>
-    <img id="imageModalTag" src="" alt="Ảnh minh chứng" style="max-width:100%;max-height:72vh;border-radius:12px;border:1px solid var(--line)">
+<!-- MODAL NHẬP THÔNG TIN NHẬN QUÀ -->
+<div id="redeemModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h2 style="margin-bottom:6px">🎁 Xác nhận đổi quà</h2>
+    <div id="redeemGiftSummary" class="section-note small" style="margin:10px 0"></div>
+
+    <form id="redeemForm">
+      <label>Tên người nhận quà</label>
+      <input id="redeemName" maxlength="80" placeholder="Nhập họ tên người nhận" required>
+
+      <label>Số điện thoại người nhận</label>
+      <input id="redeemPhone" maxlength="20" placeholder="Nhập số điện thoại liên hệ" required>
+
+      <label>Địa chỉ nhận quà</label>
+      <textarea id="redeemAddress" maxlength="300" placeholder="Nhập địa chỉ chi tiết để nhận quà..." required></textarea>
+
+      <div id="redeemModalMsg" class="msg"></div>
+
+      <div class="actions">
+        <button class="btn" id="redeemConfirmBtn" type="submit">Xác nhận đổi quà 💛</button>
+        <button class="btn secondary" type="button" onclick="closeRedeemModal()">Hủy</button>
+      </div>
+    </form>
   </div>
 </div>
 
 <script>
-(() => {
-  "use strict";
-  const SUPABASE_URL = "https://moxoowsuenacqndqorht.supabase.co";
-  const API_KEY = "sb_publishable_zy0vTvD6wMm85VeY5fqGZw_mB-2YzJr";
-  const FAN_ADMIN = SUPABASE_URL + "/functions/v1/fan-admin";
-  const DONATE_API = SUPABASE_URL + "/functions/v1/donate-api";
-  const TOKEN_KEY = "khachiu_admin_access_token";
+"use strict";
 
-  let token = sessionStorage.getItem(TOKEN_KEY) || "";
-  let votesCache = [];
-  let membersCache = [];
-  let giftsCache = [];
-  let ordersCache = [];
-  let donationsCache = [];
+/* ================= CẤU HÌNH ================= */
+const SUPABASE_URL = "https://moxoowsuenacqndqorht.supabase.co";
+const SUPABASE_KEY = "sb_publishable_zy0vTvD6wMm85VeY5fqGZw_mB-2YzJr";
 
-  const $ = id => document.getElementById(id);
-  const fmtNum = n => Number(n || 0).toLocaleString("vi-VN");
-  const fmtMoney = n => Number(n || 0).toLocaleString("vi-VN") + " đ";
-  const fmtDate = s => s ? new Date(s).toLocaleString("vi-VN") : "-";
+const API = {
+  auth: SUPABASE_URL + "/functions/v1/fan-auth",
+  vote: SUPABASE_URL + "/functions/v1/fan-vote",
+  dashboard: SUPABASE_URL + "/functions/v1/fan-dashboard",
+  public: SUPABASE_URL + "/functions/v1/fan-public",
+  gift: SUPABASE_URL + "/functions/v1/fan-gift",
+  mailbox: SUPABASE_URL + "/functions/v1/fan-mailbox",
+  donate: SUPABASE_URL + "/functions/v1/donate-api"
+};
 
-  function showStatus(el, message, ok = false) {
-    el.className = "status " + (ok ? "ok" : "error");
-    el.textContent = message;
+const TOKEN_KEY = "khachiu_maivang_session";
+let token = localStorage.getItem(TOKEN_KEY) || "";
+let profile = null;
+let dashboardData = null;
+let mailboxHistory = [];
+let publicData = {
+  leaderboard:[],
+  gifts:[],
+  activities:[],
+  mailbox_phrases:[]
+};
+let authMode = "login";
+let selectedGiftToRedeem = null;
+
+const $ = id => document.getElementById(id);
+
+function message(id,text,type=""){
+  const el=$(id);
+  if(!el) return;
+  el.textContent=text;
+  el.className="msg "+type;
+}
+
+function showGiftAlert(htmlContent,type="error"){
+  const box=$("giftListAlert");
+  if(!htmlContent){
+    box.classList.add("hidden");
+    box.innerHTML="";
+    return;
   }
-  function clearStatus(el) {
-    el.className = "";
-    el.textContent = "";
+  box.innerHTML=htmlContent;
+  box.className="alert-banner "+type;
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&",
+    "<":"<",
+    ">":">",
+    '"':""",
+    "'":"'"
+  }[ch]));
+}
+
+function shippingText(code){
+  if(code==="donor_pays") return "🚚 Người gửi trả ship";
+  if(code==="recipient_pays") return "📦 Người nhận trả ship";
+  return "📦 Người nhận trả ship";
+}
+
+async function apiJSON(url,body={},auth=true){
+  const headers={
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_KEY
+  };
+
+  if(auth && token){
+    headers.Authorization="Bearer "+token;
   }
 
-  function statusLabel(st) {
-    const map = {
-      pending: "Chờ xử lý / duyệt",
-      approved: "Đã duyệt",
-      active: "Đang mở đổi",
-      rejected: "Từ chối",
-      hidden: "Đang ẩn",
-      sold_out: "Hết quà",
-      contacted: "Đã liên hệ chủ quà",
-      shipping: "Đang giao hàng",
-      delivered: "Đã giao hàng",
-      completed: "Hoàn tất",
-      cancelled: "Đã hủy"
+  const response=await fetch(url,{
+    method:"POST",
+    headers,
+    body:JSON.stringify(body)
+  });
+
+  const data=await response.json().catch(()=>({}));
+
+  if(!response.ok){
+    throw new Error(data.error || "Có lỗi xảy ra. Khách iu thử lại nhé.");
+  }
+
+  return data;
+}
+
+function setToken(value){
+  token=value || "";
+
+  if(token){
+    localStorage.setItem(TOKEN_KEY,token);
+  }else{
+    localStorage.removeItem(TOKEN_KEY);
+  }
+}
+
+/* ================= ĐIỀU HƯỚNG ================= */
+function goPage(name){
+  document.querySelectorAll(".page").forEach(el=>{
+    el.classList.add("hidden");
+  });
+
+  const page=$("page-"+name);
+  if(page){
+    page.classList.remove("hidden");
+  }
+
+  document.querySelectorAll("#mainNav button").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.page===name);
+  });
+
+  if(name==="home" || name==="gifts" || name==="mailbox" || name==="activities"){
+    showGiftAlert("");
+    loadPublic();
+  }
+
+  if(name==="home"){
+    loadDonateTop();
+  }
+
+  if(name==="vote" || name==="gifts" || name==="mailbox"){
+    if(token) loadDashboard();
+    else renderMailboxHistory();
+  }
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll("#mainNav button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    goPage(btn.dataset.page);
+  });
+});
+
+function showAuth(mode){
+  authMode=mode;
+
+  $("authTitle").textContent=
+    mode==="register"
+      ?"Đăng ký tài khoản khách iu"
+      :"Đăng nhập khách iu";
+
+  $("authSubmit").textContent=
+    mode==="register"
+      ?"Tạo tài khoản"
+      :"Đăng nhập";
+
+  message("authMessage","");
+  goPage("auth");
+}
+
+/* ================= ĐĂNG KÝ / ĐĂNG NHẬP ================= */
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const nickname=$("authNickname").value.trim();
+  const pin=$("authPin").value.trim();
+
+  if(!/^\d{6}$/.test(pin)){
+    message("authMessage","PIN cần đúng 6 chữ số nhé khách iu.","error");
+    return;
+  }
+
+  $("authSubmit").disabled=true;
+  message("authMessage","Đang xử lý...");
+
+  try{
+    const data=await apiJSON(API.auth,{
+      action:authMode,
+      nickname,
+      pin
+    },false);
+
+    if(!data.token){
+      throw new Error("Chưa nhận được phiên đăng nhập. Khách iu thử lại nhé.");
+    }
+
+    setToken(data.token);
+    profile=data.profile || {nickname};
+    $("authPin").value="";
+
+    message("authMessage","Đăng nhập thành công 💛","success");
+
+    await loadDashboard();
+    goPage("home");
+
+  }catch(err){
+    message("authMessage",err.message,"error");
+  }finally{
+    $("authSubmit").disabled=false;
+  }
+});
+
+/* ================= ĐĂNG XUẤT ================= */
+async function logout(){
+  try{
+    if(token){
+      await apiJSON(API.auth,{action:"logout"});
+    }
+  }catch(err){
+    console.warn(err);
+  }
+
+  setToken("");
+  profile=null;
+  dashboardData=null;
+  mailboxHistory=[];
+
+  updateMemberUI();
+  renderMailboxHistory();
+  goPage("home");
+}
+
+/* ================= THÔNG TIN THÀNH VIÊN ================= */
+function updateMemberUI(){
+  const loggedIn=!!token && !!profile;
+
+  $("loggedOutHome").classList.toggle("hidden",loggedIn);
+  $("memberSummary").classList.toggle("hidden",!loggedIn);
+
+  if(!loggedIn) return;
+
+  $("memberNickname").textContent=profile.nickname || "Khách iu";
+  $("memberHearts").textContent=(dashboardData?.hearts ?? 0)+" 💛";
+  $("memberTotalVotes").textContent=dashboardData?.total_votes ?? 0;
+
+  if(profile.nickname && !$("donateNickname").value){
+    $("donateNickname").value=profile.nickname;
+    updateDonateQR();
+  }
+
+  const today=new Date().toLocaleDateString(
+    "en-CA",
+    {timeZone:"Asia/Ho_Chi_Minh"}
+  );
+
+  const todayRow=(dashboardData?.daily || []).find(
+    x=>x.vote_date===today
+  );
+
+  $("memberTodayVotes").textContent=todayRow?.vote_total ?? 0;
+}
+
+/* ================= DASHBOARD ================= */
+async function loadDashboard(){
+  if(!token) return;
+
+  try{
+    const data=await apiJSON(API.dashboard,{});
+
+    dashboardData=data;
+    profile=data.profile || profile;
+
+    if(Array.isArray(data.mailbox_history) && data.mailbox_history.length > 0){
+      mailboxHistory=data.mailbox_history;
+    }else{
+      const phraseMap=new Map((publicData.mailbox_phrases || []).map(p=>[p.id, p.phrase]));
+      const txOpenings=(data.transactions || []).filter(t=>t.transaction_type==="mailbox_open");
+      if(txOpenings.length > 0){
+        mailboxHistory=txOpenings.map(t=>({
+          id:t.id,
+          phrase:phraseMap.get(t.reference_id) || "Lời chúc may mắn từ hộp thư 💛",
+          created_at:t.created_at
+        }));
+      }
+    }
+
+    updateMemberUI();
+    renderVoteHistory(data.votes || []);
+    renderOrders(data.orders || []);
+    renderMailboxHistory();
+
+  }catch(err){
+    console.error("Dashboard:",err);
+
+    if(
+      err.message.toLowerCase().includes("phiên") ||
+      err.message.toLowerCase().includes("session")
+    ){
+      setToken("");
+      profile=null;
+      mailboxHistory=[];
+      updateMemberUI();
+      renderMailboxHistory();
+    }
+  }
+}
+
+function renderVoteHistory(rows){
+  const box=$("voteHistory");
+  box.replaceChildren();
+
+  if(!rows.length){
+    box.innerHTML='<div class="empty">Khách iu chưa gửi minh chứng nào.</div>';
+    return;
+  }
+
+  rows.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="card";
+
+    const date=escapeHTML(item.vote_date || "");
+
+    const status=item.status==="recorded"
+      ?"Đã ghi nhận"
+      :item.status==="adjusted"
+        ?"Đã điều chỉnh"
+        :"Không được ghi nhận";
+
+    div.innerHTML=`
+      <div class="row">
+        <strong>${Number(item.vote_count)||0} vote mới</strong>
+        <span class="pill">${status}</span>
+      </div>
+      <p class="small">Ngày: ${date}</p>
+      ${
+        item.proof_url
+          ?`<a href="${escapeHTML(item.proof_url)}" target="_blank" rel="noopener">Xem ảnh minh chứng ↗</a>`
+          :""
+      }
+    `;
+
+    box.appendChild(div);
+  });
+}
+
+/* ================= GỬI MINH CHỨNG VOTE ================= */
+$("voteForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  if(!token){
+    message("voteMessage","Khách iu đăng nhập trước khi gửi minh chứng nhé.","error");
+    return;
+  }
+
+  const count=Number($("voteCount").value);
+  const file=$("voteProof").files[0];
+
+  if(!Number.isInteger(count)||count<1||count>10000){
+    message("voteMessage","Số vote mới cần từ 1 đến 10.000.","error");
+    return;
+  }
+
+  if(!file){
+    message("voteMessage","Khách iu chọn ảnh minh chứng nhé.","error");
+    return;
+  }
+
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    message("voteMessage","Chỉ nhận ảnh JPG, PNG hoặc WEBP.","error");
+    return;
+  }
+
+  if(file.size>8*1024*1024){
+    message("voteMessage","Ảnh tối đa 8MB nhé khách iu.","error");
+    return;
+  }
+
+  const btn=$("voteSubmit");
+  btn.disabled=true;
+  message("voteMessage","Đang tải ảnh và ghi nhận vote...");
+
+  try{
+    const form=new FormData();
+    form.append("vote_count",String(count));
+    form.append("proof",file);
+
+    const response=await fetch(API.vote,{
+      method:"POST",
+      headers:{
+        "apikey":SUPABASE_KEY,
+        "Authorization":"Bearer "+token
+      },
+      body:form
+    });
+
+    const data=await response.json().catch(()=>({}));
+
+    if(!response.ok){
+      throw new Error(data.error || "Chưa gửi được minh chứng.");
+    }
+
+    const result=data.result || {};
+
+    message(
+      "voteMessage",
+      data.message ||
+      `Đã ghi nhận ${count} vote mới! Tổng vote trong ngày: ${result.daily_vote_total ?? "—"}. Tim cộng thêm lần này: ${result.hearts_added_now ?? 0} 💛`,
+      "success"
+    );
+
+    $("voteForm").reset();
+    await loadDashboard();
+
+  }catch(err){
+    message("voteMessage",err.message,"error");
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+/* ================= DỮ LIỆU CÔNG KHAI ================= */
+async function loadPublic(){
+  try{
+    const data=await apiJSON(
+      API.public,
+      {action:"all"},
+      false
+    );
+
+    publicData={
+      leaderboard:data.leaderboard || [],
+      gifts:data.gifts || [],
+      activities:data.activities || [],
+      mailbox_phrases:data.mailbox_phrases || []
     };
-    return map[st] || st || "pending";
+
+    renderTopHaiMai();
+    renderGifts();
+    renderActivities();
+
+  }catch(err){
+    console.error("Public data:",err);
+
+    $("topHaiMaiList").innerHTML=
+      '<div class="empty">Chưa tải được danh sách khách iu. Khách iu thử cập nhật lại nhé.</div>';
+
+    $("giftList").innerHTML=
+      '<div class="empty">Chưa tải được gian hàng quà.</div>';
+  }
+}
+
+/* ================= TOP HÁI MAI ================= */
+function renderTopHaiMai(){
+  const box=$("topHaiMaiList");
+  box.replaceChildren();
+
+  const rows=(publicData.leaderboard || []).slice(0,20);
+
+  if(!rows.length){
+    box.innerHTML=
+      '<div class="empty">Danh sách khách iu sẽ được cập nhật tại đây. 💛</div>';
+    return;
   }
 
-  function makeBadge(st) {
-    const span = document.createElement("span");
-    span.className = "badge " + (st || "pending");
-    span.textContent = statusLabel(st);
-    return span;
-  }
+  rows.forEach((item,index)=>{
+    const div=document.createElement("div");
+    div.className="top-member";
 
-  function openImagePreview(url, title) {
-    if (!url) return;
-    $("imageModalTitle").textContent = title || "Ảnh minh chứng";
-    $("imageModalTag").src = url;
-    $("imageModal").classList.remove("hidden");
-  }
-  $("closeImageModal").onclick = () => $("imageModal").classList.add("hidden");
-  $("imageModal").onclick = e => { if (e.target === $("imageModal")) $("imageModal").classList.add("hidden"); };
+    const number=Number(item.rank) || index+1;
 
-  async function request(url, body, withToken = false) {
-    const headers = { "Content-Type": "application/json", "apikey": API_KEY };
-    if (withToken) headers.Authorization = "Bearer " + token;
-    let response;
-    try {
-      response = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
-    } catch (e) {
-      throw new Error("Không kết nối được Supabase: " + (e?.message || e));
-    }
-    const raw = await response.text();
-    let data;
-    try { data = raw ? JSON.parse(raw) : {}; }
-    catch { data = { error: raw || "Phản hồi không phải JSON" }; }
+    div.innerHTML=`
+      <div class="top-number">${String(number).padStart(2,"0")}</div>
+      <div class="top-nickname">${escapeHTML(item.nickname || "Khách iu")}</div>
+      <div class="top-heart">💛</div>
+    `;
 
-    if (response.status === 401 && withToken) {
-      logout();
-      throw new Error("Phiên Admin đã hết hạn. Vui lòng đăng nhập lại.");
-    }
-    if (!response.ok) {
-      const detail = data.error || data.message || ("HTTP " + response.status);
-      throw new Error(detail);
-    }
-    if (data.error) throw new Error(data.error);
-    return data;
-  }
-
-  function setLoggedIn(name) {
-    $("loginPanel").classList.add("hidden");
-    $("adminPanel").classList.remove("hidden");
-    $("welcome").textContent = "Xin chào, " + (name || "Admin");
-    loadOverview();
-  }
-
-  function logout() {
-    sessionStorage.removeItem(TOKEN_KEY);
-    token = "";
-    $("adminPanel").classList.add("hidden");
-    $("loginPanel").classList.remove("hidden");
-    $("password").value = "";
-    clearStatus($("loginStatus"));
-  }
-
-  $("loginForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    const btn = $("loginBtn");
-    btn.disabled = true;
-    btn.textContent = "Đang kiểm tra...";
-    clearStatus($("loginStatus"));
-    try {
-      const username = $("username").value.trim();
-      const password = $("password").value;
-      const data = await request(FAN_ADMIN, { action: "login", username, password });
-      if (!data.success || !data.access_token) {
-        throw new Error("Đăng nhập chưa trả về access token.");
-      }
-      token = data.access_token;
-      sessionStorage.setItem(TOKEN_KEY, token);
-      setLoggedIn(data.username || username);
-    } catch (err) {
-      showStatus($("loginStatus"), "Đăng nhập thất bại: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Đăng nhập";
-    }
+    box.appendChild(div);
   });
-  $("logoutBtn").addEventListener("click", logout);
+}
 
-  // ==========================================
-  // A. TỔNG QUAN
-  // ==========================================
-  async function loadOverview() {
-    const status = $("overviewStatus");
-    clearStatus(status);
-    try {
-      const [adminData, donateData] = await Promise.all([
-        request(FAN_ADMIN, { action: "overview" }, true),
-        request(DONATE_API, { action: "admin_list" }, true).catch(() => ({ rows: [] }))
-      ]);
-      const st = adminData.stats || {};
-      $("statMembers").textContent = fmtNum(st.total_members);
-      $("statVotes").textContent = fmtNum(st.total_votes);
-      $("statHearts").textContent = fmtNum(st.total_hearts) + " 💛";
-      $("statPendingOrders").textContent = fmtNum(st.pending_orders);
-      $("statPendingGifts").textContent = fmtNum(st.pending_gifts);
+/* ================= HỘP THƯ MAY MẮN ================= */
+function renderMailboxHistory(){
+  const box=$("mailboxHistoryList");
+  if(!box) return;
+  box.replaceChildren();
 
-      const donateRows = Array.isArray(donateData.rows) ? donateData.rows : [];
-      donationsCache = donateRows;
-      const approvedDonate = donateRows
-        .filter(d => d.status === "approved")
-        .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
-      $("statApprovedDonate").textContent = fmtMoney(approvedDonate);
-    } catch (e) {
-      showStatus(status, "Không tải được số liệu tổng quan: " + e.message);
-    }
-  }
-  $("reloadOverview").onclick = loadOverview;
-
-  // ==========================================
-  // B. QUẢN LÝ VOTE
-  // ==========================================
-  async function loadVotes() {
-    const status = $("votesStatus"), tbody = $("voteTableBody");
-    tbody.innerHTML = '<tr><td colspan="7">Đang tải dữ liệu vote...</td></tr>';
-    clearStatus(status);
-    try {
-      const data = await request(FAN_ADMIN, { action: "list_votes" }, true);
-      votesCache = data.votes || [];
-      $("voteSystemTotal").textContent = fmtNum(data.system_total_votes);
-      renderVotes();
-    } catch (e) {
-      tbody.innerHTML = "";
-      showStatus(status, "Không tải được danh sách vote: " + e.message);
-    }
+  if(!token){
+    box.innerHTML='<div class="empty">Đăng nhập để xem lại các lời chúc khách iu đã mở nhé! 💛</div>';
+    return;
   }
 
-  function renderVotes() {
-    const tbody = $("voteTableBody");
-    const q = $("voteSearch").value.trim().toLowerCase();
-    const filter = $("voteStatusFilter").value;
-
-    const filtered = votesCache.filter(v => {
-      const matchName = !q || (v.nickname || "").toLowerCase().includes(q);
-      const st = v.status || "approved";
-      const matchStatus = filter === "all" || st === filter;
-      return matchName && matchStatus;
-    });
-
-    $("voteRecordCount").textContent = fmtNum(filtered.length);
-    tbody.innerHTML = "";
-
-    if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="muted">Không có dữ liệu phù hợp.</td></tr>';
-      return;
-    }
-
-    filtered.forEach(v => {
-      const tr = document.createElement("tr");
-
-      const tdName = document.createElement("td");
-      const b = document.createElement("b");
-      b.textContent = v.nickname || "Không rõ";
-      tdName.appendChild(b);
-
-      const tdMemTotal = document.createElement("td");
-      tdMemTotal.textContent = fmtNum(v.member_total_votes) + " vote";
-
-      const tdVoteDate = document.createElement("td");
-      tdVoteDate.textContent = v.vote_date || "-";
-
-      const tdCount = document.createElement("td");
-      const bCount = document.createElement("b");
-      bCount.textContent = "+" + fmtNum(v.vote_count);
-      tdCount.appendChild(bCount);
-
-      const tdCreated = document.createElement("td");
-      tdCreated.textContent = fmtDate(v.created_at);
-
-      const tdStatus = document.createElement("td");
-      tdStatus.appendChild(makeBadge(v.status || "approved"));
-
-      const tdProof = document.createElement("td");
-      if (v.proof_url) {
-        const btn = document.createElement("button");
-        btn.className = "secondary sm";
-        btn.textContent = "Xem ảnh";
-        btn.onclick = () => openImagePreview(v.proof_url, "Minh chứng vote – " + (v.nickname || ""));
-        tdProof.appendChild(btn);
-      } else {
-        tdProof.innerHTML = '<span class="muted">Không có ảnh</span>';
-      }
-
-      tr.append(tdName, tdMemTotal, tdVoteDate, tdCount, tdCreated, tdStatus, tdProof);
-      tbody.appendChild(tr);
-    });
-  }
-  $("reloadVotes").onclick = loadVotes;
-  $("voteSearch").oninput = renderVotes;
-  $("voteStatusFilter").onchange = renderVotes;
-
-  // ==========================================
-  // C. QUẢN LÝ THÀNH VIÊN
-  // ==========================================
-  async function loadMembers() {
-    const status = $("membersStatus"), tbody = $("memberTableBody");
-    tbody.innerHTML = '<tr><td colspan="5">Đang tải danh sách thành viên...</td></tr>';
-    clearStatus(status);
-    try {
-      const data = await request(FAN_ADMIN, { action: "list_members" }, true);
-      membersCache = data.members || [];
-      renderMembers();
-    } catch (e) {
-      tbody.innerHTML = "";
-      showStatus(status, "Không tải được danh sách thành viên: " + e.message);
-    }
+  if(!mailboxHistory.length){
+    box.innerHTML='<div class="empty">Khách iu chưa mở lời chúc nào. Nhấn nút bên trên để nhận lời nhắn đầu tiên nhé! 💌</div>';
+    return;
   }
 
-  function renderMembers() {
-    const tbody = $("memberTableBody");
-    const q = $("memberSearch").value.trim().toLowerCase();
-    const sortBy = $("memberSort").value;
-
-    const list = membersCache
-      .filter(m => !q || (m.nickname || "").toLowerCase().includes(q))
-      .sort((a, b) => {
-        if (sortBy === "votes") return (b.total_votes || 0) - (a.total_votes || 0);
-        if (sortBy === "hearts") return (b.hearts || 0) - (a.hearts || 0);
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-      });
-
-    tbody.innerHTML = "";
-    if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="muted">Chưa có thành viên nào.</td></tr>';
-      return;
-    }
-
-    list.forEach(m => {
-      const tr = document.createElement("tr");
-
-      const tdName = document.createElement("td");
-      const b = document.createElement("b");
-      b.textContent = m.nickname || "Khách iu";
-      tdName.appendChild(b);
-
-      const tdDate = document.createElement("td");
-      tdDate.textContent = fmtDate(m.created_at);
-
-      const tdVotes = document.createElement("td");
-      tdVotes.textContent = fmtNum(m.total_votes) + " vote";
-
-      const tdHearts = document.createElement("td");
-      const bHeart = document.createElement("b");
-      bHeart.textContent = fmtNum(m.hearts) + " 💛";
-      tdHearts.appendChild(bHeart);
-
-      const tdAction = document.createElement("td");
-      const btn = document.createElement("button");
-      btn.className = "secondary sm";
-      btn.textContent = "Xem lịch sử";
-      btn.onclick = () => openMemberDetail(m);
-      tdAction.appendChild(btn);
-
-      tr.append(tdName, tdDate, tdVotes, tdHearts, tdAction);
-      tbody.appendChild(tr);
-    });
-  }
-
-  async function openMemberDetail(member) {
-    $("modalMemberTitle").textContent = "Thành viên: " + (member.nickname || "Khách iu");
-    $("modalMemberSub").textContent = "Ngày đăng ký: " + fmtDate(member.created_at) + " · Tổng vote: " + fmtNum(member.total_votes) + " · Số dư tim: " + fmtNum(member.hearts);
-    $("modalMemberBody").textContent = "Đang tải lịch sử vote và giao dịch tim...";
-    $("memberModal").classList.remove("hidden");
-
-    try {
-      const data = await request(FAN_ADMIN, { action: "member_detail", fan_id: member.id }, true);
-      const box = document.createElement("div");
-
-      const hVotes = document.createElement("h3");
-      hVotes.textContent = "Lịch sử gửi vote (" + (data.votes || []).length + ")";
-      box.appendChild(hVotes);
-
-      if (!(data.votes || []).length) {
-        const p = document.createElement("p");
-        p.className = "muted";
-        p.textContent = "Chưa có lượt gửi vote nào.";
-        box.appendChild(p);
-      } else {
-        const wrap = document.createElement("div");
-        wrap.className = "table-wrap";
-        const tbl = document.createElement("table");
-        tbl.innerHTML = "<thead><tr><th>Ngày vote</th><th>Số vote</th><th>Thời gian gửi</th><th>Trạng thái</th></tr></thead>";
-        const tb = document.createElement("tbody");
-        data.votes.forEach(v => {
-          const r = document.createElement("tr");
-          r.innerHTML = `<td>${v.vote_date || "-"}</td><td><b>+${fmtNum(v.vote_count)}</b></td><td>${fmtDate(v.created_at)}</td><td></td>`;
-          r.lastElementChild.appendChild(makeBadge(v.status || "approved"));
-          tb.appendChild(r);
-        });
-        tbl.appendChild(tb);
-        wrap.appendChild(tbl);
-        box.appendChild(wrap);
-      }
-
-      const hTx = document.createElement("h3");
-      hTx.textContent = "Lịch sử giao dịch tim (" + (data.transactions || []).length + ")";
-      box.appendChild(hTx);
-
-      if (!(data.transactions || []).length) {
-        const p = document.createElement("p");
-        p.className = "muted";
-        p.textContent = "Chưa có giao dịch tim nào.";
-        box.appendChild(p);
-      } else {
-        const wrap2 = document.createElement("div");
-        wrap2.className = "table-wrap";
-        const tbl2 = document.createElement("table");
-        tbl2.innerHTML = "<thead><tr><th>Biến động</th><th>Loại giao dịch</th><th>Mô tả</th><th>Thời gian</th></tr></thead>";
-        const tb2 = document.createElement("tbody");
-        data.transactions.forEach(t => {
-          const r = document.createElement("tr");
-          const amt = Number(t.amount) || 0;
-          const sign = amt > 0 ? "+" + fmtNum(amt) : fmtNum(amt);
-          const tdAmt = document.createElement("td");
-          tdAmt.innerHTML = `<b style="color:${amt >= 0 ? "#1f6828" : "#a32d1d"}">${sign} 💛</b>`;
-          const tdType = document.createElement("td");
-          tdType.textContent = t.transaction_type || "-";
-          const tdDesc = document.createElement("td");
-          tdDesc.textContent = t.description || "-";
-          const tdTime = document.createElement("td");
-          tdTime.textContent = fmtDate(t.created_at);
-          r.append(tdAmt, tdType, tdDesc, tdTime);
-          tb2.appendChild(r);
-        });
-        tbl2.appendChild(tb2);
-        wrap2.appendChild(tbl2);
-        box.appendChild(wrap2);
-      }
-
-      $("modalMemberBody").innerHTML = "";
-      $("modalMemberBody").appendChild(box);
-    } catch (e) {
-      $("modalMemberBody").innerHTML = `<div class="status error">Không tải được chi tiết: ${e.message}</div>`;
-    }
-  }
-  $("closeMemberModal").onclick = () => $("memberModal").classList.add("hidden");
-  $("memberModal").onclick = e => { if (e.target === $("memberModal")) $("memberModal").classList.add("hidden"); };
-  $("reloadMembers").onclick = loadMembers;
-  $("memberSearch").oninput = renderMembers;
-  $("memberSort").onchange = renderMembers;
-
-  // ==========================================
-  // D. QUẢN LÝ QUÀ ĐÓNG GÓP
-  // ==========================================
-  async function loadGifts() {
-    const status = $("giftsStatus"), list = $("giftList");
-    list.textContent = "Đang tải danh sách quà đóng góp...";
-    clearStatus(status);
-    try {
-      const data = await request(FAN_ADMIN, { action: "list_gifts" }, true);
-      giftsCache = data.gifts || [];
-      renderGifts();
-    } catch (e) {
-      list.textContent = "";
-      showStatus(status, "Không tải được danh sách quà: " + e.message);
-    }
-  }
-
-  function renderGifts() {
-    const list = $("giftList");
-    const filter = $("giftStatusFilter").value;
-    const filtered = giftsCache.filter(g => filter === "all" || g.status === filter);
-
-    list.innerHTML = "";
-    if (!filtered.length) {
-      list.textContent = "Không có quà đóng góp nào phù hợp.";
-      return;
-    }
-
-    filtered.forEach(g => {
-      const box = document.createElement("div");
-      box.className = "item media-card";
-
-      const info = document.createElement("div");
-      const topRow = document.createElement("div");
-      topRow.className = "row between auto";
-      const title = document.createElement("b");
-      title.style.fontSize = "15px";
-      title.textContent = g.name + " · Giá: " + fmtNum(g.heart_price) + " 💛 · SL: " + fmtNum(g.quantity);
-      topRow.append(title, makeBadge(g.status));
-
-      const detail = document.createElement("p");
-      detail.textContent =
-        "Người tặng: " + (g.donor_nickname || "Không rõ") +
-        " · Email GA: " + (g.ga_email || "-") +
-        "\nNgày gửi: " + fmtDate(g.created_at) +
-        (g.description ? "\nMô tả: " + g.description : "");
-
-      const actions = document.createElement("div");
-      actions.className = "row auto";
-      actions.style.marginTop = "10px";
-
-      const approveBtn = document.createElement("button");
-      approveBtn.className = "ok-btn";
-      approveBtn.textContent = "Duyệt mở đổi";
-      approveBtn.disabled = g.status === "active";
-      approveBtn.onclick = () => updateGiftStatus(g.id, "active");
-
-      const rejectBtn = document.createElement("button");
-      rejectBtn.className = "danger";
-      rejectBtn.textContent = "Từ chối";
-      rejectBtn.disabled = g.status === "rejected";
-      rejectBtn.onclick = () => updateGiftStatus(g.id, "rejected");
-
-      const hideBtn = document.createElement("button");
-      hideBtn.className = "secondary";
-      hideBtn.textContent = "Ẩn quà";
-      hideBtn.disabled = g.status === "hidden";
-      hideBtn.onclick = () => updateGiftStatus(g.id, "hidden");
-
-      actions.append(approveBtn, rejectBtn, hideBtn);
-      info.append(topRow, detail, actions);
-      box.appendChild(info);
-
-      if (g.image_url) {
-        const img = document.createElement("img");
-        img.src = g.image_url;
-        img.alt = g.name || "Ảnh quà tặng";
-        img.onclick = () => openImagePreview(g.image_url, g.name || "Ảnh quà đóng góp");
-        box.appendChild(img);
-      } else {
-        const noImg = document.createElement("div");
-        noImg.className = "muted";
-        noImg.textContent = "Không có ảnh quà";
-        box.appendChild(noImg);
-      }
-
-      list.appendChild(box);
-    });
-  }
-
-  async function updateGiftStatus(id, status) {
-    try {
-      await request(FAN_ADMIN, { action: "update_gift_status", id, status }, true);
-      showStatus($("giftsStatus"), "Đã cập nhật trạng thái quà tặng.", true);
-      loadGifts();
-    } catch (e) {
-      showStatus($("giftsStatus"), "Cập nhật thất bại: " + e.message);
-    }
-  }
-  $("reloadGifts").onclick = loadGifts;
-  $("giftStatusFilter").onchange = renderGifts;
-
-  // ==========================================
-  // E. QUẢN LÝ ĐƠN ĐỔI QUÀ
-  // ==========================================
-  async function loadOrders() {
-    const status = $("ordersStatus"), list = $("orderList");
-    list.textContent = "Đang tải danh sách đơn đổi quà...";
-    clearStatus(status);
-    try {
-      const data = await request(FAN_ADMIN, { action: "list_orders" }, true);
-      ordersCache = data.orders || [];
-      renderOrders();
-    } catch (e) {
-      list.textContent = "";
-      showStatus(status, "Không tải được đơn đổi quà: " + e.message);
-    }
-  }
-
-  function renderOrders() {
-    const list = $("orderList");
-    const q = $("orderSearch").value.trim().toLowerCase();
-    const filter = $("orderStatusFilter").value;
-
-    const filtered = ordersCache.filter(o => {
-      const matchStatus = filter === "all" || o.status === filter;
-      const hay = [o.gift_name, o.redeemer_nickname, o.recipient_name, o.recipient_phone, o.ga_email]
-        .join(" ").toLowerCase();
-      return matchStatus && (!q || hay.includes(q));
-    });
-
-    list.innerHTML = "";
-    if (!filtered.length) {
-      list.textContent = "Không có đơn đổi quà nào phù hợp.";
-      return;
-    }
-
-    filtered.forEach(o => {
-      const box = document.createElement("div");
-      box.className = "item";
-
-      const topRow = document.createElement("div");
-      topRow.className = "row between auto";
-      const title = document.createElement("b");
-      title.style.fontSize = "15px";
-      title.textContent = (o.gift_name || "Quà tặng") + " · Đã trừ: " + fmtNum(o.hearts_spent) + " 💛";
-      topRow.append(title, makeBadge(o.status));
-
-      const detail = document.createElement("p");
-      detail.textContent =
-        "Người đổi (Tài khoản): " + (o.redeemer_nickname || "Không rõ") +
-        " · Thời gian đổi: " + fmtDate(o.created_at) +
-        "\nNgười nhận hàng: " + (o.recipient_name || "-") +
-        " · SĐT: " + (o.recipient_phone || "-") +
-        "\nĐịa chỉ nhận: " + (o.recipient_address || "-") +
-        "\nChủ quà (Người tặng): " + (o.donor_nickname || "Không rõ") +
-        " · Email GA liên hệ: " + (o.ga_email || "-");
-
-      const ctrlRow = document.createElement("div");
-      ctrlRow.className = "row auto";
-      ctrlRow.style.marginTop = "10px";
-
-      const sel = document.createElement("select");
-      sel.style.maxWidth = "250px";
-      const opts = [
-        ["pending", "Chờ xử lý (pending)"],
-        ["contacted", "Đã liên hệ chủ quà (contacted)"],
-        ["shipping", "Đang giao hàng (shipping)"],
-        ["delivered", "Đã giao hàng (delivered)"],
-        ["completed", "Hoàn tất (completed)"],
-        ["cancelled", "Đã hủy (cancelled)"]
-      ];
-      opts.forEach(([val, lbl]) => {
-        const opt = document.createElement("option");
-        opt.value = val;
-        opt.textContent = lbl;
-        if (o.status === val) opt.selected = true;
-        sel.appendChild(opt);
-      });
-
-      const saveBtn = document.createElement("button");
-      saveBtn.textContent = "Cập nhật trạng thái";
-      saveBtn.onclick = () => updateOrderStatus(o.id, sel.value);
-
-      ctrlRow.append(sel, saveBtn);
-      box.append(topRow, detail, ctrlRow);
-      list.appendChild(box);
-    });
-  }
-
-  async function updateOrderStatus(id, status) {
-    try {
-      await request(FAN_ADMIN, { action: "update_order_status", id, status }, true);
-      showStatus($("ordersStatus"), "Đã cập nhật trạng thái đơn đổi quà.", true);
-      loadOrders();
-    } catch (e) {
-      showStatus($("ordersStatus"), "Cập nhật thất bại: " + e.message);
-    }
-  }
-  $("reloadOrders").onclick = loadOrders;
-  $("orderSearch").oninput = renderOrders;
-  $("orderStatusFilter").onchange = renderOrders;
-
-  // ==========================================
-  // F. QUẢN LÝ DONATE
-  // ==========================================
-  async function loadDonations() {
-    const list = $("donationList"), status = $("donationsStatus");
-    list.textContent = "Đang tải danh sách Donate...";
-    clearStatus(status);
-    try {
-      const data = await request(DONATE_API, { action: "admin_list" }, true);
-      donationsCache = Array.isArray(data.rows)
-        ? data.rows
-        : (Array.isArray(data.donations) ? data.donations : []);
-      renderDonations();
-    } catch (e) {
-      list.textContent = "";
-      showStatus(status, "Không tải được Donate: " + e.message);
-    }
-  }
-
-  function renderDonations() {
-    const list = $("donationList");
-    const filter = $("donateStatusFilter").value;
-
-    // Tính 3 tổng tiền từ toàn bộ danh sách thực tế
-    let approvedSum = 0, pendingSum = 0, rejectedSum = 0;
-    donationsCache.forEach(d => {
-      const amt = Number(d.amount) || 0;
-      if (d.status === "approved") approvedSum += amt;
-      else if (d.status === "rejected") rejectedSum += amt;
-      else pendingSum += amt;
-    });
-    $("donateApprovedSum").textContent = fmtMoney(approvedSum);
-    $("donatePendingSum").textContent = fmtMoney(pendingSum);
-    $("donateRejectedSum").textContent = fmtMoney(rejectedSum);
-
-    const filtered = donationsCache.filter(d => filter === "all" || (d.status || "pending") === filter);
-    list.innerHTML = "";
-    if (!filtered.length) {
-      list.textContent = "Không có khoản Donate nào phù hợp.";
-      return;
-    }
-
-    filtered.forEach(d => {
-      const box = document.createElement("div");
-      box.className = "item media-card";
-
-      const info = document.createElement("div");
-      const topRow = document.createElement("div");
-      topRow.className = "row between auto";
-      const title = document.createElement("b");
-      title.style.fontSize = "15px";
-      title.textContent = (d.nickname || "Khách iu") + " · " + fmtMoney(d.amount);
-      topRow.append(title, makeBadge(d.status || "pending"));
-
-      const detail = document.createElement("p");
-      detail.textContent =
-        "Email: " + (d.email || "-") +
-        " · Hiển thị công khai: " + (d.is_anonymous ? "Ẩn danh" : "Hiện tên") +
-        "\nNgày gửi: " + fmtDate(d.created_at);
-
-      const note = document.createElement("textarea");
-      note.rows = 2;
-      note.placeholder = "Ghi chú Admin (chỉ Admin xem)";
-      note.value = d.admin_note || "";
-
-      const actions = document.createElement("div");
-      actions.className = "row auto";
-      actions.style.marginTop = "8px";
-
-      const approve = document.createElement("button");
-      approve.className = "ok-btn";
-      approve.textContent = "Duyệt";
-      approve.onclick = () => updateDonation(d.id, "approved", note.value);
-
-      const reject = document.createElement("button");
-      reject.className = "danger";
-      reject.textContent = "Từ chối";
-      reject.onclick = () => updateDonation(d.id, "rejected", note.value);
-
-      actions.append(approve, reject);
-      info.append(topRow, detail, note, actions);
-      box.appendChild(info);
-
-      if (d.receipt_url) {
-        const img = document.createElement("img");
-        img.src = d.receipt_url;
-        img.alt = "Ảnh minh chứng chuyển khoản";
-        img.onclick = () => openImagePreview(d.receipt_url, "Chuyển khoản – " + (d.nickname || "Khách iu"));
-        box.appendChild(img);
-      } else {
-        const no = document.createElement("div");
-        no.className = "muted";
-        no.textContent = "Không có ảnh minh chứng";
-        box.appendChild(no);
-      }
-      list.appendChild(box);
-    });
-  }
-
-  async function updateDonation(id, status, admin_note) {
-    try {
-      await request(DONATE_API, { action: "admin_update", id, status, admin_note }, true);
-      showStatus($("donationsStatus"), "Đã cập nhật trạng thái Donate.", true);
-      loadDonations();
-    } catch (e) {
-      showStatus($("donationsStatus"), "Cập nhật thất bại: " + e.message);
-    }
-  }
-  $("reloadDonations").onclick = loadDonations;
-  $("donateStatusFilter").onchange = renderDonations;
-
-  $("exportCsv").onclick = () => {
-    if (!donationsCache.length) {
-      showStatus($("donationsStatus"), "Không có dữ liệu để xuất.");
-      return;
-    }
-    const cols = ["id", "nickname", "email", "amount", "is_anonymous", "status", "admin_note", "created_at"];
-    const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-    const csv = "\uFEFF" + [cols.join(","), ...donationsCache.map(d => cols.map(k => esc(d[k])).join(","))].join("\r\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "khach-iu-donations.csv";
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
-
-  // ==========================================
-  // G. HỘP THƯ MAY MẮN
-  // ==========================================
-  async function loadPhrases() {
-    const list = $("phraseList"), status = $("phrasesStatus");
-    list.textContent = "Đang tải...";
-    try {
-      const data = await request(FAN_ADMIN, { action: "list_phrases" }, true);
-      list.innerHTML = "";
-      (data.phrases || []).forEach(p => {
-        const box = document.createElement("div");
-        box.className = "item";
-        const text = document.createElement("p");
-        text.textContent = p.phrase;
-        const state = document.createElement("span");
-        state.className = "badge " + (p.is_active ? "active" : "hidden");
-        state.textContent = p.is_active ? "Đang bật" : "Đang tắt";
-
-        const edit = document.createElement("button");
-        edit.className = "secondary sm";
-        edit.textContent = "Sửa";
-        edit.onclick = async () => {
-          const value = prompt("Chỉnh sửa câu nói:", p.phrase);
-          if (value === null) return;
-          try {
-            await request(FAN_ADMIN, { action: "edit_phrase", id: p.id, phrase: value }, true);
-            loadPhrases();
-          } catch (e) { showStatus(status, e.message); }
-        };
-
-        const toggle = document.createElement("button");
-        toggle.className = "secondary sm";
-        toggle.textContent = p.is_active ? "Tắt" : "Bật";
-        toggle.onclick = async () => {
-          try {
-            await request(FAN_ADMIN, { action: "toggle_phrase", id: p.id, is_active: !p.is_active }, true);
-            loadPhrases();
-          } catch (e) { showStatus(status, e.message); }
-        };
-
-        const del = document.createElement("button");
-        del.className = "danger sm";
-        del.textContent = "Xóa mềm (tắt)";
-        del.onclick = async () => {
-          if (!confirm("Tắt câu nói này để giữ lịch sử mở hộp?")) return;
-          try {
-            await request(FAN_ADMIN, { action: "delete_phrase", id: p.id }, true);
-            loadPhrases();
-          } catch (e) { showStatus(status, e.message); }
-        };
-
-        const actions = document.createElement("div");
-        actions.className = "row auto";
-        actions.style.marginTop = "8px";
-        actions.append(state, edit, toggle, del);
-        box.append(text, actions);
-        list.appendChild(box);
-      });
-      if (!(data.phrases || []).length) list.textContent = "Chưa có câu nói nào.";
-      clearStatus(status);
-    } catch (e) {
-      list.textContent = "";
-      showStatus(status, "Không tải được câu nói: " + e.message);
-    }
-  }
-  $("reloadPhrases").onclick = loadPhrases;
-  $("addPhrase").onclick = async () => {
-    const phrase = $("newPhrase").value.trim();
-    if (!phrase) {
-      showStatus($("phrasesStatus"), "Vui lòng nhập câu nói trước.");
-      return;
-    }
-    try {
-      await request(FAN_ADMIN, { action: "add_phrase", phrase }, true);
-      $("newPhrase").value = "";
-      showStatus($("phrasesStatus"), "Đã thêm câu nói mới.", true);
-      loadPhrases();
-    } catch (e) {
-      showStatus($("phrasesStatus"), "Không thêm được: " + e.message);
-    }
-  };
-
-  // ==========================================
-  // ĐIỀU HƯỚNG TABS
-  // ==========================================
-  const tabMap = {
-    overview: { el: "overviewTab", load: loadOverview },
-    votes: { el: "votesTab", load: loadVotes },
-    members: { el: "membersTab", load: loadMembers },
-    gifts: { el: "giftsTab", load: loadGifts },
-    orders: { el: "ordersTab", load: loadOrders },
-    donations: { el: "donationsTab", load: loadDonations },
-    phrases: { el: "phrasesTab", load: loadPhrases }
-  };
-
-  document.querySelectorAll("#tabNav [data-tab]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const key = btn.dataset.tab;
-      document.querySelectorAll("#tabNav [data-tab]").forEach(b => b.classList.toggle("active", b === btn));
-      Object.entries(tabMap).forEach(([k, cfg]) => {
-        $(cfg.el).classList.toggle("hidden", k !== key);
-      });
-      if (tabMap[key]?.load) tabMap[key].load();
-    });
+  mailboxHistory.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="phrase-history-item";
+    const timeStr=item.created_at
+      ? new Date(item.created_at).toLocaleString("vi-VN")
+      : "Vừa mở";
+    div.innerHTML=`
+      <p class="quote">💌 "${escapeHTML(item.phrase)}"</p>
+      <div class="time">Đã mở lúc: ${escapeHTML(timeStr)}</div>
+    `;
+    box.appendChild(div);
   });
+}
 
-  if (token) {
-    setLoggedIn("Admin");
+async function openMailbox(){
+  if(!token){
+    message("mailboxMessage","Khách iu đăng nhập để mở hộp thư nhé.","error");
+    return;
   }
-})();
+
+  const btn=$("openMailboxBtn");
+  btn.disabled=true;
+
+  message("mailboxMessage","Nui đang mở hộp thư cho khách iu...");
+
+  try{
+    const data=await apiJSON(
+      API.mailbox,
+      {token},
+      false
+    );
+
+    if(!data.success){
+      throw new Error(data.error || "Chưa mở được hộp thư.");
+    }
+
+    const openedPhrase=data.phrase || "Một lời nhắn yêu thương gửi đến khách iu!";
+    $("mailboxResult").textContent="💌 "+openedPhrase;
+
+    mailboxHistory.unshift({
+      id:data.opening_id || String(Date.now()),
+      phrase:openedPhrase,
+      created_at:new Date().toISOString()
+    });
+    renderMailboxHistory();
+
+    message(
+      "mailboxMessage",
+      `Đã dùng 1 tim. Khách iu còn ${data.remaining_hearts} tim nhé!`,
+      "success"
+    );
+
+    await loadDashboard();
+
+  }catch(err){
+    message("mailboxMessage",err.message,"error");
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+/* ================= GIAN HÀNG QUÀ ================= */
+function scrollGiftList(direction){
+  const box=$("giftList");
+  if(!box) return;
+
+  box.scrollBy({
+    left:direction*(box.clientWidth*0.8),
+    behavior:"smooth"
+  });
+}
+
+function renderGifts(){
+  const box=$("giftList");
+  box.replaceChildren();
+
+  const gifts=publicData.gifts || [];
+
+  if(!gifts.length){
+    box.innerHTML=
+      '<div class="empty" style="width:100%;flex:0 0 100%">Chưa có món quà nào được duyệt. Khách iu quay lại sau nhé!</div>';
+    return;
+  }
+
+  gifts.forEach(gift=>{
+    const remain=Math.max(0, Number(gift.quantity)||0);
+    const total=Math.max(remain, Number(gift.initial_quantity)||remain||1);
+    const isSoldOut=(gift.status==="sold_out" || remain<=0);
+
+    const div=document.createElement("div");
+    div.className="card gift-card" + (isSoldOut ? " sold-out" : "");
+
+    const img=gift.image_url
+      ? `<img class="gift-img" src="${escapeHTML(gift.image_url)}" alt="Ảnh ${escapeHTML(gift.name)}">`
+      : `<div class="gift-img" style="display:grid;place-items:center;font-size:36px">🎁</div>`;
+
+    div.innerHTML=`
+      ${isSoldOut ? '<div class="sold-out-ribbon">Đã đổi hết</div>' : ''}
+      ${img}
+      <h3 style="margin-top:14px">${escapeHTML(gift.name)}</h3>
+      <p class="small gift-description">${escapeHTML(gift.description || "Không có mô tả thêm.")}</p>
+      <p style="margin:10px 0 6px">
+        <strong style="color:#986811;font-size:16px">${Number(gift.heart_price)||0} 💛</strong>
+        <span class="small"> · Số lượng: <b>${remain}/${total}</b></span>
+      </p>
+      <div>
+        <span class="ship-tag">${escapeHTML(shippingText(gift.shipping_option))}</span>
+      </div>
+      <button class="btn block"
+        ${isSoldOut?"disabled":""}
+        data-redeem="${escapeHTML(gift.id)}">
+        ${isSoldOut ? "Đã đổi hết" : "Đổi quà"}
+      </button>
+    `;
+
+    if(!isSoldOut){
+      div.querySelector("[data-redeem]").addEventListener("click",()=>{
+        openRedeemModal(gift);
+      });
+    }
+
+    box.appendChild(div);
+  });
+}
+
+function openRedeemModal(gift){
+  showGiftAlert("");
+
+  if(!token){
+    showGiftAlert("Khách iu đăng nhập trước khi đổi quà nhé.","error");
+    return;
+  }
+
+  const currentHearts=Number(dashboardData?.hearts ?? 0);
+  const price=Number(gift.heart_price || 0);
+
+  if(currentHearts < price){
+    showGiftAlert(
+      `Xin lỗi, số tim của bạn không đủ (Bạn hiện có ${currentHearts} 💛, cần ${price} 💛 để đổi "${escapeHTML(gift.name)}").`,
+      "error"
+    );
+    return;
+  }
+
+  selectedGiftToRedeem=gift;
+  $("redeemGiftSummary").innerHTML=`
+    <strong>Món quà:</strong> ${escapeHTML(gift.name)}<br>
+    <strong>Số tim cần đổi:</strong> ${price} 💛 (Số dư hiện tại: ${currentHearts} 💛)<br>
+    <strong>Vận chuyển:</strong> ${escapeHTML(shippingText(gift.shipping_option))}
+  `;
+  $("redeemForm").reset();
+  message("redeemModalMsg","");
+  $("redeemModal").classList.remove("hidden");
+}
+
+function closeRedeemModal(){
+  selectedGiftToRedeem=null;
+  $("redeemModal").classList.add("hidden");
+}
+
+$("redeemModal").addEventListener("click",e=>{
+  if(e.target===$("redeemModal")) closeRedeemModal();
+});
+
+$("redeemForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!selectedGiftToRedeem) return;
+
+  const recipient_name=$("redeemName").value.trim();
+  const recipient_phone=$("redeemPhone").value.trim();
+  const recipient_address=$("redeemAddress").value.trim();
+
+  if(!recipient_name || !recipient_phone || !recipient_address){
+    message("redeemModalMsg","Khách iu điền đầy đủ thông tin nhận quà nhé.","error");
+    return;
+  }
+
+  const btn=$("redeemConfirmBtn");
+  btn.disabled=true;
+  message("redeemModalMsg","Đang xử lý đổi quà...");
+
+  try{
+    const data=await apiJSON(API.gift,{
+      action:"redeem",
+      gift_id:selectedGiftToRedeem.id,
+      recipient_name,
+      recipient_phone,
+      recipient_address
+    });
+
+    const gaEmail=data.ga_email || data.order?.ga_email || "";
+    const giftName=selectedGiftToRedeem.name;
+    const shipLbl=data.shipping_label || shippingText(selectedGiftToRedeem.shipping_option);
+    closeRedeemModal();
+
+    const mailSubject=encodeURIComponent(`[Khách iu – Hái Mai] Đổi quà: ${giftName}`);
+    const mailBody=encodeURIComponent(
+      `Xin chào bạn,\n\nMình vừa đổi thành công món quà "${giftName}" trên web Khách iu – Hái Mai Cho Bùi Công Nam.\n\n` +
+      `Thông tin nhận quà:\n- Người nhận: ${recipient_name}\n- SĐT: ${recipient_phone}\n- Địa chỉ: ${recipient_address}\n- Vận chuyển: ${shipLbl}\n\nCảm ơn bạn rất nhiều! 💛`
+    );
+
+    const mailLinkHtml=gaEmail
+      ? ` <a class="btn sm secondary" style="margin-left:8px" href="mailto:${escapeHTML(gaEmail)}?subject=${mailSubject}&body=${mailBody}">📧 Gửi email tới người tặng (${escapeHTML(gaEmail)}) ↗</a>`
+      : "";
+
+    showGiftAlert(
+      `Đổi quà "${escapeHTML(giftName)}" thành công! 💛 Thông tin giao hàng đã được ghi nhận.` + mailLinkHtml,
+      "success"
+    );
+
+    await loadPublic();
+    await loadDashboard();
+
+  }catch(err){
+    message("redeemModalMsg",err.message,"error");
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+/* ================= GỬI TẶNG QUÀ ================= */
+$("giftSubmitForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  if(!token){
+    message("giftSubmitMessage","Khách iu đăng nhập trước khi gửi quà nhé.","error");
+    return;
+  }
+
+  const file=$("giftImage").files[0];
+
+  if(!file){
+    message("giftSubmitMessage","Khách iu chọn ảnh món quà nhé.","error");
+    return;
+  }
+
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    message("giftSubmitMessage","Chỉ nhận ảnh JPG, PNG hoặc WEBP.","error");
+    return;
+  }
+
+  if(file.size>5*1024*1024){
+    message("giftSubmitMessage","Ảnh món quà tối đa 5MB nhé khách iu.","error");
+    return;
+  }
+
+  const btn=$("giftSubmitBtn");
+  btn.disabled=true;
+
+  message("giftSubmitMessage","Đang gửi thông tin món quà...");
+
+  try{
+    const form=new FormData();
+    const chosenShipping=$("giftShipping").value;
+
+    form.append("action","submit_gift");
+    form.append("name",$("giftName").value.trim());
+    form.append("description",$("giftDescription").value.trim());
+    form.append("heart_price",$("giftPrice").value);
+    form.append("quantity",$("giftQuantity").value);
+    form.append("ga_email",$("giftEmail").value.trim());
+    form.append("shipping_option",chosenShipping);
+    form.append("shipping_choice",chosenShipping);
+    form.append("image",file);
+
+    const response=await fetch(API.gift,{
+      method:"POST",
+      headers:{
+        "apikey":SUPABASE_KEY,
+        "Authorization":"Bearer "+token
+      },
+      body:form
+    });
+
+    const data=await response.json().catch(()=>({}));
+
+    if(!response.ok){
+      throw new Error(data.error || "Chưa gửi được món quà.");
+    }
+
+    $("giftSubmitForm").reset();
+
+    message(
+      "giftSubmitMessage",
+      "Đã gửi món quà. Admin sẽ kiểm tra trước khi đăng lên gian hàng nhé 💛",
+      "success"
+    );
+
+  }catch(err){
+    message("giftSubmitMessage",err.message,"error");
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+/* ================= ĐƠN ĐỔI QUÀ ================= */
+function renderOrders(rows){
+  const box=$("myOrders");
+  box.replaceChildren();
+
+  if(!rows.length){
+    box.innerHTML=
+      '<div class="empty">Khách iu chưa có đơn đổi quà nào.</div>';
+    return;
+  }
+
+  rows.forEach(order=>{
+    const div=document.createElement("div");
+    div.className="card";
+
+    div.innerHTML=`
+      <strong>${escapeHTML(order.gift_name || "Đơn đổi quà")}</strong>
+      <p class="small">Vận chuyển: ${escapeHTML(shippingText(order.shipping_choice))}</p>
+      <p>Đã dùng: <strong>${Number(order.hearts_spent)||0} 💛</strong></p>
+      <span class="pill">Đã ghi nhận đổi quà</span>
+    `;
+
+    box.appendChild(div);
+  });
+}
+
+/* ================= HOẠT ĐỘNG CỘNG ĐỒNG ================= */
+function renderActivities(){
+  const box=$("activityList");
+  if(!box) return;
+  box.replaceChildren();
+
+  const acts=publicData.activities || [];
+  if(!acts.length){
+    box.innerHTML='<div class="empty" style="grid-column:1/-1">Chưa có hoạt động nào được duyệt. Khách iu có thể đăng ký hoạt động ở khung bên dưới nhé! 💛</div>';
+    return;
+  }
+
+  acts.forEach(act=>{
+    const div=document.createElement("div");
+    div.className="activity-card";
+    const startStr=act.start_time ? new Date(act.start_time).toLocaleString("vi-VN") : "-";
+    const endStr=act.end_time ? new Date(act.end_time).toLocaleString("vi-VN") : "-";
+    const imgHtml=act.image_url
+      ? `<img src="${escapeHTML(act.image_url)}" alt="${escapeHTML(act.title)}">`
+      : `<div style="height:190px;display:grid;place-items:center;background:#fff6d6;font-size:36px">🌼</div>`;
+
+    div.innerHTML=`
+      ${imgHtml}
+      <div class="body">
+        <span class="pill">Hoạt động cộng đồng</span>
+        <h3 style="margin-top:4px">${escapeHTML(act.title)}</h3>
+        <p class="small" style="margin:4px 0"><strong>Người tổ chức:</strong> ${escapeHTML(act.organizer_name)}</p>
+        <p class="small" style="margin:4px 0"><strong>Bắt đầu:</strong> ${escapeHTML(startStr)}</p>
+        <p class="small" style="margin:4px 0"><strong>Kết thúc:</strong> ${escapeHTML(endStr)}</p>
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+$("activitySubmitForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  if(!token){
+    message("actSubmitMessage","Khách iu đăng nhập trước khi gửi hoạt động nhé.","error");
+    return;
+  }
+
+  const file=$("actImage").files[0];
+  if(!file || !["image/jpeg","image/png","image/webp"].includes(file.type) || file.size>5*1024*1024){
+    message("actSubmitMessage","Ảnh phải là JPG, PNG hoặc WEBP và tối đa 5MB.","error");
+    return;
+  }
+
+  const btn=$("actSubmitBtn");
+  btn.disabled=true;
+  message("actSubmitMessage","Đang gửi hoạt động chờ duyệt...");
+
+  try{
+    const form=new FormData();
+    form.append("action","submit_activity");
+    form.append("title",$("actTitle").value.trim());
+    form.append("organizer_name",$("actOrganizer").value.trim());
+    form.append("start_time",$("actStart").value);
+    form.append("end_time",$("actEnd").value);
+    form.append("image",file);
+
+    const response=await fetch(API.gift,{
+      method:"POST",
+      headers:{
+        "apikey":SUPABASE_KEY,
+        "Authorization":"Bearer "+token
+      },
+      body:form
+    });
+
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error || "Chưa gửi được hoạt động.");
+
+    $("activitySubmitForm").reset();
+    message("actSubmitMessage",data.message || "Đã gửi hoạt động! Admin sẽ duyệt trước khi hiển thị nhé 💛","success");
+  }catch(err){
+    message("actSubmitMessage",err.message,"error");
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+/* ================= DONATE TÍCH HỢP ================= */
+function copyDonateStk(){
+  navigator.clipboard?.writeText("9021183230235").then(()=>{
+    message("donateMessage","Đã sao chép số tài khoản 9021183230235! 💛","success");
+  }).catch(()=>{});
+}
+
+function updateDonateQR(){
+  const nick=($("donateNickname").value || "").trim().replace(/[^a-zA-Z0-9\s]/g,"").slice(0,25);
+  const amt=Number($("donateAmount").value) || 0;
+  const memo=nick ? `KHACH IU ${nick}`.toUpperCase() : "KHACH IU HAI MAI";
+  $("donateMemoText").textContent=memo;
+
+  let qrUrl=`https://img.vietqr.io/image/963388-9021183230235-compact2.png?accountName=NGUYEN%20DAC%20AN%20THI&addInfo=${encodeURIComponent(memo)}`;
+  if(amt >= 1000){
+    qrUrl += `&amount=${Math.round(amt)}`;
+  }
+  $("donateQrImg").src=qrUrl;
+}
+$("donateNickname").addEventListener("input",updateDonateQR);
+$("donateAmount").addEventListener("input",updateDonateQR);
+
+async function loadDonateTop(){
+  const box=$("donateTopList");
+  if(!box) return;
+  try{
+    const data=await apiJSON(API.donate,{action:"public_top"},false);
+    const rows=data.rows || [];
+    box.replaceChildren();
+    if(!rows.length){
+      box.innerHTML='<div class="empty">Danh sách Donor sẽ hiển thị sau khi Admin duyệt khoản đóng góp đầu tiên. 💛</div>';
+      return;
+    }
+    rows.forEach((item,index)=>{
+      const div=document.createElement("div");
+      div.className="top-member";
+      const rank=Number(item.rank) || index+1;
+      div.innerHTML=`
+        <div class="top-number">${String(rank).padStart(2,"0")}</div>
+        <div class="top-nickname">${escapeHTML(item.display_name || "Khách iu")}</div>
+        <div class="top-heart">💛</div>
+      `;
+      box.appendChild(div);
+    });
+  }catch(err){
+    box.innerHTML='<div class="empty">Chưa tải được danh sách Donor.</div>';
+  }
+}
+
+$("donateForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const nickname=$("donateNickname").value.trim();
+  const email=$("donateEmail").value.trim();
+  const amount=Number($("donateAmount").value);
+  const isAnonymous=$("donateAnonymous").checked;
+  const receipt=$("donateReceipt").files[0];
+
+  if(nickname.length < 2 || nickname.length > 60){
+    message("donateMessage","Nickname cần từ 2 đến 60 ký tự.","error");
+    return;
+  }
+  if(!Number.isSafeInteger(amount) || amount < 1000 || amount > 100000000){
+    message("donateMessage","Số tiền cần từ 1.000 đến 100.000.000 VNĐ.","error");
+    return;
+  }
+  if(!receipt){
+    message("donateMessage","Khách iu chọn ảnh minh chứng chuyển khoản nhé.","error");
+    return;
+  }
+  if(!["image/jpeg","image/png","image/webp"].includes(receipt.type) || receipt.size > 5*1024*1024){
+    message("donateMessage","Ảnh phải là JPG, PNG hoặc WEBP và tối đa 5MB.","error");
+    return;
+  }
+
+  const btn=$("donateSubmitBtn");
+  btn.disabled=true;
+  message("donateMessage","Đang gửi xác nhận Donate...");
+
+  try{
+    const form=new FormData();
+    form.append("action","submit");
+    form.append("nickname",nickname);
+    form.append("email",email);
+    form.append("amount",String(amount));
+    form.append("is_anonymous",String(isAnonymous));
+    form.append("receipt",receipt);
+
+    const response=await fetch(API.donate,{
+      method:"POST",
+      headers:{"apikey":SUPABASE_KEY},
+      body:form
+    });
+
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok || !data.success){
+      throw new Error(data.error || "Chưa gửi được xác nhận Donate.");
+    }
+
+    $("donateForm").reset();
+    updateDonateQR();
+    message(
+      "donateMessage",
+      "Đã ghi nhận thông tin Donate! Admin sẽ kiểm tra và duyệt trong thời gian sớm nhất. Cảm ơn khách iu rất nhiều 💛",
+      "success"
+    );
+    loadDonateTop();
+  }catch(err){
+    message("donateMessage",err.message,"error");
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+/* ================= KHỞI ĐỘNG ================= */
+async function startApp(){
+  await Promise.all([loadPublic(), loadDonateTop()]);
+
+  if(!token){
+    updateMemberUI();
+    renderMailboxHistory();
+    return;
+  }
+
+  try{
+    const data=await apiJSON(API.auth,{action:"me"});
+    profile=data.profile || null;
+
+    await loadDashboard();
+
+  }catch(err){
+    console.warn("Session:",err);
+    setToken("");
+    profile=null;
+  }
+
+  updateMemberUI();
+  renderMailboxHistory();
+}
+
+startApp();
 </script>
 </body>
 </html>
