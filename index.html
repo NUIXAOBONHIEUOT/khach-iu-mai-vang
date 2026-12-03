@@ -300,6 +300,11 @@ p{line-height:1.65}
   border-color:#d8be7d;
   color:#473618;
 }
+.btn.sm{
+  padding:8px 14px;
+  font-size:12.5px;
+  border-radius:99px;
+}
 .btn.green{background:#e8f6ed;border-color:#bfe2cb;color:#23633e;box-shadow:none}
 .btn.red{background:#fbeae8;border-color:#ecc9c4;color:#9e382f;box-shadow:none}
 .btn.block{width:100%}
@@ -314,6 +319,26 @@ p{line-height:1.65}
 .hero-actions .donate-btn:hover:not(:disabled){
   background:#fff4cc;
   border-color:#c99f3c;
+}
+
+/* QUICK GIFT BAR ON HOME */
+.quick-gift-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  background:linear-gradient(135deg, #fffdf4 0%, #fff4cb 100%);
+  border:1px solid #ebd38c;
+  border-radius:16px;
+  padding:14px 18px;
+  margin:0 0 20px;
+  box-shadow:0 6px 18px rgba(154, 107, 19, 0.06);
+}
+.quick-gift-bar .title{
+  font-size:14px;
+  font-weight:700;
+  color:#4d3712;
 }
 
 /* FORMS */
@@ -753,6 +778,15 @@ footer::before{
     </div>
   </div>
 
+  <!-- NÚT LỐI TẮT KHO HÀNG QUÀ CỦA KHÁCH IU -->
+  <div class="quick-gift-bar">
+    <div>
+      <div class="title">🎁 Kho quà tặng của khách iu</div>
+      <div class="small" style="margin:0">Xem các phần quà do cộng đồng đóng góp hoặc gửi tặng quà bằng tim 💛</div>
+    </div>
+    <button class="btn sm" type="button" onclick="goPage('gifts')">Vào kho quà ↗</button>
+  </div>
+
   <!-- KHU VỰC ĐĂNG NHẬP -->
   <div id="loggedOutHome" class="panel">
     <h2>Chào mừng khách iu <span class="heart">💛</span></h2>
@@ -999,7 +1033,7 @@ footer::before{
       <input id="giftImage" type="file"
         accept="image/jpeg,image/png,image/webp" required>
 
-      <label>Phí vận chuyển (Người tặng chọn)</label>
+      <label>Phí vận chuyển (Người tặng chọn 1 trong 2)</label>
       <select id="giftShipping" required>
         <option value="donor_pays">Người gửi trả ship</option>
         <option value="recipient_pays">Người nhận trả ship</option>
@@ -1612,7 +1646,6 @@ async function openMailbox(){
     const openedPhrase=data.phrase || "Một lời nhắn yêu thương gửi đến khách iu!";
     $("mailboxResult").textContent="💌 "+openedPhrase;
 
-    // Hiển thị ngay vào danh sách bên dưới
     mailboxHistory.unshift({
       id:data.opening_id || String(Date.now()),
       phrase:openedPhrase,
