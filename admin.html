@@ -7,55 +7,318 @@
 <title>Khách iu – Quản trị</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
-:root{--yellow:#f8d45b;--gold:#b8860b;--ink:#29251b;--muted:#777;--line:#eee4c7;--bg:#fffaf0;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',sans-serif}
-.wrap{max-width:1050px;margin:0 auto;padding:24px 16px 60px}.brand{text-align:center;margin:8px 0 22px}.brand h1{font-size:24px;margin:0 0 5px}.brand p{margin:0;color:var(--muted);font-size:13px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #8b6d1810}
-h2{font-size:18px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
-input,textarea,select{font:inherit;width:100%;border:1px solid #e4dcc8;border-radius:11px;padding:12px;background:#fff;color:var(--ink);outline:none}
-input:focus,textarea:focus{border-color:#d4a900}button{font:inherit;border:0;border-radius:11px;padding:11px 16px;background:var(--yellow);font-weight:800;color:#332800;cursor:pointer}
-button.secondary{background:#f4f0e5}button.danger{background:#ffe7e2;color:#9b2d1b}button:disabled{opacity:.55;cursor:wait}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.status{font-size:13px;margin-top:12px;padding:11px 13px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}.error{background:#fff0ed;color:#a32d1d}.ok{background:#eef9ee;color:#246a2c}.muted{color:var(--muted);font-size:12px}
-.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1}.tabs button.active{background:#302b1f;color:#fff}
-.item{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}.item p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}.item .row{justify-content:flex-end}.item .row button{flex:0 0 auto}
-.donation{display:grid;grid-template-columns:1fr 170px;gap:14px}.donation img{width:100%;border-radius:10px;border:1px solid var(--line);max-height:190px;object-fit:contain;background:#fafafa}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#fff8df}
-@media(max-width:650px){.donation{grid-template-columns:1fr}.donation img{max-width:220px}.wrap{padding:16px 11px}}
+:root{
+  --yellow:#f8d45b;--yellow-soft:#fff8df;--gold:#b8860b;--ink:#29251b;
+  --muted:#736b58;--line:#eee4c7;--bg:#fffaf0;--white:#fff;
+  --ok-bg:#eef9ee;--ok-ink:#1f6828;--err-bg:#fff0ed;--err-ink:#a32d1d;
+  --warn-bg:#fff6dc;--warn-ink:#8a6100;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',sans-serif;line-height:1.45}
+.wrap{max-width:1160px;margin:0 auto;padding:22px 16px 70px}
+.brand{text-align:center;margin:6px 0 20px}
+.brand h1{font-size:24px;margin:0 0 4px}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #8b6d180e}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:15px;margin:14px 0 8px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+input,textarea,select{font:inherit;font-size:13px;width:100%;border:1px solid #e4dcc8;border-radius:11px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}
+input:focus,textarea:focus,select:focus{border-color:#d4a900}
+button{font:inherit;font-size:13px;border:0;border-radius:11px;padding:10px 15px;background:var(--yellow);font-weight:700;color:#332800;cursor:pointer;transition:opacity .15s}
+button:hover{opacity:.9}
+button.secondary{background:#f4f0e5;color:#3b3424}
+button.danger{background:var(--err-bg);color:var(--err-ink)}
+button.ok-btn{background:var(--ok-bg);color:var(--ok-ink)}
+button.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+button:disabled{opacity:.55;cursor:wait}
+
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.row>*{flex:1}
+.row.auto>*{flex:0 0 auto}
+.hidden{display:none!important}
+.status{font-size:13px;margin:10px 0;padding:10px 13px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.error{background:var(--err-bg);color:var(--err-ink)}
+.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.muted{color:var(--muted);font-size:12px}
+
+.tabs{display:flex;gap:7px;margin:14px 0;flex-wrap:wrap}
+.tabs button{flex:1 1 auto;min-width:125px;background:#f4efe1;color:#4a412a}
+.tabs button.active{background:#302b1f;color:#fff}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:8px}
+.stat-card{background:var(--yellow-soft);border:1px solid var(--line);border-radius:14px;padding:15px}
+.stat-card.green{background:var(--ok-bg);border-color:#cde8cf}
+.stat-card.red{background:var(--err-bg);border-color:#f5d3cc}
+.stat-card .lbl{font-size:12px;color:var(--muted);font-weight:600}
+.stat-card .val{font-size:22px;font-weight:800;margin-top:5px;color:var(--ink)}
+.stat-card.green .val{color:var(--ok-ink)}
+.stat-card.red .val{color:var(--err-ink)}
+
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.badge.pending{background:var(--warn-bg);color:var(--warn-ink)}
+.badge.approved,.badge.active,.badge.completed,.badge.delivered{background:var(--ok-bg);color:var(--ok-ink)}
+.badge.rejected,.badge.cancelled{background:var(--err-bg);color:var(--err-ink)}
+.badge.contacted,.badge.shipping,.badge.hidden,.badge.sold_out{background:#eef2ff;color:#2f459c}
+
+.table-wrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--yellow-soft);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+
+.item{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:#fff}
+.item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.media-card{display:grid;grid-template-columns:1fr 180px;gap:14px;align-items:start}
+.media-card img{width:100%;border-radius:10px;border:1px solid var(--line);max-height:200px;object-fit:contain;background:#fafafa;cursor:zoom-in}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(25,20,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-box{background:#fff;border-radius:18px;max-width:780px;width:100%;max-height:86vh;overflow-y:auto;padding:20px;box-shadow:0 12px 35px rgba(0,0,0,.22)}
+
+@media(max-width:700px){
+  .media-card{grid-template-columns:1fr}
+  .media-card img{max-width:240px}
+  .wrap{padding:14px 10px 50px}
+  .tabs button{min-width:calc(50% - 7px);font-size:12px;padding:9px 8px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="brand"><h1>💛 KHÁCH IU – QUẢN TRỊ</h1><p>Khu vực dành riêng cho quản trị viên</p></header>
+  <header class="brand">
+    <h1>💛 KHÁCH IU – QUẢN TRỊ</h1>
+    <p>Hệ thống quản lý fan project Hái Mai Cho Bùi Công Nam</p>
+  </header>
 
-  <section id="loginPanel" class="panel">
+  <section id="loginPanel" class="panel" style="max-width:460px;margin:20px auto">
     <h2>Đăng nhập Admin</h2>
     <form id="loginForm">
-      <label for="username">ID Admin</label><input id="username" value="admin" autocomplete="username" required>
-      <label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required>
-      <div style="margin-top:16px"><button id="loginBtn" type="submit">Đăng nhập</button></div>
+      <label for="username">ID Admin</label>
+      <input id="username" value="admin" autocomplete="username" required>
+      <label for="password">Mật khẩu</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div style="margin-top:16px"><button id="loginBtn" type="submit" style="width:100%">Đăng nhập</button></div>
     </form>
     <div id="loginStatus" aria-live="polite"></div>
-    <p class="muted">Dùng mật khẩu Admin đã được thiết lập trong Supabase Auth. Trang này không tạo tài khoản mới.</p>
+    <p class="muted" style="margin-top:10px">Dùng mật khẩu Admin trong Supabase Auth. Phiên đăng nhập được bảo vệ trên server.</p>
   </section>
 
   <main id="adminPanel" class="hidden">
-    <div class="panel row"><div><b id="welcome">Đã đăng nhập</b><div class="muted">Phiên quản trị hiện tại</div></div><button class="secondary" id="logoutBtn">Đăng xuất</button></div>
-    <div class="tabs"><button class="active" data-tab="phrases">Hộp thư may mắn</button><button data-tab="donations">Donate</button></div>
+    <div class="panel row between auto">
+      <div>
+        <b id="welcome">Đã đăng nhập</b>
+        <div class="muted">Phiên quản trị được xác thực</div>
+      </div>
+      <button class="secondary" id="logoutBtn">Đăng xuất</button>
+    </div>
 
-    <section id="phrasesTab" class="panel">
-      <div class="row"><h2 style="margin:0">Quản lý câu nói</h2><button class="secondary" id="reloadPhrases">Tải lại</button></div>
-      <label for="newPhrase">Thêm câu nói mới</label><textarea id="newPhrase" rows="3" maxlength="1000" placeholder="Nhập câu nói..."></textarea>
-      <div style="margin-top:10px"><button id="addPhrase">Thêm câu nói</button></div>
-      <div id="phrasesStatus"></div><div id="phraseList"></div>
+    <nav class="tabs" id="tabNav">
+      <button class="active" data-tab="overview">A. Tổng quan</button>
+      <button data-tab="votes">B. Quản lý Vote</button>
+      <button data-tab="members">C. Thành viên</button>
+      <button data-tab="gifts">D. Quà đóng góp</button>
+      <button data-tab="orders">E. Đơn đổi quà</button>
+      <button data-tab="donations">F. Donate</button>
+      <button data-tab="phrases">G. Hộp thư may mắn</button>
+    </nav>
+
+    <!-- A. TỔNG QUAN -->
+    <section id="overviewTab" class="panel">
+      <div class="row between auto">
+        <h2 style="margin:0">Tổng quan hệ thống</h2>
+        <button class="secondary" id="reloadOverview">Tải lại số liệu</button>
+      </div>
+      <div id="overviewStatus"></div>
+      <div class="stats-grid" id="overviewGrid">
+        <div class="stat-card"><div class="lbl">Tổng số thành viên</div><div class="val" id="statMembers">-</div></div>
+        <div class="stat-card"><div class="lbl">Tổng số vote hợp lệ</div><div class="val" id="statVotes">-</div></div>
+        <div class="stat-card"><div class="lbl">Tổng số tim đang lưu hành</div><div class="val" id="statHearts">-</div></div>
+        <div class="stat-card"><div class="lbl">Đơn đổi quà chờ xử lý</div><div class="val" id="statPendingOrders">-</div></div>
+        <div class="stat-card"><div class="lbl">Quà đóng góp chờ duyệt</div><div class="val" id="statPendingGifts">-</div></div>
+        <div class="stat-card green"><div class="lbl">Tổng tiền Donate đã duyệt</div><div class="val" id="statApprovedDonate">-</div></div>
+      </div>
     </section>
 
+    <!-- B. QUẢN LÝ VOTE -->
+    <section id="votesTab" class="panel hidden">
+      <div class="row between auto">
+        <h2 style="margin:0">Quản lý minh chứng Vote</h2>
+        <button class="secondary" id="reloadVotes">Tải lại</button>
+      </div>
+      <div class="stats-grid" style="margin-bottom:12px">
+        <div class="stat-card"><div class="lbl">Tổng vote toàn hệ thống (hợp lệ)</div><div class="val" id="voteSystemTotal">0</div></div>
+        <div class="stat-card"><div class="lbl">Số lượt gửi minh chứng hiển thị</div><div class="val" id="voteRecordCount">0</div></div>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <input id="voteSearch" placeholder="Tìm theo nickname thành viên...">
+        <select id="voteStatusFilter" style="max-width:220px">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="approved">Đã duyệt / Hợp lệ</option>
+          <option value="pending">Chờ duyệt</option>
+          <option value="rejected">Từ chối</option>
+        </select>
+      </div>
+      <div id="votesStatus"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thành viên (Nickname)</th>
+              <th>Tổng vote thành viên</th>
+              <th>Ngày vote</th>
+              <th>Số vote lần gửi</th>
+              <th>Thời gian gửi</th>
+              <th>Trạng thái</th>
+              <th>Ảnh minh chứng</th>
+            </tr>
+          </thead>
+          <tbody id="voteTableBody"></tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:8px">Ảnh minh chứng được bảo vệ bằng Signed URL có thời hạn 10 phút. Bấm "Tải lại" nếu liên kết hết hạn.</p>
+    </section>
+
+    <!-- C. QUẢN LÝ THÀNH VIÊN -->
+    <section id="membersTab" class="panel hidden">
+      <div class="row between auto">
+        <h2 style="margin:0">Quản lý thành viên</h2>
+        <button class="secondary" id="reloadMembers">Tải lại</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input id="memberSearch" placeholder="Tìm theo nickname thành viên...">
+        <select id="memberSort" style="max-width:230px">
+          <option value="newest">Mới đăng ký nhất</option>
+          <option value="votes">Tổng vote cao nhất</option>
+          <option value="hearts">Số dư tim nhiều nhất</option>
+        </select>
+      </div>
+      <div id="membersStatus"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nickname</th>
+              <th>Ngày đăng ký</th>
+              <th>Tổng vote</th>
+              <th>Số dư tim</th>
+              <th>Chi tiết hoạt động</th>
+            </tr>
+          </thead>
+          <tbody id="memberTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- D. QUẢN LÝ QUÀ ĐÓNG GÓP -->
+    <section id="giftsTab" class="panel hidden">
+      <div class="row between auto">
+        <h2 style="margin:0">Quản lý quà đóng góp (GA)</h2>
+        <button class="secondary" id="reloadGifts">Tải lại</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <select id="giftStatusFilter" style="max-width:240px">
+          <option value="all">Tất cả trạng thái quà</option>
+          <option value="pending">Chờ duyệt (pending)</option>
+          <option value="active">Đang mở đổi (active)</option>
+          <option value="rejected">Từ chối (rejected)</option>
+          <option value="hidden">Đang ẩn (hidden)</option>
+          <option value="sold_out">Hết quà (sold_out)</option>
+        </select>
+      </div>
+      <div id="giftsStatus"></div>
+      <div id="giftList"></div>
+      <p class="muted">Chỉ quà ở trạng thái "Đang mở đổi (active)" mới hiển thị cho thành viên đổi. Giá tim giữ nguyên theo người tặng đặt ra.</p>
+    </section>
+
+    <!-- E. QUẢN LÝ ĐƠN ĐỔI QUÀ -->
+    <section id="ordersTab" class="panel hidden">
+      <div class="row between auto">
+        <h2 style="margin:0">Quản lý đơn đổi quà</h2>
+        <button class="secondary" id="reloadOrders">Tải lại</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input id="orderSearch" placeholder="Tìm theo tên quà, người đổi, người nhận hoặc SĐT...">
+        <select id="orderStatusFilter" style="max-width:240px">
+          <option value="all">Tất cả trạng thái đơn</option>
+          <option value="pending">Chờ xử lý (pending)</option>
+          <option value="contacted">Đã liên hệ chủ quà (contacted)</option>
+          <option value="shipping">Đang giao (shipping)</option>
+          <option value="delivered">Đã giao (delivered)</option>
+          <option value="completed">Hoàn tất (completed)</option>
+          <option value="cancelled">Đã hủy (cancelled)</option>
+        </select>
+      </div>
+      <div id="ordersStatus"></div>
+      <div id="orderList"></div>
+      <p class="muted">Lưu ý: Hệ thống chỉ cập nhật trạng thái xử lý đơn hàng, tuyệt đối không trừ tim lần thứ hai.</p>
+    </section>
+
+    <!-- F. QUẢN LÝ DONATE -->
     <section id="donationsTab" class="panel hidden">
-      <div class="row"><h2 style="margin:0">Danh sách Donate</h2><div class="row" style="flex:0 0 auto"><button class="secondary" id="reloadDonations">Tải lại</button><button class="secondary" id="exportCsv">Xuất CSV</button></div></div>
-      <div id="donationsStatus"></div><div id="donationList"></div>
-      <p class="muted">Ảnh minh chứng chỉ hiển thị trong khu vực Admin. Liên kết ảnh ký số có thời hạn; tải lại danh sách nếu liên kết hết hạn.</p>
+      <div class="row between auto">
+        <h2 style="margin:0">Quản lý Donate</h2>
+        <div class="row auto">
+          <button class="secondary" id="reloadDonations">Tải lại</button>
+          <button class="secondary" id="exportCsv">Xuất CSV</button>
+        </div>
+      </div>
+      <div class="stats-grid" style="margin:12px 0">
+        <div class="stat-card green"><div class="lbl">Tổng tiền đã duyệt</div><div class="val" id="donateApprovedSum">0 đ</div></div>
+        <div class="stat-card"><div class="lbl">Tổng tiền chờ duyệt</div><div class="val" id="donatePendingSum">0 đ</div></div>
+        <div class="stat-card red"><div class="lbl">Tổng tiền bị từ chối</div><div class="val" id="donateRejectedSum">0 đ</div></div>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <select id="donateStatusFilter" style="max-width:230px">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="pending">Chờ duyệt (pending)</option>
+          <option value="approved">Đã duyệt (approved)</option>
+          <option value="rejected">Từ chối (rejected)</option>
+        </select>
+      </div>
+      <div id="donationsStatus"></div>
+      <div id="donationList"></div>
+      <p class="muted">Thông tin email, số tiền và ảnh chuyển khoản chỉ hiển thị trong khu vực Admin.</p>
+    </section>
+
+    <!-- G. HỘP THƯ MAY MẮN -->
+    <section id="phrasesTab" class="panel hidden">
+      <div class="row between auto">
+        <h2 style="margin:0">Quản lý câu nói Hộp thư may mắn</h2>
+        <button class="secondary" id="reloadPhrases">Tải lại</button>
+      </div>
+      <label for="newPhrase">Thêm câu nói mới</label>
+      <textarea id="newPhrase" rows="3" maxlength="1000" placeholder="Nhập lời chúc hoặc câu nói từ Bùi Công Nam..."></textarea>
+      <div style="margin-top:10px"><button id="addPhrase">Thêm câu nói</button></div>
+      <div id="phrasesStatus"></div>
+      <div id="phraseList"></div>
     </section>
   </main>
 </div>
+
+<!-- MODAL CHI TIẾT THÀNH VIÊN -->
+<div id="memberModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="row between auto">
+      <h2 id="modalMemberTitle" style="margin:0">Chi tiết thành viên</h2>
+      <button class="secondary sm" id="closeMemberModal">Đóng</button>
+    </div>
+    <div id="modalMemberSub" class="muted" style="margin-top:4px"></div>
+    <div id="modalMemberBody" style="margin-top:12px">Đang tải...</div>
+  </div>
+</div>
+
+<!-- MODAL PHÓNG TO ẢNH -->
+<div id="imageModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:680px;text-align:center">
+    <div class="row between auto" style="margin-bottom:10px">
+      <b id="imageModalTitle">Ảnh minh chứng</b>
+      <button class="secondary sm" id="closeImageModal">Đóng</button>
+    </div>
+    <img id="imageModalTag" src="" alt="Ảnh minh chứng" style="max-width:100%;max-height:72vh;border-radius:12px;border:1px solid var(--line)">
+  </div>
+</div>
+
 <script>
 (() => {
   "use strict";
@@ -64,140 +327,829 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   const FAN_ADMIN = SUPABASE_URL + "/functions/v1/fan-admin";
   const DONATE_API = SUPABASE_URL + "/functions/v1/donate-api";
   const TOKEN_KEY = "khachiu_admin_access_token";
+
   let token = sessionStorage.getItem(TOKEN_KEY) || "";
+  let votesCache = [];
+  let membersCache = [];
+  let giftsCache = [];
+  let ordersCache = [];
   let donationsCache = [];
 
   const $ = id => document.getElementById(id);
-  function showStatus(el, message, ok=false) {
+  const fmtNum = n => Number(n || 0).toLocaleString("vi-VN");
+  const fmtMoney = n => Number(n || 0).toLocaleString("vi-VN") + " đ";
+  const fmtDate = s => s ? new Date(s).toLocaleString("vi-VN") : "-";
+
+  function showStatus(el, message, ok = false) {
     el.className = "status " + (ok ? "ok" : "error");
     el.textContent = message;
   }
-  function clearStatus(el){el.className="";el.textContent="";}
-  async function request(url, body, withToken=false) {
-    const headers = {"Content-Type":"application/json","apikey":API_KEY};
-    if(withToken) headers.Authorization = "Bearer " + token;
+  function clearStatus(el) {
+    el.className = "";
+    el.textContent = "";
+  }
+
+  function statusLabel(st) {
+    const map = {
+      pending: "Chờ xử lý / duyệt",
+      approved: "Đã duyệt",
+      active: "Đang mở đổi",
+      rejected: "Từ chối",
+      hidden: "Đang ẩn",
+      sold_out: "Hết quà",
+      contacted: "Đã liên hệ chủ quà",
+      shipping: "Đang giao hàng",
+      delivered: "Đã giao hàng",
+      completed: "Hoàn tất",
+      cancelled: "Đã hủy"
+    };
+    return map[st] || st || "pending";
+  }
+
+  function makeBadge(st) {
+    const span = document.createElement("span");
+    span.className = "badge " + (st || "pending");
+    span.textContent = statusLabel(st);
+    return span;
+  }
+
+  function openImagePreview(url, title) {
+    if (!url) return;
+    $("imageModalTitle").textContent = title || "Ảnh minh chứng";
+    $("imageModalTag").src = url;
+    $("imageModal").classList.remove("hidden");
+  }
+  $("closeImageModal").onclick = () => $("imageModal").classList.add("hidden");
+  $("imageModal").onclick = e => { if (e.target === $("imageModal")) $("imageModal").classList.add("hidden"); };
+
+  async function request(url, body, withToken = false) {
+    const headers = { "Content-Type": "application/json", "apikey": API_KEY };
+    if (withToken) headers.Authorization = "Bearer " + token;
     let response;
     try {
-      response = await fetch(url,{method:"POST",headers,body:JSON.stringify(body)});
-    } catch(e) {
+      response = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
+    } catch (e) {
       throw new Error("Không kết nối được Supabase: " + (e?.message || e));
     }
     const raw = await response.text();
     let data;
     try { data = raw ? JSON.parse(raw) : {}; }
-    catch { data = {error:raw || "Phản hồi không phải JSON"}; }
-    if(!response.ok) {
-      const detail = data.error || data.message || ("HTTP " + response.status);
-      throw new Error(detail + " (HTTP " + response.status + ")");
+    catch { data = { error: raw || "Phản hồi không phải JSON" }; }
+
+    if (response.status === 401 && withToken) {
+      logout();
+      throw new Error("Phiên Admin đã hết hạn. Vui lòng đăng nhập lại.");
     }
-    if(data.error) throw new Error(data.error);
+    if (!response.ok) {
+      const detail = data.error || data.message || ("HTTP " + response.status);
+      throw new Error(detail);
+    }
+    if (data.error) throw new Error(data.error);
     return data;
   }
+
   function setLoggedIn(name) {
     $("loginPanel").classList.add("hidden");
     $("adminPanel").classList.remove("hidden");
     $("welcome").textContent = "Xin chào, " + (name || "Admin");
-    loadPhrases();
+    loadOverview();
   }
-  function logout(){
-    sessionStorage.removeItem(TOKEN_KEY); token="";
-    $("adminPanel").classList.add("hidden"); $("loginPanel").classList.remove("hidden");
-    $("password").value="";
+
+  function logout() {
+    sessionStorage.removeItem(TOKEN_KEY);
+    token = "";
+    $("adminPanel").classList.add("hidden");
+    $("loginPanel").classList.remove("hidden");
+    $("password").value = "";
     clearStatus($("loginStatus"));
   }
-  $("loginForm").addEventListener("submit", async e=>{
+
+  $("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const btn=$("loginBtn"); btn.disabled=true; btn.textContent="Đang kiểm tra...";
+    const btn = $("loginBtn");
+    btn.disabled = true;
+    btn.textContent = "Đang kiểm tra...";
     clearStatus($("loginStatus"));
     try {
-      const username=$("username").value.trim();
-      const password=$("password").value;
-      const data=await request(FAN_ADMIN,{action:"login",username,password});
-      if(!data.success || !data.access_token) throw new Error("Đăng nhập chưa trả về access token. Hãy kiểm tra phản hồi fan-admin.");
-      token=data.access_token; sessionStorage.setItem(TOKEN_KEY,token);
+      const username = $("username").value.trim();
+      const password = $("password").value;
+      const data = await request(FAN_ADMIN, { action: "login", username, password });
+      if (!data.success || !data.access_token) {
+        throw new Error("Đăng nhập chưa trả về access token.");
+      }
+      token = data.access_token;
+      sessionStorage.setItem(TOKEN_KEY, token);
       setLoggedIn(data.username || username);
-    } catch(err) {
-      showStatus($("loginStatus"),"Đăng nhập thất bại: "+err.message);
-    } finally {btn.disabled=false;btn.textContent="Đăng nhập";}
+    } catch (err) {
+      showStatus($("loginStatus"), "Đăng nhập thất bại: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Đăng nhập";
+    }
   });
-  $("logoutBtn").addEventListener("click",logout);
+  $("logoutBtn").addEventListener("click", logout);
 
-  async function loadPhrases(){
-    const list=$("phraseList"), status=$("phrasesStatus");
-    list.textContent="Đang tải...";
-    try{
-      const data=await request(FAN_ADMIN,{action:"list_phrases"},true);
-      list.innerHTML="";
-      (data.phrases||[]).forEach(p=>{
-        const box=document.createElement("div");box.className="item";
-        const text=document.createElement("p");text.textContent=p.phrase;
-        const state=document.createElement("span");state.className="muted";state.textContent=p.is_active?"Đang bật":"Đang tắt";
-        const edit=document.createElement("button");edit.className="secondary";edit.textContent="Sửa";
-        edit.onclick=async()=>{const value=prompt("Chỉnh sửa câu nói:",p.phrase);if(value===null)return;try{await request(FAN_ADMIN,{action:"edit_phrase",id:p.id,phrase:value},true);loadPhrases();}catch(e){showStatus(status,e.message);}};
-        const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=p.is_active?"Tắt":"Bật";
-        toggle.onclick=async()=>{try{await request(FAN_ADMIN,{action:"toggle_phrase",id:p.id,is_active:!p.is_active},true);loadPhrases();}catch(e){showStatus(status,e.message);}};
-        const del=document.createElement("button");del.className="danger";del.textContent="Xóa (tắt)";
-        del.onclick=async()=>{if(!confirm("Tắt câu nói này?"))return;try{await request(FAN_ADMIN,{action:"delete_phrase",id:p.id},true);loadPhrases();}catch(e){showStatus(status,e.message);}};
-        const actions=document.createElement("div");actions.className="row";actions.append(edit,toggle,del);
-        box.append(text,state,actions);list.append(box);
-      });
-      if(!(data.phrases||[]).length) list.textContent="Chưa có câu nói nào.";
-      clearStatus(status);
-    }catch(e){list.textContent="";showStatus(status,"Không tải được câu nói: "+e.message);}
-  }
-  $("reloadPhrases").onclick=loadPhrases;
-  $("addPhrase").onclick=async()=>{
-    const phrase=$("newPhrase").value.trim();if(!phrase){showStatus($("phrasesStatus"),"Thi nhập câu nói trước nha.");return;}
-    try{await request(FAN_ADMIN,{action:"add_phrase",phrase},true);$("newPhrase").value="";showStatus($("phrasesStatus"),"Đã thêm câu nói.",true);loadPhrases();}
-    catch(e){showStatus($("phrasesStatus"),"Không thêm được: "+e.message);}
-  };
+  // ==========================================
+  // A. TỔNG QUAN
+  // ==========================================
+  async function loadOverview() {
+    const status = $("overviewStatus");
+    clearStatus(status);
+    try {
+      const [adminData, donateData] = await Promise.all([
+        request(FAN_ADMIN, { action: "overview" }, true),
+        request(DONATE_API, { action: "admin_list" }, true).catch(() => ({ rows: [] }))
+      ]);
+      const st = adminData.stats || {};
+      $("statMembers").textContent = fmtNum(st.total_members);
+      $("statVotes").textContent = fmtNum(st.total_votes);
+      $("statHearts").textContent = fmtNum(st.total_hearts) + " 💛";
+      $("statPendingOrders").textContent = fmtNum(st.pending_orders);
+      $("statPendingGifts").textContent = fmtNum(st.pending_gifts);
 
-  async function loadDonations(){
-    const list=$("donationList"),status=$("donationsStatus");list.textContent="Đang tải danh sách...";
-    try{
-      const data=await request(DONATE_API,{action:"admin_list"},true);
-      donationsCache=Array.isArray(data.donations)?data.donations:(Array.isArray(data.data)?data.data:[]);
-      renderDonations();clearStatus(status);
-    }catch(e){list.textContent="";showStatus(status,"Không tải được Donate: "+e.message);}
+      const donateRows = Array.isArray(donateData.rows) ? donateData.rows : [];
+      donationsCache = donateRows;
+      const approvedDonate = donateRows
+        .filter(d => d.status === "approved")
+        .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+      $("statApprovedDonate").textContent = fmtMoney(approvedDonate);
+    } catch (e) {
+      showStatus(status, "Không tải được số liệu tổng quan: " + e.message);
+    }
   }
-  function renderDonations(){
-    const list=$("donationList");list.innerHTML="";
-    if(!donationsCache.length){list.textContent="Chưa có khoản Donate nào.";return;}
-    donationsCache.forEach(d=>{
-      const box=document.createElement("div");box.className="item donation";
-      const info=document.createElement("div");
-      const title=document.createElement("b");title.textContent=(d.nickname||"Khách iu")+" · "+Number(d.amount||0).toLocaleString("vi-VN")+" đ";
-      const detail=document.createElement("p");detail.textContent="Email: "+(d.email||"")+" · "+(d.is_anonymous?"Ẩn danh":"Hiện tên")+"\nTrạng thái: "+(d.status||"pending")+"\nNgày gửi: "+(d.created_at?new Date(d.created_at).toLocaleString("vi-VN"):"");
-      const note=document.createElement("textarea");note.rows=2;note.placeholder="Ghi chú Admin";note.value=d.admin_note||"";
-      const actions=document.createElement("div");actions.className="row";
-      const approve=document.createElement("button");approve.textContent="Duyệt";approve.onclick=()=>updateDonation(d.id,"approved",note.value);
-      const reject=document.createElement("button");reject.className="danger";reject.textContent="Từ chối";reject.onclick=()=>updateDonation(d.id,"rejected",note.value);
-      actions.append(approve,reject);info.append(title,detail,note,actions);box.append(info);
-      if(d.receipt_url){const img=document.createElement("img");img.src=d.receipt_url;img.alt="Ảnh minh chứng chuyển khoản";box.append(img);}
-      else {const no=document.createElement("div");no.className="muted";no.textContent="Không có ảnh minh chứng";box.append(no);}
-      list.append(box);
+  $("reloadOverview").onclick = loadOverview;
+
+  // ==========================================
+  // B. QUẢN LÝ VOTE
+  // ==========================================
+  async function loadVotes() {
+    const status = $("votesStatus"), tbody = $("voteTableBody");
+    tbody.innerHTML = '<tr><td colspan="7">Đang tải dữ liệu vote...</td></tr>';
+    clearStatus(status);
+    try {
+      const data = await request(FAN_ADMIN, { action: "list_votes" }, true);
+      votesCache = data.votes || [];
+      $("voteSystemTotal").textContent = fmtNum(data.system_total_votes);
+      renderVotes();
+    } catch (e) {
+      tbody.innerHTML = "";
+      showStatus(status, "Không tải được danh sách vote: " + e.message);
+    }
+  }
+
+  function renderVotes() {
+    const tbody = $("voteTableBody");
+    const q = $("voteSearch").value.trim().toLowerCase();
+    const filter = $("voteStatusFilter").value;
+
+    const filtered = votesCache.filter(v => {
+      const matchName = !q || (v.nickname || "").toLowerCase().includes(q);
+      const st = v.status || "approved";
+      const matchStatus = filter === "all" || st === filter;
+      return matchName && matchStatus;
+    });
+
+    $("voteRecordCount").textContent = fmtNum(filtered.length);
+    tbody.innerHTML = "";
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="muted">Không có dữ liệu phù hợp.</td></tr>';
+      return;
+    }
+
+    filtered.forEach(v => {
+      const tr = document.createElement("tr");
+
+      const tdName = document.createElement("td");
+      const b = document.createElement("b");
+      b.textContent = v.nickname || "Không rõ";
+      tdName.appendChild(b);
+
+      const tdMemTotal = document.createElement("td");
+      tdMemTotal.textContent = fmtNum(v.member_total_votes) + " vote";
+
+      const tdVoteDate = document.createElement("td");
+      tdVoteDate.textContent = v.vote_date || "-";
+
+      const tdCount = document.createElement("td");
+      const bCount = document.createElement("b");
+      bCount.textContent = "+" + fmtNum(v.vote_count);
+      tdCount.appendChild(bCount);
+
+      const tdCreated = document.createElement("td");
+      tdCreated.textContent = fmtDate(v.created_at);
+
+      const tdStatus = document.createElement("td");
+      tdStatus.appendChild(makeBadge(v.status || "approved"));
+
+      const tdProof = document.createElement("td");
+      if (v.proof_url) {
+        const btn = document.createElement("button");
+        btn.className = "secondary sm";
+        btn.textContent = "Xem ảnh";
+        btn.onclick = () => openImagePreview(v.proof_url, "Minh chứng vote – " + (v.nickname || ""));
+        tdProof.appendChild(btn);
+      } else {
+        tdProof.innerHTML = '<span class="muted">Không có ảnh</span>';
+      }
+
+      tr.append(tdName, tdMemTotal, tdVoteDate, tdCount, tdCreated, tdStatus, tdProof);
+      tbody.appendChild(tr);
     });
   }
-  async function updateDonation(id,status,admin_note){
-    try{await request(DONATE_API,{action:"admin_update",id,status,admin_note},true);showStatus($("donationsStatus"),"Đã cập nhật trạng thái.",true);loadDonations();}
-    catch(e){showStatus($("donationsStatus"),"Cập nhật thất bại: "+e.message);}
+  $("reloadVotes").onclick = loadVotes;
+  $("voteSearch").oninput = renderVotes;
+  $("voteStatusFilter").onchange = renderVotes;
+
+  // ==========================================
+  // C. QUẢN LÝ THÀNH VIÊN
+  // ==========================================
+  async function loadMembers() {
+    const status = $("membersStatus"), tbody = $("memberTableBody");
+    tbody.innerHTML = '<tr><td colspan="5">Đang tải danh sách thành viên...</td></tr>';
+    clearStatus(status);
+    try {
+      const data = await request(FAN_ADMIN, { action: "list_members" }, true);
+      membersCache = data.members || [];
+      renderMembers();
+    } catch (e) {
+      tbody.innerHTML = "";
+      showStatus(status, "Không tải được danh sách thành viên: " + e.message);
+    }
   }
-  $("reloadDonations").onclick=loadDonations;
-  $("exportCsv").onclick=()=>{
-    if(!donationsCache.length){showStatus($("donationsStatus"),"Không có dữ liệu để xuất.");return;}
-    const cols=["id","nickname","email","amount","is_anonymous","status","admin_note","created_at"];
-    const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-    const csv="\uFEFF"+[cols.join(","),...donationsCache.map(d=>cols.map(k=>esc(d[k])).join(","))].join("\r\n");
-    const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});const a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);a.download="khach-iu-donations.csv";a.click();URL.revokeObjectURL(a.href);
+
+  function renderMembers() {
+    const tbody = $("memberTableBody");
+    const q = $("memberSearch").value.trim().toLowerCase();
+    const sortBy = $("memberSort").value;
+
+    const list = membersCache
+      .filter(m => !q || (m.nickname || "").toLowerCase().includes(q))
+      .sort((a, b) => {
+        if (sortBy === "votes") return (b.total_votes || 0) - (a.total_votes || 0);
+        if (sortBy === "hearts") return (b.hearts || 0) - (a.hearts || 0);
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      });
+
+    tbody.innerHTML = "";
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="muted">Chưa có thành viên nào.</td></tr>';
+      return;
+    }
+
+    list.forEach(m => {
+      const tr = document.createElement("tr");
+
+      const tdName = document.createElement("td");
+      const b = document.createElement("b");
+      b.textContent = m.nickname || "Khách iu";
+      tdName.appendChild(b);
+
+      const tdDate = document.createElement("td");
+      tdDate.textContent = fmtDate(m.created_at);
+
+      const tdVotes = document.createElement("td");
+      tdVotes.textContent = fmtNum(m.total_votes) + " vote";
+
+      const tdHearts = document.createElement("td");
+      const bHeart = document.createElement("b");
+      bHeart.textContent = fmtNum(m.hearts) + " 💛";
+      tdHearts.appendChild(bHeart);
+
+      const tdAction = document.createElement("td");
+      const btn = document.createElement("button");
+      btn.className = "secondary sm";
+      btn.textContent = "Xem lịch sử";
+      btn.onclick = () => openMemberDetail(m);
+      tdAction.appendChild(btn);
+
+      tr.append(tdName, tdDate, tdVotes, tdHearts, tdAction);
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function openMemberDetail(member) {
+    $("modalMemberTitle").textContent = "Thành viên: " + (member.nickname || "Khách iu");
+    $("modalMemberSub").textContent = "Ngày đăng ký: " + fmtDate(member.created_at) + " · Tổng vote: " + fmtNum(member.total_votes) + " · Số dư tim: " + fmtNum(member.hearts);
+    $("modalMemberBody").textContent = "Đang tải lịch sử vote và giao dịch tim...";
+    $("memberModal").classList.remove("hidden");
+
+    try {
+      const data = await request(FAN_ADMIN, { action: "member_detail", fan_id: member.id }, true);
+      const box = document.createElement("div");
+
+      const hVotes = document.createElement("h3");
+      hVotes.textContent = "Lịch sử gửi vote (" + (data.votes || []).length + ")";
+      box.appendChild(hVotes);
+
+      if (!(data.votes || []).length) {
+        const p = document.createElement("p");
+        p.className = "muted";
+        p.textContent = "Chưa có lượt gửi vote nào.";
+        box.appendChild(p);
+      } else {
+        const wrap = document.createElement("div");
+        wrap.className = "table-wrap";
+        const tbl = document.createElement("table");
+        tbl.innerHTML = "<thead><tr><th>Ngày vote</th><th>Số vote</th><th>Thời gian gửi</th><th>Trạng thái</th></tr></thead>";
+        const tb = document.createElement("tbody");
+        data.votes.forEach(v => {
+          const r = document.createElement("tr");
+          r.innerHTML = `<td>${v.vote_date || "-"}</td><td><b>+${fmtNum(v.vote_count)}</b></td><td>${fmtDate(v.created_at)}</td><td></td>`;
+          r.lastElementChild.appendChild(makeBadge(v.status || "approved"));
+          tb.appendChild(r);
+        });
+        tbl.appendChild(tb);
+        wrap.appendChild(tbl);
+        box.appendChild(wrap);
+      }
+
+      const hTx = document.createElement("h3");
+      hTx.textContent = "Lịch sử giao dịch tim (" + (data.transactions || []).length + ")";
+      box.appendChild(hTx);
+
+      if (!(data.transactions || []).length) {
+        const p = document.createElement("p");
+        p.className = "muted";
+        p.textContent = "Chưa có giao dịch tim nào.";
+        box.appendChild(p);
+      } else {
+        const wrap2 = document.createElement("div");
+        wrap2.className = "table-wrap";
+        const tbl2 = document.createElement("table");
+        tbl2.innerHTML = "<thead><tr><th>Biến động</th><th>Loại giao dịch</th><th>Mô tả</th><th>Thời gian</th></tr></thead>";
+        const tb2 = document.createElement("tbody");
+        data.transactions.forEach(t => {
+          const r = document.createElement("tr");
+          const amt = Number(t.amount) || 0;
+          const sign = amt > 0 ? "+" + fmtNum(amt) : fmtNum(amt);
+          const tdAmt = document.createElement("td");
+          tdAmt.innerHTML = `<b style="color:${amt >= 0 ? "#1f6828" : "#a32d1d"}">${sign} 💛</b>`;
+          const tdType = document.createElement("td");
+          tdType.textContent = t.transaction_type || "-";
+          const tdDesc = document.createElement("td");
+          tdDesc.textContent = t.description || "-";
+          const tdTime = document.createElement("td");
+          tdTime.textContent = fmtDate(t.created_at);
+          r.append(tdAmt, tdType, tdDesc, tdTime);
+          tb2.appendChild(r);
+        });
+        tbl2.appendChild(tb2);
+        wrap2.appendChild(tbl2);
+        box.appendChild(wrap2);
+      }
+
+      $("modalMemberBody").innerHTML = "";
+      $("modalMemberBody").appendChild(box);
+    } catch (e) {
+      $("modalMemberBody").innerHTML = `<div class="status error">Không tải được chi tiết: ${e.message}</div>`;
+    }
+  }
+  $("closeMemberModal").onclick = () => $("memberModal").classList.add("hidden");
+  $("memberModal").onclick = e => { if (e.target === $("memberModal")) $("memberModal").classList.add("hidden"); };
+  $("reloadMembers").onclick = loadMembers;
+  $("memberSearch").oninput = renderMembers;
+  $("memberSort").onchange = renderMembers;
+
+  // ==========================================
+  // D. QUẢN LÝ QUÀ ĐÓNG GÓP
+  // ==========================================
+  async function loadGifts() {
+    const status = $("giftsStatus"), list = $("giftList");
+    list.textContent = "Đang tải danh sách quà đóng góp...";
+    clearStatus(status);
+    try {
+      const data = await request(FAN_ADMIN, { action: "list_gifts" }, true);
+      giftsCache = data.gifts || [];
+      renderGifts();
+    } catch (e) {
+      list.textContent = "";
+      showStatus(status, "Không tải được danh sách quà: " + e.message);
+    }
+  }
+
+  function renderGifts() {
+    const list = $("giftList");
+    const filter = $("giftStatusFilter").value;
+    const filtered = giftsCache.filter(g => filter === "all" || g.status === filter);
+
+    list.innerHTML = "";
+    if (!filtered.length) {
+      list.textContent = "Không có quà đóng góp nào phù hợp.";
+      return;
+    }
+
+    filtered.forEach(g => {
+      const box = document.createElement("div");
+      box.className = "item media-card";
+
+      const info = document.createElement("div");
+      const topRow = document.createElement("div");
+      topRow.className = "row between auto";
+      const title = document.createElement("b");
+      title.style.fontSize = "15px";
+      title.textContent = g.name + " · Giá: " + fmtNum(g.heart_price) + " 💛 · SL: " + fmtNum(g.quantity);
+      topRow.append(title, makeBadge(g.status));
+
+      const detail = document.createElement("p");
+      detail.textContent =
+        "Người tặng: " + (g.donor_nickname || "Không rõ") +
+        " · Email GA: " + (g.ga_email || "-") +
+        "\nNgày gửi: " + fmtDate(g.created_at) +
+        (g.description ? "\nMô tả: " + g.description : "");
+
+      const actions = document.createElement("div");
+      actions.className = "row auto";
+      actions.style.marginTop = "10px";
+
+      const approveBtn = document.createElement("button");
+      approveBtn.className = "ok-btn";
+      approveBtn.textContent = "Duyệt mở đổi";
+      approveBtn.disabled = g.status === "active";
+      approveBtn.onclick = () => updateGiftStatus(g.id, "active");
+
+      const rejectBtn = document.createElement("button");
+      rejectBtn.className = "danger";
+      rejectBtn.textContent = "Từ chối";
+      rejectBtn.disabled = g.status === "rejected";
+      rejectBtn.onclick = () => updateGiftStatus(g.id, "rejected");
+
+      const hideBtn = document.createElement("button");
+      hideBtn.className = "secondary";
+      hideBtn.textContent = "Ẩn quà";
+      hideBtn.disabled = g.status === "hidden";
+      hideBtn.onclick = () => updateGiftStatus(g.id, "hidden");
+
+      actions.append(approveBtn, rejectBtn, hideBtn);
+      info.append(topRow, detail, actions);
+      box.appendChild(info);
+
+      if (g.image_url) {
+        const img = document.createElement("img");
+        img.src = g.image_url;
+        img.alt = g.name || "Ảnh quà tặng";
+        img.onclick = () => openImagePreview(g.image_url, g.name || "Ảnh quà đóng góp");
+        box.appendChild(img);
+      } else {
+        const noImg = document.createElement("div");
+        noImg.className = "muted";
+        noImg.textContent = "Không có ảnh quà";
+        box.appendChild(noImg);
+      }
+
+      list.appendChild(box);
+    });
+  }
+
+  async function updateGiftStatus(id, status) {
+    try {
+      await request(FAN_ADMIN, { action: "update_gift_status", id, status }, true);
+      showStatus($("giftsStatus"), "Đã cập nhật trạng thái quà tặng.", true);
+      loadGifts();
+    } catch (e) {
+      showStatus($("giftsStatus"), "Cập nhật thất bại: " + e.message);
+    }
+  }
+  $("reloadGifts").onclick = loadGifts;
+  $("giftStatusFilter").onchange = renderGifts;
+
+  // ==========================================
+  // E. QUẢN LÝ ĐƠN ĐỔI QUÀ
+  // ==========================================
+  async function loadOrders() {
+    const status = $("ordersStatus"), list = $("orderList");
+    list.textContent = "Đang tải danh sách đơn đổi quà...";
+    clearStatus(status);
+    try {
+      const data = await request(FAN_ADMIN, { action: "list_orders" }, true);
+      ordersCache = data.orders || [];
+      renderOrders();
+    } catch (e) {
+      list.textContent = "";
+      showStatus(status, "Không tải được đơn đổi quà: " + e.message);
+    }
+  }
+
+  function renderOrders() {
+    const list = $("orderList");
+    const q = $("orderSearch").value.trim().toLowerCase();
+    const filter = $("orderStatusFilter").value;
+
+    const filtered = ordersCache.filter(o => {
+      const matchStatus = filter === "all" || o.status === filter;
+      const hay = [o.gift_name, o.redeemer_nickname, o.recipient_name, o.recipient_phone, o.ga_email]
+        .join(" ").toLowerCase();
+      return matchStatus && (!q || hay.includes(q));
+    });
+
+    list.innerHTML = "";
+    if (!filtered.length) {
+      list.textContent = "Không có đơn đổi quà nào phù hợp.";
+      return;
+    }
+
+    filtered.forEach(o => {
+      const box = document.createElement("div");
+      box.className = "item";
+
+      const topRow = document.createElement("div");
+      topRow.className = "row between auto";
+      const title = document.createElement("b");
+      title.style.fontSize = "15px";
+      title.textContent = (o.gift_name || "Quà tặng") + " · Đã trừ: " + fmtNum(o.hearts_spent) + " 💛";
+      topRow.append(title, makeBadge(o.status));
+
+      const detail = document.createElement("p");
+      detail.textContent =
+        "Người đổi (Tài khoản): " + (o.redeemer_nickname || "Không rõ") +
+        " · Thời gian đổi: " + fmtDate(o.created_at) +
+        "\nNgười nhận hàng: " + (o.recipient_name || "-") +
+        " · SĐT: " + (o.recipient_phone || "-") +
+        "\nĐịa chỉ nhận: " + (o.recipient_address || "-") +
+        "\nChủ quà (Người tặng): " + (o.donor_nickname || "Không rõ") +
+        " · Email GA liên hệ: " + (o.ga_email || "-");
+
+      const ctrlRow = document.createElement("div");
+      ctrlRow.className = "row auto";
+      ctrlRow.style.marginTop = "10px";
+
+      const sel = document.createElement("select");
+      sel.style.maxWidth = "250px";
+      const opts = [
+        ["pending", "Chờ xử lý (pending)"],
+        ["contacted", "Đã liên hệ chủ quà (contacted)"],
+        ["shipping", "Đang giao hàng (shipping)"],
+        ["delivered", "Đã giao hàng (delivered)"],
+        ["completed", "Hoàn tất (completed)"],
+        ["cancelled", "Đã hủy (cancelled)"]
+      ];
+      opts.forEach(([val, lbl]) => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = lbl;
+        if (o.status === val) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      const saveBtn = document.createElement("button");
+      saveBtn.textContent = "Cập nhật trạng thái";
+      saveBtn.onclick = () => updateOrderStatus(o.id, sel.value);
+
+      ctrlRow.append(sel, saveBtn);
+      box.append(topRow, detail, ctrlRow);
+      list.appendChild(box);
+    });
+  }
+
+  async function updateOrderStatus(id, status) {
+    try {
+      await request(FAN_ADMIN, { action: "update_order_status", id, status }, true);
+      showStatus($("ordersStatus"), "Đã cập nhật trạng thái đơn đổi quà.", true);
+      loadOrders();
+    } catch (e) {
+      showStatus($("ordersStatus"), "Cập nhật thất bại: " + e.message);
+    }
+  }
+  $("reloadOrders").onclick = loadOrders;
+  $("orderSearch").oninput = renderOrders;
+  $("orderStatusFilter").onchange = renderOrders;
+
+  // ==========================================
+  // F. QUẢN LÝ DONATE
+  // ==========================================
+  async function loadDonations() {
+    const list = $("donationList"), status = $("donationsStatus");
+    list.textContent = "Đang tải danh sách Donate...";
+    clearStatus(status);
+    try {
+      const data = await request(DONATE_API, { action: "admin_list" }, true);
+      donationsCache = Array.isArray(data.rows)
+        ? data.rows
+        : (Array.isArray(data.donations) ? data.donations : []);
+      renderDonations();
+    } catch (e) {
+      list.textContent = "";
+      showStatus(status, "Không tải được Donate: " + e.message);
+    }
+  }
+
+  function renderDonations() {
+    const list = $("donationList");
+    const filter = $("donateStatusFilter").value;
+
+    // Tính 3 tổng tiền từ toàn bộ danh sách thực tế
+    let approvedSum = 0, pendingSum = 0, rejectedSum = 0;
+    donationsCache.forEach(d => {
+      const amt = Number(d.amount) || 0;
+      if (d.status === "approved") approvedSum += amt;
+      else if (d.status === "rejected") rejectedSum += amt;
+      else pendingSum += amt;
+    });
+    $("donateApprovedSum").textContent = fmtMoney(approvedSum);
+    $("donatePendingSum").textContent = fmtMoney(pendingSum);
+    $("donateRejectedSum").textContent = fmtMoney(rejectedSum);
+
+    const filtered = donationsCache.filter(d => filter === "all" || (d.status || "pending") === filter);
+    list.innerHTML = "";
+    if (!filtered.length) {
+      list.textContent = "Không có khoản Donate nào phù hợp.";
+      return;
+    }
+
+    filtered.forEach(d => {
+      const box = document.createElement("div");
+      box.className = "item media-card";
+
+      const info = document.createElement("div");
+      const topRow = document.createElement("div");
+      topRow.className = "row between auto";
+      const title = document.createElement("b");
+      title.style.fontSize = "15px";
+      title.textContent = (d.nickname || "Khách iu") + " · " + fmtMoney(d.amount);
+      topRow.append(title, makeBadge(d.status || "pending"));
+
+      const detail = document.createElement("p");
+      detail.textContent =
+        "Email: " + (d.email || "-") +
+        " · Hiển thị công khai: " + (d.is_anonymous ? "Ẩn danh" : "Hiện tên") +
+        "\nNgày gửi: " + fmtDate(d.created_at);
+
+      const note = document.createElement("textarea");
+      note.rows = 2;
+      note.placeholder = "Ghi chú Admin (chỉ Admin xem)";
+      note.value = d.admin_note || "";
+
+      const actions = document.createElement("div");
+      actions.className = "row auto";
+      actions.style.marginTop = "8px";
+
+      const approve = document.createElement("button");
+      approve.className = "ok-btn";
+      approve.textContent = "Duyệt";
+      approve.onclick = () => updateDonation(d.id, "approved", note.value);
+
+      const reject = document.createElement("button");
+      reject.className = "danger";
+      reject.textContent = "Từ chối";
+      reject.onclick = () => updateDonation(d.id, "rejected", note.value);
+
+      actions.append(approve, reject);
+      info.append(topRow, detail, note, actions);
+      box.appendChild(info);
+
+      if (d.receipt_url) {
+        const img = document.createElement("img");
+        img.src = d.receipt_url;
+        img.alt = "Ảnh minh chứng chuyển khoản";
+        img.onclick = () => openImagePreview(d.receipt_url, "Chuyển khoản – " + (d.nickname || "Khách iu"));
+        box.appendChild(img);
+      } else {
+        const no = document.createElement("div");
+        no.className = "muted";
+        no.textContent = "Không có ảnh minh chứng";
+        box.appendChild(no);
+      }
+      list.appendChild(box);
+    });
+  }
+
+  async function updateDonation(id, status, admin_note) {
+    try {
+      await request(DONATE_API, { action: "admin_update", id, status, admin_note }, true);
+      showStatus($("donationsStatus"), "Đã cập nhật trạng thái Donate.", true);
+      loadDonations();
+    } catch (e) {
+      showStatus($("donationsStatus"), "Cập nhật thất bại: " + e.message);
+    }
+  }
+  $("reloadDonations").onclick = loadDonations;
+  $("donateStatusFilter").onchange = renderDonations;
+
+  $("exportCsv").onclick = () => {
+    if (!donationsCache.length) {
+      showStatus($("donationsStatus"), "Không có dữ liệu để xuất.");
+      return;
+    }
+    const cols = ["id", "nickname", "email", "amount", "is_anonymous", "status", "admin_note", "created_at"];
+    const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const csv = "\uFEFF" + [cols.join(","), ...donationsCache.map(d => cols.map(k => esc(d[k])).join(","))].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "khach-iu-donations.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
   };
-  document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
-    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b===btn));
-    $("phrasesTab").classList.toggle("hidden",btn.dataset.tab!=="phrases");
-    $("donationsTab").classList.toggle("hidden",btn.dataset.tab!=="donations");
-    if(btn.dataset.tab==="donations")loadDonations();
-  }));
-  if(token){setLoggedIn("Admin");}
+
+  // ==========================================
+  // G. HỘP THƯ MAY MẮN
+  // ==========================================
+  async function loadPhrases() {
+    const list = $("phraseList"), status = $("phrasesStatus");
+    list.textContent = "Đang tải...";
+    try {
+      const data = await request(FAN_ADMIN, { action: "list_phrases" }, true);
+      list.innerHTML = "";
+      (data.phrases || []).forEach(p => {
+        const box = document.createElement("div");
+        box.className = "item";
+        const text = document.createElement("p");
+        text.textContent = p.phrase;
+        const state = document.createElement("span");
+        state.className = "badge " + (p.is_active ? "active" : "hidden");
+        state.textContent = p.is_active ? "Đang bật" : "Đang tắt";
+
+        const edit = document.createElement("button");
+        edit.className = "secondary sm";
+        edit.textContent = "Sửa";
+        edit.onclick = async () => {
+          const value = prompt("Chỉnh sửa câu nói:", p.phrase);
+          if (value === null) return;
+          try {
+            await request(FAN_ADMIN, { action: "edit_phrase", id: p.id, phrase: value }, true);
+            loadPhrases();
+          } catch (e) { showStatus(status, e.message); }
+        };
+
+        const toggle = document.createElement("button");
+        toggle.className = "secondary sm";
+        toggle.textContent = p.is_active ? "Tắt" : "Bật";
+        toggle.onclick = async () => {
+          try {
+            await request(FAN_ADMIN, { action: "toggle_phrase", id: p.id, is_active: !p.is_active }, true);
+            loadPhrases();
+          } catch (e) { showStatus(status, e.message); }
+        };
+
+        const del = document.createElement("button");
+        del.className = "danger sm";
+        del.textContent = "Xóa mềm (tắt)";
+        del.onclick = async () => {
+          if (!confirm("Tắt câu nói này để giữ lịch sử mở hộp?")) return;
+          try {
+            await request(FAN_ADMIN, { action: "delete_phrase", id: p.id }, true);
+            loadPhrases();
+          } catch (e) { showStatus(status, e.message); }
+        };
+
+        const actions = document.createElement("div");
+        actions.className = "row auto";
+        actions.style.marginTop = "8px";
+        actions.append(state, edit, toggle, del);
+        box.append(text, actions);
+        list.appendChild(box);
+      });
+      if (!(data.phrases || []).length) list.textContent = "Chưa có câu nói nào.";
+      clearStatus(status);
+    } catch (e) {
+      list.textContent = "";
+      showStatus(status, "Không tải được câu nói: " + e.message);
+    }
+  }
+  $("reloadPhrases").onclick = loadPhrases;
+  $("addPhrase").onclick = async () => {
+    const phrase = $("newPhrase").value.trim();
+    if (!phrase) {
+      showStatus($("phrasesStatus"), "Vui lòng nhập câu nói trước.");
+      return;
+    }
+    try {
+      await request(FAN_ADMIN, { action: "add_phrase", phrase }, true);
+      $("newPhrase").value = "";
+      showStatus($("phrasesStatus"), "Đã thêm câu nói mới.", true);
+      loadPhrases();
+    } catch (e) {
+      showStatus($("phrasesStatus"), "Không thêm được: " + e.message);
+    }
+  };
+
+  // ==========================================
+  // ĐIỀU HƯỚNG TABS
+  // ==========================================
+  const tabMap = {
+    overview: { el: "overviewTab", load: loadOverview },
+    votes: { el: "votesTab", load: loadVotes },
+    members: { el: "membersTab", load: loadMembers },
+    gifts: { el: "giftsTab", load: loadGifts },
+    orders: { el: "ordersTab", load: loadOrders },
+    donations: { el: "donationsTab", load: loadDonations },
+    phrases: { el: "phrasesTab", load: loadPhrases }
+  };
+
+  document.querySelectorAll("#tabNav [data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.tab;
+      document.querySelectorAll("#tabNav [data-tab]").forEach(b => b.classList.toggle("active", b === btn));
+      Object.entries(tabMap).forEach(([k, cfg]) => {
+        $(cfg.el).classList.toggle("hidden", k !== key);
+      });
+      if (tabMap[key]?.load) tabMap[key].load();
+    });
+  });
+
+  if (token) {
+    setLoggedIn("Admin");
+  }
 })();
 </script>
 </body>
