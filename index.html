@@ -1404,6 +1404,7 @@ footer::before{
   </div>
 </section>
 
+
 <!-- HOẠT ĐỘNG CỘNG ĐỒNG -->
 <section id="page-activities" class="page hidden">
   <div class="panel">
@@ -1424,10 +1425,24 @@ footer::before{
 
     <form id="activitySubmitForm">
       <label>Tên hoạt động</label>
-      <input id="actTitle" maxlength="150" placeholder="Ví dụ: Project tiếp sức Mai Vàng 2026..." required>
+      <input
+        id="actTitle"
+        maxlength="150"
+        placeholder="Ví dụ: Project tiếp sức Mai Vàng 2026..."
+        required
+      >
 
-      <label>Tên người / nhóm tổ chức</label>
-      <input id="actOrganizer" maxlength="100" placeholder="Tên người tổ chức hoặc tên FC/nhóm" required>
+      <label>Link hoạt động</label>
+      <input
+        id="actOrganizer"
+        type="url"
+        maxlength="500"
+        placeholder="Dán link Facebook, TikTok, Google Drive..."
+        required
+      >
+      <p class="small">
+        Khách iu vui lòng nhập đường dẫn bài đăng hoặc trang thông tin hoạt động để Admin kiểm tra nhé.
+      </p>
 
       <div class="grid">
         <div>
@@ -1444,7 +1459,9 @@ footer::before{
       <input id="actImage" type="file" accept="image/jpeg,image/png,image/webp" required>
 
       <div class="actions">
-        <button class="btn" id="actSubmitBtn" type="submit">Gửi hoạt động chờ Admin duyệt 💛</button>
+        <button class="btn" id="actSubmitBtn" type="submit">
+          Gửi hoạt động chờ Admin duyệt 💛
+        </button>
       </div>
       <div id="actSubmitMessage" class="msg"></div>
     </form>
@@ -2425,51 +2442,106 @@ function renderActivities(){
   });
 }
 
-$("activitySubmitForm").addEventListener("submit",async e=>{
+
+$("activitySubmitForm").addEventListener("submit", async e => {
   e.preventDefault();
 
-  if(!token){
-    message("actSubmitMessage","Khách iu đăng nhập trước khi gửi hoạt động nhé.","error");
+  if (!token) {
+    message("actSubmitMessage", "Khách iu đăng nhập trước khi gửi hoạt động nhé.", "error");
     return;
   }
 
-  const file=$("actImage").files[0];
-  if(!file || !["image/jpeg","image/png","image/webp"].includes(file.type) || file.size>5*1024*1024){
-    message("actSubmitMessage","Ảnh phải là JPG, PNG hoặc WEBP và tối đa 5MB.","error");
+  const title = $("actTitle").value.trim();
+  const activityLink = $("actOrganizer").value.trim();
+  const startTime = $("actStart").value;
+  const endTime = $("actEnd").value;
+  const file = $("actImage").files[0];
+
+  // Kiểm tra link hoạt động
+  let validLink;
+
+  try {
+    validLink = new URL(activityLink);
+    if (!["http:", "https:"].includes(validLink.protocol)) {
+      throw new Error("Link không hợp lệ.");
+    }
+  } catch {
+    message(
+      "actSubmitMessage",
+      "Khách iu vui lòng nhập link hoạt động hợp lệ, bắt đầu bằng https:// hoặc http:// nhé.",
+      "error"
+    );
     return;
   }
 
-  const btn=$("actSubmitBtn");
-  btn.disabled=true;
-  message("actSubmitMessage","Đang gửi hoạt động chờ duyệt...");
+  // Kiểm tra thời gian
+  if (new Date(endTime) < new Date(startTime)) {
+    message(
+      "actSubmitMessage",
+      "Thời gian kết thúc phải sau thời gian bắt đầu nhé.",
+      "error"
+    );
+    return;
+  }
 
-  try{
-    const form=new FormData();
-    form.append("action","submit_activity");
-    form.append("title",$("actTitle").value.trim());
-    form.append("organizer_name",$("actOrganizer").value.trim());
-    form.append("start_time",$("actStart").value);
-    form.append("end_time",$("actEnd").value);
-    form.append("image",file);
+  // Kiểm tra ảnh
+  if (
+    !file ||
+    !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+    file.size > 5 * 1024 * 1024
+  ) {
+    message(
+      "actSubmitMessage",
+      "Ảnh phải là JPG, PNG hoặc WEBP và tối đa 5MB.",
+      "error"
+    );
+    return;
+  }
 
-    const response=await fetch(API.gift,{
-      method:"POST",
-      headers:{
-        "apikey":SUPABASE_KEY,
-        "Authorization":"Bearer "+token
+  const btn = $("actSubmitBtn");
+  btn.disabled = true;
+  message("actSubmitMessage", "Đang gửi hoạt động chờ duyệt...");
+
+  try {
+    const form = new FormData();
+
+    form.append("action", "submit_activity");
+    form.append("title", title);
+
+    // Lưu link hoạt động vào cột organizer_name hiện có
+    form.append("organizer_name", validLink.href);
+
+    form.append("start_time", startTime);
+    form.append("end_time", endTime);
+    form.append("image", file);
+
+    const response = await fetch(API.gift, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + token
       },
-      body:form
+      body: form
     });
 
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(data.error || "Chưa gửi được hoạt động.");
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || "Chưa gửi được hoạt động.");
+    }
 
     $("activitySubmitForm").reset();
-    message("actSubmitMessage",data.message || "Đã gửi hoạt động! Admin sẽ duyệt trước khi hiển thị nhé 💛","success");
-  }catch(err){
-    message("actSubmitMessage",err.message,"error");
-  }finally{
-    btn.disabled=false;
+
+    message(
+      "actSubmitMessage",
+      data.message || "Đã gửi hoạt động! Admin sẽ kiểm tra và duyệt trước khi hiển thị nhé 💛",
+      "success"
+    );
+
+  } catch (err) {
+    message("actSubmitMessage", err.message, "error");
+  } finally {
+    btn.disabled = false;
   }
 });
 
