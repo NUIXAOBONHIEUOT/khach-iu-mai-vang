@@ -935,6 +935,20 @@ footer::before{
   .gift-card{flex-basis:80%;width:80%}
   .gift-nav{display:none}
 }
+  .order-status-pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.order-status-approved {
+  background: #e7f5e9;
+  color: #24743a;
+}
+
+.order-status-rejected {
+  background: #fdeaea;
+  color: #a52b2b;
+}
 </style>
 </head>
 
@@ -2301,31 +2315,55 @@ $("giftSubmitForm").addEventListener("submit",async e=>{
   }
 });
 
+
 /* ================= ĐƠN ĐỔI QUÀ ================= */
-function renderOrders(rows){
-  const box=$("myOrders");
+function renderOrders(rows) {
+  const box = $("myOrders");
   box.replaceChildren();
 
-  if(!rows.length){
-    box.innerHTML=
+  if (!rows.length) {
+    box.innerHTML =
       '<div class="empty">Khách iu chưa có đơn đổi quà nào.</div>';
     return;
   }
 
-  rows.forEach(order=>{
-    const div=document.createElement("div");
-    div.className="card";
+  rows.forEach(order => {
+    const div = document.createElement("div");
+    div.className = "card";
 
-    div.innerHTML=`
+    const status = String(order.status || "pending").toLowerCase();
+
+    let statusText = "Đang chờ Admin duyệt";
+    let statusClass = "pending";
+
+    if (status === "approved") {
+      statusText = "Đã được Admin duyệt";
+      statusClass = "approved";
+    } else if (status === "rejected") {
+      statusText = "Đã bị từ chối – Tim đã được hoàn lại";
+      statusClass = "rejected";
+    }
+
+    div.innerHTML = `
       <strong>${escapeHTML(order.gift_name || "Đơn đổi quà")}</strong>
-      <p class="small">Vận chuyển: ${escapeHTML(shippingText(order.shipping_choice))}</p>
-      <p>Đã dùng: <strong>${Number(order.hearts_spent)||0} 💛</strong></p>
-      <span class="pill">Đã ghi nhận đổi quà</span>
+
+      <p class="small">
+        Vận chuyển: ${escapeHTML(shippingText(order.shipping_choice))}
+      </p>
+
+      <p>
+        Đã dùng: <strong>${Number(order.hearts_spent) || 0} 💛</strong>
+      </p>
+
+      <span class="pill order-status-${statusClass}">
+        ${statusText}
+      </span>
     `;
 
     box.appendChild(div);
   });
 }
+
 
 /* ================= HOẠT ĐỘNG CỘNG ĐỒNG ================= */
 function renderActivities(){
