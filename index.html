@@ -2114,6 +2114,7 @@ async function openMailbox(){
   }
 }
 
+
 /* ================= GIAN HÀNG QUÀ ================= */
 function scrollGiftList(direction){
   const box=$("giftList");
@@ -2232,10 +2233,12 @@ $("redeemForm").addEventListener("submit",async e=>{
 
   const btn=$("redeemConfirmBtn");
   btn.disabled=true;
-  message("redeemModalMsg","Đang xử lý đổi quà...");
+  message("redeemModalMsg","Đang gửi yêu cầu đổi quà...");
 
   try{
-    const data=await apiJSON(API.gift,{
+    const giftName=selectedGiftToRedeem.name;
+
+    await apiJSON(API.gift,{
       action:"redeem",
       gift_id:selectedGiftToRedeem.id,
       recipient_name,
@@ -2243,23 +2246,10 @@ $("redeemForm").addEventListener("submit",async e=>{
       recipient_address
     });
 
-    const gaEmail=data.ga_email || data.order?.ga_email || "";
-    const giftName=selectedGiftToRedeem.name;
-    const shipLbl=data.shipping_label || shippingText(selectedGiftToRedeem.shipping_option);
     closeRedeemModal();
 
-    const mailSubject=encodeURIComponent(`[Khách iu – Hái Mai] Đổi quà: ${giftName}`);
-    const mailBody=encodeURIComponent(
-      `Xin chào bạn,\n\nMình vừa đổi thành công món quà "${giftName}" trên web Khách iu – Hái Mai Cho Bùi Công Nam.\n\n` +
-      `Thông tin nhận quà:\n- Người nhận: ${recipient_name}\n- SĐT: ${recipient_phone}\n- Địa chỉ: ${recipient_address}\n- Vận chuyển: ${shipLbl}\n\nCảm ơn bạn rất nhiều! 💛`
-    );
-
-    const mailLinkHtml=gaEmail
-      ? ` <a class="btn sm secondary" style="margin-left:8px" href="mailto:${escapeHTML(gaEmail)}?subject=${mailSubject}&body=${mailBody}">📧 Gửi email tới người tặng (${escapeHTML(gaEmail)}) ↗</a>`
-      : "";
-
     showGiftAlert(
-      `Đổi quà "${escapeHTML(giftName)}" thành công! 💛 Thông tin giao hàng đã được ghi nhận.` + mailLinkHtml,
+      `Đã gửi yêu cầu đổi quà "${escapeHTML(giftName)}" thành công! 💛 Đơn đang chờ Admin duyệt. Tim sẽ được xử lý theo kết quả duyệt đơn.`,
       "success"
     );
 
@@ -2272,6 +2262,7 @@ $("redeemForm").addEventListener("submit",async e=>{
     btn.disabled=false;
   }
 });
+
 
 /* ================= GỬI TẶNG QUÀ ================= */
 $("giftSubmitForm").addEventListener("submit",async e=>{
