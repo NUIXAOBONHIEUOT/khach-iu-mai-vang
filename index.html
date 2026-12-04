@@ -1197,7 +1197,7 @@ footer::before{
   id="donateAmount"
   type="number"
   min="1000"
-  max="100000000"
+  max="500000000"
   step="1"
   inputmode="numeric"
   placeholder="Ví dụ: 50000"
@@ -2808,10 +2808,10 @@ $("donateForm").addEventListener("submit",async e=>{
     message("donateMessage","Nickname cần từ 2 đến 60 ký tự.","error");
     return;
   }
-  if(!Number.isSafeInteger(amount) || amount < 1000 || amount > 100000000){
-    message("donateMessage","Số tiền cần từ 1.000 đến 100.000.000 VNĐ.","error");
-    return;
-  }
+  if(!Number.isSafeInteger(amount) || amount < 1000 || amount > 500000000){
+  message("donateMessage","Số tiền cần từ 1.000 đến 500.000.000 VNĐ.","error");
+  return;
+}
   if(!receipt){
     message("donateMessage","Khách iu chọn ảnh minh chứng chuyển khoản nhé.","error");
     return;
