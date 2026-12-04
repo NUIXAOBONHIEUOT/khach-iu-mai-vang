@@ -1131,15 +1131,21 @@ function renderOrders() {
     actions.appendChild(inspectBtn);
 
     // DUYỆT ĐƠN VÀ MỞ EMAIL TRONG MỘT LẦN BẤM
-    if (status === "pending" || status === "approved") {
-      const approveBtn = document.createElement("button");
-      approveBtn.className = "ok-btn sm";
-      approveBtn.textContent = "✓ Duyệt & mở email";
+    // TRẠNG THÁI DUYỆT ĐƠN
+if (status === "pending") {
+  const approveBtn = document.createElement("button");
+  approveBtn.className = "ok-btn sm";
+  approveBtn.textContent = "✓ Duyệt & mở email";
+  approveBtn.onclick = () => approveAndEmail(o, note.value, approveBtn);
+  actions.appendChild(approveBtn);
+}
 
-      approveBtn.onclick = () => approveAndEmail(o, note.value, approveBtn);
-
-      actions.appendChild(approveBtn);
-    }
+if (status === "approved") {
+  const approvedLabel = document.createElement("span");
+  approvedLabel.className = "status-badge approved";
+  approvedLabel.textContent = "✓ Đã duyệt";
+  actions.appendChild(approvedLabel);
+}
 
     // CÁC TRẠNG THÁI SAU KHI ĐÃ MỞ EMAIL
     const laterSteps = [
