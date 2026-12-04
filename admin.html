@@ -1252,7 +1252,7 @@ async function approveAndEmail(o, admin_note, btnEl) {
   mailLink.remove();
 
   // Cập nhật trạng thái ngay sau khi mở ứng dụng email
-  await updateOrder(o.id, "email_sent", admin_note, btnEl);
+  await updateOrder(o.id, "approved", admin_note, btnEl);
 }
 
 
