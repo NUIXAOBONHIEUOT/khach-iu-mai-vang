@@ -1750,11 +1750,16 @@ async function apiJSON(url,body={},auth=true){
 
   const data=await response.json().catch(()=>({}));
 
-  if(!response.ok){
-    throw new Error(data.error || "Có lỗi xảy ra. Khách iu thử lại nhé.");
-  }
+  if (!response.ok) {
+  const error = new Error(
+    data.error || "Có lỗi xảy ra. Khách iu thử lại nhé."
+  );
 
-  return data;
+  error.status = response.status;
+  throw error;
+}
+
+return data;
 }
 
 function setToken(value){
