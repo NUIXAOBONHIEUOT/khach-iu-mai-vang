@@ -2303,9 +2303,16 @@ function renderGifts(){
     const div=document.createElement("div");
     div.className="card gift-card" + (isSoldOut ? " sold-out" : "");
 
-    const img=gift.image_url
-      ? `<img class="gift-img" src="${escapeHTML(gift.image_url)}" alt="Ảnh ${escapeHTML(gift.name)}">`
-      : `<div class="gift-img" style="display:grid;place-items:center;font-size:36px">🎁</div>`;
+    const img = gift.image_url
+  ? `<img
+      class="gift-img"
+      src="${escapeHTML(gift.image_url)}"
+      alt="Ảnh ${escapeHTML(gift.name)}"
+      loading="lazy"
+      decoding="async"
+      fetchpriority="low"
+    >`
+  : `<div class="gift-img" style="display:grid;place-items:center;font-size:36px">🎁</div>`;
 
     div.innerHTML=`
       ${isSoldOut ? '<div class="sold-out-ribbon">Đã đổi hết</div>' : ''}
