@@ -1327,43 +1327,48 @@ footer::before{
     </p>
 
     <form id="giftSubmitForm">
-      <label>Tên món quà</label>
-      <input id="giftName" maxlength="100" required>
+  <label>Tên món quà</label>
+  <input id="giftName" maxlength="100" required>
 
-      <label>Mô tả</label>
-      <textarea id="giftDescription" maxlength="1500" placeholder="Mô tả chi tiết món quà, tình trạng, lưu ý..."></textarea>
+  <label>Mô tả</label>
+  <textarea id="giftDescription" maxlength="1500"
+    placeholder="Mô tả chi tiết món quà, tình trạng, lưu ý..."></textarea>
 
-      <div class="grid">
-        <div>
-          <label>Giá đổi (tim)</label>
-          <input id="giftPrice" type="number" min="1" required>
-        </div>
-        <div>
-          <label>Số lượng</label>
-          <input id="giftQuantity" type="number" min="1" required>
-        </div>
-      </div>
+  <div class="grid">
+    <div>
+      <label>Giá đổi (tim)</label>
+      <input id="giftPrice" type="number" min="1" required>
+    </div>
+    <div>
+      <label>Số lượng</label>
+      <input id="giftQuantity" type="number" min="1" required>
+    </div>
+  </div>
 
-      <label>Email GA nhận thông tin đổi quà</label>
-      <input id="giftEmail" type="email" required>
+  <label>Email GA nhận thông tin đổi quà</label>
+  <input id="giftEmail" type="email" required>
 
-      <label>Ảnh món quà (JPG, PNG, WEBP – tối đa 5MB)</label>
-      <input id="giftImage" type="file"
-        accept="image/jpeg,image/png,image/webp" required>
+  <label>Số điện thoại người tặng</label>
+  <input id="giftPhone" type="tel" maxlength="20"
+    placeholder="Nhập số điện thoại liên hệ" required>
 
-      <label>Phí vận chuyển (Người tặng chọn 1 trong 2)</label>
-      <select id="giftShipping" required>
-        <option value="donor_pays">Người gửi trả ship</option>
-        <option value="recipient_pays">Người nhận trả ship</option>
-      </select>
+  <label>Ảnh món quà (JPG, PNG, WEBP – tối đa 5MB)</label>
+  <input id="giftImage" type="file"
+    accept="image/jpeg,image/png,image/webp" required>
 
-      <div class="actions">
-        <button class="btn" id="giftSubmitBtn" type="submit">
-          Gửi quà chờ duyệt 💛
-        </button>
-      </div>
-      <div id="giftSubmitMessage" class="msg"></div>
-    </form>
+  <label>Phí vận chuyển (Người tặng chọn 1 trong 2)</label>
+  <select id="giftShipping" required>
+    <option value="donor_pays">Người gửi trả ship</option>
+    <option value="recipient_pays">Người nhận trả ship</option>
+  </select>
+
+  <div class="actions">
+    <button class="btn" id="giftSubmitBtn" type="submit">
+      Gửi quà chờ duyệt 💛
+    </button>
+  </div>
+  <div id="giftSubmitMessage" class="msg"></div>
+</form>
   </div>
 
   <div class="panel">
