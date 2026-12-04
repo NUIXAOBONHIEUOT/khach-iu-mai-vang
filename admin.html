@@ -1010,6 +1010,7 @@ Trân trọng cảm ơn bạn rất nhiều! 💛`;
 
       const results = await Promise.all(promises);
       const ordData = results[0];
+
       const giftData = results[1];
 
       if (giftData) {
@@ -1029,175 +1030,165 @@ Trân trọng cảm ơn bạn rất nhiều! 💛`;
     }
   }
 
-  function renderOrders() {
-    const list = $("orderList");
-    const q = $("orderSearch").value.trim().toLowerCase();
-    const stFilter = $("orderStatusFilter").value;
 
-    const filtered = ordersCache.filter(o => {
-      const st = o.status || "pending";
+  
+function renderOrders() {
+  const list = $("orderList");
+  const q = $("orderSearch").value.trim().toLowerCase();
+  const stFilter = $("orderStatusFilter").value;
 
-      const matchSt =
-        stFilter === "all" ||
-        (stFilter === "rejected"
-          ? st === "rejected" || st === "cancelled"
-          : st === stFilter);
+  const filtered = ordersCache.filter(o => {
+    const st = o.status || "pending";
 
-      if (!matchSt) return false;
-      if (!q) return true;
+    const matchSt =
+      stFilter === "all" ||
+      (stFilter === "rejected"
+        ? st === "rejected" || st === "cancelled"
+        : st === stFilter);
 
-      const hay = [
-        o._giftTitle,
-        o._redeemerName,
-        o.recipient_name,
-        o.recipient_phone,
-        o.recipient_address,
-        o._donorName,
-        o._donorEmail,
-        o._donorPhone
-      ].filter(Boolean).join(" ").toLowerCase();
+    if (!matchSt) return false;
+    if (!q) return true;
 
-      return hay.includes(q);
-    });
+    const hay = [
+      o._giftTitle,
+      o._redeemerName,
+      o.recipient_name,
+      o.recipient_phone,
+      o.recipient_address,
+      o._donorName,
+      o._donorEmail,
+      o._donorPhone
+    ].filter(Boolean).join(" ").toLowerCase();
 
-    list.innerHTML = "";
+    return hay.includes(q);
+  });
 
-    if (!filtered.length) {
-      list.textContent = "Chưa có đơn đổi quà nào phù hợp.";
-      return;
-    }
+  list.innerHTML = "";
 
-    filtered.forEach(o => {
-      const box = document.createElement("div");
-      box.className = "item";
+  if (!filtered.length) {
+    list.textContent = "Chưa có đơn đổi quà nào phù hợp.";
+    return;
+  }
 
-      const head = document.createElement("div");
-      head.className = "row between auto";
+  filtered.forEach(o => {
+    const box = document.createElement("div");
+    box.className = "item";
 
-      const title = document.createElement("b");
-      title.textContent =
-        `${o._giftTitle} · Người đổi: ${o._redeemerName} (${fmtNum(o.hearts_spent)} 💛)`;
+    const status = o.status || "pending";
+    const emailDone = [
+      "email_sent", "contacted", "shipping", "completed"
+    ].includes(status);
 
-      head.append(title, makeBadge(o.status || "pending"));
+    const head = document.createElement("div");
+    head.className = "row between auto";
 
-      const detail = document.createElement("p");
-      detail.style.whiteSpace = "pre-line";
-      detail.textContent =
-        `Người nhận: ${o.recipient_name || "-"}\n` +
-        `SĐT người nhận: ${o.recipient_phone || "-"}\n` +
-        `Địa chỉ: ${o.recipient_address || "-"}\n` +
-        `Bên tặng quà: ${o._donorName}\n` +
-        `Email người tặng: ${o._donorEmail}\n` +
-        `SĐT người tặng: ${o._donorPhone}\n` +
-        `Phí ship: ${shipLabel(o._shipPayer)}\n` +
-        `Thời gian đổi: ${fmtDate(o.created_at)}`;
+    const title = document.createElement("b");
+    title.textContent =
+      `${o._giftTitle} · Người đổi: ${o._redeemerName} (${fmtNum(o.hearts_spent)} 💛)`;
 
-      // Ghi chú đơn đổi quà: gift_orders.admin_note có trong database
-      const note = document.createElement("textarea");
-      note.rows = 2;
-      note.placeholder = "Ghi chú vận đơn / liên hệ chủ quà...";
-      note.value = o.admin_note || "";
+    head.append(title, makeBadge(status));
 
-      const actions = document.createElement("div");
-      actions.className = "row auto";
-      actions.style.marginTop = "8px";
+    const detail = document.createElement("p");
+    detail.style.whiteSpace = "pre-line";
+    detail.textContent =
+      `Người nhận: ${o.recipient_name || "-"}\n` +
+      `SĐT người nhận: ${o.recipient_phone || "-"}\n` +
+      `Địa chỉ: ${o.recipient_address || "-"}\n` +
+      `Bên tặng quà: ${o._donorName || "-"}\n` +
+      `Email người tặng: ${o._donorEmail || "-"}\n` +
+      `SĐT người tặng: ${o._donorPhone || "-"}\n` +
+      `Phí ship: ${shipLabel(o._shipPayer)}\n` +
+      `Thời gian đổi: ${fmtDate(o.created_at)}`;
 
-      // Xem lịch sử vote của người đổi quà
-      const inspectBtn = document.createElement("button");
-      inspectBtn.className = "secondary sm";
-      inspectBtn.textContent = "🔍 Xem lịch sử & bill vote";
+    const note = document.createElement("textarea");
+    note.rows = 2;
+    note.placeholder = "Ghi chú vận đơn / liên hệ chủ quà...";
+    note.value = o.admin_note || "";
 
-      inspectBtn.onclick = () => {
-        const memberId = o.fan_id || o.member_id;
+    const actions = document.createElement("div");
+    actions.className = "row auto";
+    actions.style.marginTop = "8px";
 
-        if (!memberId) {
-          showStatus(
-            $("ordersStatus"),
-            "Không tìm thấy mã thành viên của đơn đổi quà."
-          );
-          return;
-        }
+    // XEM LỊCH SỬ VOTE VÀ BILL VOTE CỦA NGƯỜI ĐỔI
+    const inspectBtn = document.createElement("button");
+    inspectBtn.className = "secondary sm";
+    inspectBtn.textContent = "🔍 Xem lịch sử & bill vote";
 
-        openMemberDetail(memberId, o._redeemerName);
-      };
+    inspectBtn.onclick = () => {
+      const memberId = o.fan_id || o.member_id;
 
-      actions.appendChild(inspectBtn);
-
-      const orderSteps = [
-        { st: "approved", label: "✓ Duyệt đơn", cls: "ok-btn" },
-        { st: "email_sent", label: "✓ Đã gửi email", cls: "ok-btn" },
-        { st: "contacted", label: "Đã báo chủ quà", cls: "secondary" },
-        { st: "shipping", label: "Đang giao", cls: "secondary" },
-        { st: "completed", label: "Hoàn tất", cls: "ok-btn" },
-        { st: "rejected", label: "Từ chối / Hủy", cls: "danger" }
-      ];
-
-      orderSteps.forEach(s => {
-        if ((o.status || "pending") === s.st) return;
-
-        const btn = document.createElement("button");
-        btn.className = s.cls + " sm";
-        btn.textContent = s.label;
-        btn.onclick = () => updateOrder(o.id, s.st, note.value, btn);
-
-        actions.appendChild(btn);
-      });
-
-      box.append(head, detail, note, actions);
-
-      // Khung email gửi cho người tặng quà
-      const isApprovedFlow = [
-        "approved",
-        "contacted",
-        "email_sent",
-        "shipping",
-        "completed"
-      ].includes(o.status);
-
-      const emailSection = document.createElement("div");
-      emailSection.className =
-        "email-box" + (isApprovedFlow ? "" : " hidden");
-
-      const { subject, body } = buildDonorEmailText({
-        ...o,
-        admin_note: note.value
-      });
-
-      const hasValidEmail =
-        o._donorEmail &&
-        o._donorEmail !== "Chưa có email" &&
-        o._donorEmail.includes("@");
-
-      const emailHeading = document.createElement("h4");
-      emailHeading.textContent =
-        `✉️ Gửi email thông tin người nhận cho bên người tặng (${o._donorEmail})`;
-
-      const emailBody = document.createElement("textarea");
-      emailBody.rows = 7;
-      emailBody.readOnly = true;
-      emailBody.style.background = "#fff";
-      emailBody.style.fontSize = "12px";
-      emailBody.value = body;
-
-      emailSection.append(emailHeading, emailBody);
-
-      const emailActions = document.createElement("div");
-      emailActions.className = "row auto";
-      emailActions.style.marginTop = "8px";
-
-      if (hasValidEmail) {
-        const sendLink = document.createElement("a");
-        sendLink.className = "btn-link ok-btn sm";
-        sendLink.href =
-          `mailto:${encodeURIComponent(o._donorEmail)}` +
-          `?subject=${encodeURIComponent(subject)}` +
-          `&body=${encodeURIComponent(body)}`;
-        sendLink.target = "_blank";
-        sendLink.textContent = "Gửi Email ngay cho người tặng";
-
-        emailActions.appendChild(sendLink);
+      if (!memberId) {
+        showStatus(
+          $("ordersStatus"),
+          "Không tìm thấy mã thành viên của đơn đổi quà."
+        );
+        return;
       }
 
+      openMemberDetail(memberId, o._redeemerName);
+    };
+
+    actions.appendChild(inspectBtn);
+
+    // DUYỆT ĐƠN VÀ MỞ EMAIL TRONG MỘT LẦN BẤM
+    if (status === "pending" || status === "approved") {
+      const approveBtn = document.createElement("button");
+      approveBtn.className = "ok-btn sm";
+      approveBtn.textContent = "✓ Duyệt & mở email";
+
+      approveBtn.onclick = () => approveAndEmail(o, note.value, approveBtn);
+
+      actions.appendChild(approveBtn);
+    }
+
+    // CÁC TRẠNG THÁI SAU KHI ĐÃ MỞ EMAIL
+    const laterSteps = [
+      { st: "shipping", label: "Đang giao", cls: "secondary" },
+      { st: "completed", label: "Hoàn tất", cls: "ok-btn" },
+      { st: "rejected", label: "Từ chối / Hủy", cls: "danger" }
+    ];
+
+    if (emailDone) {
+  laterSteps.forEach(s => {
+    if (status === s.st || status === "rejected" || status === "cancelled") return;
+
+    const btn = document.createElement("button");
+    btn.className = s.cls + " sm";
+    btn.textContent = s.label;
+    btn.onclick = () => updateOrder(o.id, s.st, note.value, btn);
+    actions.appendChild(btn);
+  });
+}
+
+    box.append(head, detail, note, actions);
+
+    // KHUNG XEM TRƯỚC EMAIL
+    const emailSection = document.createElement("div");
+    emailSection.className = "email-box";
+
+    const { subject, body } = buildDonorEmailText({
+      ...o,
+      admin_note: note.value
+    });
+
+    const email = String(o._donorEmail || "").trim();
+    const hasValidEmail =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    const emailHeading = document.createElement("h4");
+    emailHeading.textContent =
+      `✉️ Email người tặng quà: ${email || "Chưa có email"}`;
+
+    const emailBody = document.createElement("textarea");
+    emailBody.rows = 7;
+    emailBody.readOnly = true;
+    emailBody.style.background = "#fff";
+    emailBody.style.fontSize = "12px";
+    emailBody.value = body;
+
+    emailSection.append(emailHeading, emailBody);
+
+    if (hasValidEmail) {
       const copyBtn = document.createElement("button");
       copyBtn.className = "secondary sm";
       copyBtn.textContent = "Copy nội dung email";
@@ -1205,60 +1196,99 @@ Trân trọng cảm ơn bạn rất nhiều! 💛`;
       copyBtn.onclick = async () => {
         try {
           await navigator.clipboard.writeText(
-            `Người nhận email: ${o._donorEmail}\n` +
+            `Người nhận email: ${email}\n` +
             `Tiêu đề: ${subject}\n\n${body}`
           );
-
           copyBtn.textContent = "✓ Đã copy!";
-          setTimeout(() => {
-            copyBtn.textContent = "Copy nội dung email";
-          }, 2000);
         } catch {
           showStatus(
             $("ordersStatus"),
-            "Không tự copy được, bạn bôi đen khung chữ để copy nhé."
+            "Không tự copy được, bạn có thể bôi đen nội dung để copy."
           );
         }
       };
 
-      emailActions.appendChild(copyBtn);
-      emailSection.appendChild(emailActions);
-      box.appendChild(emailSection);
-
-      list.appendChild(box);
-    });
-  }
-
-  async function updateOrder(id, status, admin_note, btnEl) {
-    if (btnEl) btnEl.disabled = true;
-    clearStatus($("ordersStatus"));
-
-    try {
-      await request(FAN_ADMIN, {
-        action: "update_order",
-        id,
-        order_id: id,
-        status,
-        admin_note
-      }, true);
-
-      const msg = status === "approved"
-        ? "Đã duyệt đơn! Khung gửi email thông tin người nhận cho chủ quà đã sẵn sàng bên dưới."
-        : "Đã cập nhật trạng thái đơn đổi quà.";
-
-      showStatus($("ordersStatus"), msg, true);
-      await loadOrders();
-    } catch (e) {
-      showStatus(
-        $("ordersStatus"),
-        "Cập nhật đơn thất bại: " + e.message
-      );
-    } finally {
-      if (btnEl) btnEl.disabled = false;
+      emailSection.appendChild(copyBtn);
     }
+
+    if (emailDone) {
+      const done = document.createElement("p");
+      done.textContent = "✓ Đã mở email – Done";
+      emailSection.appendChild(done);
+    }
+
+    box.appendChild(emailSection);
+    list.appendChild(box);
+  });
+}
+
+
+// MỞ EMAIL TRƯỚC, SAU ĐÓ CẬP NHẬT ĐƠN
+async function approveAndEmail(o, admin_note, btnEl) {
+  const email = String(o._donorEmail || "").trim();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showStatus(
+      $("ordersStatus"),
+      "Đơn này chưa có email hợp lệ của người tặng quà."
+    );
+    return;
   }
 
-  $("reloadOrders").onclick = loadOrders;
+  const { subject, body } = buildDonorEmailText({
+    ...o,
+    admin_note
+  });
+
+  // Kích hoạt mailto ngay trong thao tác click của Admin
+  const mailLink = document.createElement("a");
+  mailLink.href =
+    `mailto:${email}` +
+    `?subject=${encodeURIComponent(subject)}` +
+    `&body=${encodeURIComponent(body)}`;
+
+  document.body.appendChild(mailLink);
+  mailLink.click();
+  mailLink.remove();
+
+  // Cập nhật trạng thái ngay sau khi mở ứng dụng email
+  await updateOrder(o.id, "email_sent", admin_note, btnEl);
+}
+
+
+// CẬP NHẬT CÁC TRẠNG THÁI SAU ĐÓ
+async function updateOrder(id, status, admin_note, btnEl) {
+  if (btnEl) btnEl.disabled = true;
+  clearStatus($("ordersStatus"));
+
+  try {
+    await request(FAN_ADMIN, {
+      action: "update_order",
+      id,
+      status,
+      admin_note
+    }, true);
+
+    showStatus(
+      $("ordersStatus"),
+      status === "email_sent"
+        ? "Đã mở email và cập nhật đơn thành Đã gửi email – Done."
+        : "Đã cập nhật trạng thái đơn đổi quà.",
+      true
+    );
+
+    await loadOrders();
+
+  } catch (e) {
+    showStatus(
+      $("ordersStatus"),
+      "Cập nhật đơn thất bại: " + e.message
+    );
+  } finally {
+    if (btnEl) btnEl.disabled = false;
+  }
+}
+
   $("orderSearch").oninput = renderOrders;
   $("orderStatusFilter").onchange = renderOrders;
 
