@@ -896,7 +896,8 @@ tr:last-child td{border-bottom:0}
       _giftTitle: o.gift_title || gift.title || "Quà tặng",
       _donorName: donor.name,
       _donorEmail: donor.email,
-      _donorContact: donor.contact,
+_donorPhone: o.donor_phone || gift.donor_phone || donor.contact || "-",
+_donorContact: o.donor_phone || gift.donor_phone || donor.contact || "-",
       _shipPayer: o.shipping_payer || gift.shipping_payer || "recipient_pays"
     };
   }
@@ -974,7 +975,9 @@ Trân trọng cảm ơn bạn rất nhiều! 💛`;
       detail.innerHTML =
         `<b>Người nhận:</b> ${o.recipient_name || "-"} · <b>SĐT:</b> ${o.recipient_phone || "-"}<br>` +
         `<b>Địa chỉ:</b> ${o.recipient_address || "-"}<br>` +
-        `<b>Bên tặng quà:</b> ${o._donorName} · <b>Email chủ quà:</b> <span style="color:#8a6100;font-weight:700">${o._donorEmail}</span> · <b>Ship:</b> ${shipLabel(o._shipPayer)}<br>` +
+        `<b>Bên tặng quà:</b> ${o._donorName}<br>` +
+`<b>Email:</b> <span style="color:#8a6100;font-weight:700">${o._donorEmail}</span> · <b>SĐT:</b> ${o._donorPhone}<br>` +
+`<b>Phí ship:</b> ${shipLabel(o._shipPayer)}<br>` +
         `<b>Thời gian đổi:</b> ${fmtDate(o.created_at)}`;
 
       const note = document.createElement("textarea");
