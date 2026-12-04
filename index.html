@@ -1068,47 +1068,71 @@ footer::before{
   </div>
 
   <!-- THÔNG TIN THÀNH VIÊN -->
-  <div id="memberSummary" class="hidden">
-    <div class="panel">
-      <div class="row" style="margin-bottom:14px">
-        <div>
-          <div class="small">Xin chào khách iu</div>
-          <h2 id="memberNickname" style="margin-bottom:0">Khách iu 💛</h2>
-        </div>
-        <div style="text-align:right">
-          <div class="small">Số tim hiện có</div>
-          <strong style="font-size:26px;color:#986811" id="memberHearts">0 💛</strong>
-        </div>
+<div id="memberSummary" class="hidden">
+
+  <div class="panel" style="
+    padding:10px 14px;
+    margin-bottom:12px;
+  ">
+    <div style="
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:10px;
+    ">
+
+      <div>
+        <div class="small">Xin chào khách iu 💛</div>
+        <strong id="memberNickname" style="font-size:14px">
+          Khách iu
+        </strong>
       </div>
 
-      <div class="grid">
-        <div class="stat">
-          <strong id="memberTotalVotes">0</strong>
-          <span>Tổng vote đã ghi nhận</span>
-        </div>
-        <div class="stat">
-          <strong id="memberTodayVotes">0</strong>
-          <span>Vote trong ngày</span>
-        </div>
+      <div style="
+        display:flex;
+        align-items:center;
+        justify-content:flex-end;
+        flex-wrap:wrap;
+        gap:12px;
+      ">
+        <span class="small">
+          💛 <strong id="memberHearts">0</strong>
+        </span>
+
+        <span class="small">
+          Vote: <strong id="memberTotalVotes">0</strong>
+        </span>
+
+        <span class="small">
+          Hôm nay: <strong id="memberTodayVotes">0</strong>
+        </span>
+
+        <button
+          class="btn secondary sm"
+          type="button"
+          onclick="logout()"
+          style="padding:5px 10px;font-size:12px"
+        >
+          Đăng xuất
+        </button>
       </div>
 
-      <p class="small">
-        Số liệu được cập nhật từ hệ thống sau khi khách iu gửi minh chứng.
-      </p>
-          <button class="btn secondary" onclick="logout()">Đăng xuất</button>
-    </div>
-
-    <!-- LỊCH SỬ BIẾN ĐỘNG TIM -->
-    <div class="panel">
-      <h2>💛 Lịch sử biến động tim</h2>
-      <p class="small">
-        Theo dõi các lượt tim được cộng và sử dụng trong tài khoản.
-      </p>
-      <div id="heartHistory" class="list">
-        <div class="empty">Chưa có lịch sử tim .</div>
-      </div>
     </div>
   </div>
+
+  <!-- LỊCH SỬ BIẾN ĐỘNG TIM -->
+  <div class="panel">
+    <h2>💛 Lịch sử biến động tim</h2>
+    <p class="small">
+      Theo dõi các lượt tim được cộng và sử dụng trong tài khoản.
+    </p>
+    <div id="heartHistory" class="list">
+      <div class="empty">Chưa có lịch sử tim.</div>
+    </div>
+  </div>
+
+</div>
 
   <!-- KHU VỰC DONATE NGAY TRÊN TRANG CHỦ -->
   <div id="homeDonateSection" class="panel">
