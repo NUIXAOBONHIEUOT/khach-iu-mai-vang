@@ -2407,37 +2407,83 @@ function renderOrders(rows) {
 }
 
 
+
 /* ================= HOẠT ĐỘNG CỘNG ĐỒNG ================= */
-function renderActivities(){
-  const box=$("activityList");
-  if(!box) return;
+function renderActivities() {
+  const box = $("activityList");
+  if (!box) return;
+
   box.replaceChildren();
 
-  const acts=publicData.activities || [];
-  if(!acts.length){
-    box.innerHTML='<div class="empty" style="grid-column:1/-1">Chưa có hoạt động nào được duyệt. Khách iu có thể đăng ký hoạt động ở khung bên dưới nhé! 💛</div>';
+  const acts = publicData.activities || [];
+
+  if (!acts.length) {
+    box.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        Chưa có hoạt động nào được duyệt. Khách iu có thể đăng ký hoạt động ở khung bên dưới nhé! 💛
+      </div>
+    `;
     return;
   }
 
-  acts.forEach(act=>{
-    const div=document.createElement("div");
-    div.className="activity-card";
-    const startStr=act.start_time ? new Date(act.start_time).toLocaleString("vi-VN") : "-";
-    const endStr=act.end_time ? new Date(act.end_time).toLocaleString("vi-VN") : "-";
-    const imgHtml=act.image_url
+  acts.forEach(act => {
+    const div = document.createElement("div");
+    div.className = "activity-card";
+
+    const startStr = act.start_time
+      ? new Date(act.start_time).toLocaleString("vi-VN")
+      : "-";
+
+    const endStr = act.end_time
+      ? new Date(act.end_time).toLocaleString("vi-VN")
+      : "-";
+
+    const imgHtml = act.image_url
       ? `<img src="${escapeHTML(act.image_url)}" alt="${escapeHTML(act.title)}">`
       : `<div style="height:190px;display:grid;place-items:center;background:#fff6d6;font-size:36px">🌼</div>`;
 
-    div.innerHTML=`
+    // Lấy link hoạt động từ cột organizer_name
+    let activityLinkHtml = "";
+
+    try {
+      const activityUrl = new URL(act.organizer_name || "");
+
+      if (["http:", "https:"].includes(activityUrl.protocol)) {
+        activityLinkHtml = `
+          <p style="margin:8px 0">
+            <a
+              href="${escapeHTML(activityUrl.href)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn sm secondary"
+            >
+              Mở hoạt động ↗
+            </a>
+          </p>
+        `;
+      }
+    } catch {
+      activityLinkHtml = "";
+    }
+
+    div.innerHTML = `
       ${imgHtml}
       <div class="body">
         <span class="pill">Hoạt động cộng đồng</span>
         <h3 style="margin-top:4px">${escapeHTML(act.title)}</h3>
-        <p class="small" style="margin:4px 0"><strong>Người tổ chức:</strong> ${escapeHTML(act.organizer_name)}</p>
-        <p class="small" style="margin:4px 0"><strong>Bắt đầu:</strong> ${escapeHTML(startStr)}</p>
-        <p class="small" style="margin:4px 0"><strong>Kết thúc:</strong> ${escapeHTML(endStr)}</p>
+
+        ${activityLinkHtml}
+
+        <p class="small" style="margin:4px 0">
+          <strong>Bắt đầu:</strong> ${escapeHTML(startStr)}
+        </p>
+
+        <p class="small" style="margin:4px 0">
+          <strong>Kết thúc:</strong> ${escapeHTML(endStr)}
+        </p>
       </div>
     `;
+
     box.appendChild(div);
   });
 }
