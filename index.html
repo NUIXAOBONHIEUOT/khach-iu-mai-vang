@@ -2303,21 +2303,13 @@ function renderGifts(){
     const div=document.createElement("div");
     div.className="card gift-card" + (isSoldOut ? " sold-out" : "");
 
-    const imageUrl = gift.image_url
-  ? gift.image_url.replace(
-      "/storage/v1/object/public/",
-      "/storage/v1/render/image/public/"
-    )
-  : "";
-
-const img = imageUrl
+    const img = gift.image_url
   ? `<img
       class="gift-img"
-      src="${escapeHTML(imageUrl)}?width=400&height=300&resize=cover&quality=65&format=webp"
+      src="${escapeHTML(gift.image_url)}"
       alt="Ảnh ${escapeHTML(gift.name)}"
       loading="lazy"
       decoding="async"
-      fetchpriority="low"
     >`
   : `<div class="gift-img" style="display:grid;place-items:center;font-size:36px">🎁</div>`;
 
