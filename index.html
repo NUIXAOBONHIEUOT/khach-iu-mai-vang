@@ -1932,9 +1932,10 @@ async function loadDashboard(){
     }
 
     updateMemberUI();
-    renderVoteHistory(data.votes || []);
-    renderOrders(data.orders || []);
-    renderMailboxHistory();
+renderVoteHistory(data.votes || []);
+renderHeartHistory(data.transactions || []);
+renderOrders(data.orders || []);
+renderMailboxHistory();
 
   }catch(err){
     console.error("Dashboard:",err);
