@@ -1607,7 +1607,8 @@ $("exportOrdersCsv").onclick = () => {
     }
   };
 
-    // ==========================================
+    
+  // ==========================================
   // H. HOẠT ĐỘNG CỘNG ĐỒNG
   // ==========================================
 
@@ -1681,10 +1682,49 @@ $("exportOrdersCsv").onclick = () => {
 
       meta.textContent =
         `Người đăng: ${a.submitter_nickname || "Không rõ"}\n` +
-        `Người tổ chức: ${a.organizer_name || "-"}\n` +
         `Bắt đầu: ${startTime}\n` +
         `Kết thúc: ${endTime || "-"}\n` +
         `Ngày gửi: ${fmtDate(a.created_at)}`;
+
+      info.append(head, meta);
+
+      // LINK HOẠT ĐỘNG
+      const activityLink = String(a.organizer_name || "").trim();
+
+      if (activityLink) {
+        const linkBox = document.createElement("p");
+        linkBox.style.margin = "8px 0";
+
+        const linkLabel = document.createElement("strong");
+        linkLabel.textContent = "Link hoạt động: ";
+
+        const link = document.createElement("a");
+
+        let safeUrl = null;
+
+        try {
+          const parsed = new URL(activityLink);
+
+          if (
+            parsed.protocol === "https:" ||
+            parsed.protocol === "http:"
+          ) {
+            safeUrl = parsed.href;
+          }
+        } catch (_) {}
+
+        if (safeUrl) {
+          link.href = safeUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Mở hoạt động ↗";
+        } else {
+          link.textContent = activityLink;
+        }
+
+        linkBox.append(linkLabel, link);
+        info.appendChild(linkBox);
+      }
 
       const actions = document.createElement("div");
       actions.className = "row auto";
@@ -1720,7 +1760,7 @@ $("exportOrdersCsv").onclick = () => {
         actions.appendChild(btn);
       });
 
-      info.append(head, meta, actions);
+      info.appendChild(actions);
       box.appendChild(info);
 
       if (a.image_url) {
@@ -1746,7 +1786,6 @@ $("exportOrdersCsv").onclick = () => {
     clearStatus($("activitiesStatus"));
 
     try {
-      // Action đúng với fan-admin/index.ts
       await request(FAN_ADMIN, {
         action: "update_activity_status",
         id,
@@ -1773,6 +1812,7 @@ $("exportOrdersCsv").onclick = () => {
 
   $("reloadActivities").onclick = loadActivities;
   $("activityStatusFilter").onchange = renderActivities;
+
 
   // ==========================================
   // CHUYỂN TAB & KHÔI PHỤC PHIÊN ĐĂNG NHẬP
