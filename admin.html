@@ -565,7 +565,7 @@ tr:last-child td{border-bottom:0}
     }
   }
 
-  function renderVotes() {
+    function renderVotes() {
     const tbody = $("voteTableBody");
     const q = $("voteSearch").value.trim().toLowerCase();
     const filter = $("voteStatusFilter").value;
@@ -610,13 +610,31 @@ tr:last-child td{border-bottom:0}
       const tdStatus = document.createElement("td");
       tdStatus.appendChild(makeBadge(v.status || "approved"));
 
+      // Hiển thị tất cả ảnh minh chứng
       const tdProof = document.createElement("td");
-      if (v.proof_url) {
-        const btn = document.createElement("button");
-        btn.className = "secondary sm";
-        btn.textContent = "Xem ảnh";
-        btn.onclick = () => openImagePreview(v.proof_url, "Minh chứng vote – " + (v.nickname || ""));
-        tdProof.appendChild(btn);
+
+      const proofs = Array.isArray(v.proofs) && v.proofs.length
+        ? v.proofs
+        : (v.proof_url ? [{ proof_url: v.proof_url }] : []);
+
+      const validProofs = proofs.filter(p => p.proof_url);
+
+      if (validProofs.length) {
+        validProofs.forEach((proof, index) => {
+          const btn = document.createElement("button");
+          btn.className = "secondary sm";
+          btn.textContent = "Xem ảnh " + (index + 1);
+          btn.style.margin = "2px";
+
+          btn.onclick = () => {
+            openImagePreview(
+              proof.proof_url,
+              "Minh chứng vote – " + (v.nickname || "") + " – Ảnh " + (index + 1)
+            );
+          };
+
+          tdProof.appendChild(btn);
+        });
       } else {
         tdProof.innerHTML = '<span class="muted">Không có ảnh</span>';
       }
