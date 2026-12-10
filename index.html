@@ -1336,10 +1336,15 @@ footer::before{
         Mỗi lần gửi chỉ nhập số vote mới phát sinh, không nhập lại tổng cũ đã gửi trước đó.
       </p>
 
-      <label>Ảnh minh chứng (JPG, PNG hoặc WEBP – tối đa 8MB)</label>
-      <input id="voteProof" type="file"
-        accept="image/jpeg,image/png,image/webp" required>
-
+      <label>Ảnh minh chứng (có thể chọn nhiều ảnh, JPG, PNG hoặc WEBP – tối đa 8MB/ảnh)</label>
+<input
+  id="voteProof"
+  type="file"
+  accept="image/jpeg,image/png,image/webp"
+  multiple
+  required
+>
+<p class="small">Khách iu có thể chọn nhiều ảnh trong cùng một lần gửi.</p>
       <div class="actions">
         <button class="btn" id="voteSubmit" type="submit">Gửi minh chứng 💛</button>
       </div>
@@ -1964,10 +1969,10 @@ async function loadDashboard(){
     }
 
     updateMemberUI();
-renderVoteHistory(data.votes || []);
-renderHeartHistory(data.transactions || []);
-renderOrders(data.orders || []);
-renderMailboxHistory();
+    renderVoteHistory(data.votes || []);
+    renderHeartHistory(data.transactions || []);
+    renderOrders(data.orders || []);
+    renderMailboxHistory();
 
   }catch(err){
     console.error("Dashboard:",err);
@@ -1984,6 +1989,7 @@ renderMailboxHistory();
     }
   }
 }
+
 
 function renderVoteHistory(rows){
   const box=$("voteHistory");
@@ -2006,23 +2012,35 @@ function renderVoteHistory(rows){
         ?"Đã điều chỉnh"
         :"Không được ghi nhận";
 
+    const proofs = Array.isArray(item.proofs) && item.proofs.length
+      ? item.proofs
+      : (item.proof_url ? [{proof_url:item.proof_url}] : []);
+
+    const proofHTML = proofs
+      .filter(p=>p.proof_url)
+      .map((p,i)=>`
+        <a href="${escapeHTML(p.proof_url)}"
+           target="_blank"
+           rel="noopener"
+           class="small">
+          Xem ảnh ${i+1} ↗
+        </a>
+      `).join(" ");
+
     div.innerHTML=`
       <div class="row">
         <strong>${Number(item.vote_count)||0} vote mới</strong>
         <span class="pill">${status}</span>
       </div>
       <p class="small">Ngày: ${date}</p>
-      ${
-        item.proof_url
-          ?`<a href="${escapeHTML(item.proof_url)}" target="_blank" rel="noopener">Xem ảnh minh chứng ↗</a>`
-          :""
-      }
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        ${proofHTML || '<span class="muted">Không có ảnh</span>'}
+      </div>
     `;
 
     box.appendChild(div);
   });
 }
-
   /* ================= LỊCH SỬ BIẾN ĐỘNG TIM ================= */
 function renderHeartHistory(rows){
   const box = $("heartHistory");
@@ -2068,6 +2086,7 @@ function renderHeartHistory(rows){
     box.appendChild(div);
   });
 }
+
 /* ================= GỬI MINH CHỨNG VOTE ================= */
 $("voteForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -2078,36 +2097,41 @@ $("voteForm").addEventListener("submit",async e=>{
   }
 
   const count=Number($("voteCount").value);
-  const file=$("voteProof").files[0];
+  const files=Array.from($("voteProof").files || []);
 
   if(!Number.isInteger(count)||count<1||count>10000){
     message("voteMessage","Số vote mới cần từ 1 đến 10.000.","error");
     return;
   }
 
-  if(!file){
-    message("voteMessage","Khách iu chọn ảnh minh chứng nhé.","error");
+  if(!files.length){
+    message("voteMessage","Khách iu chọn ít nhất một ảnh minh chứng nhé.","error");
     return;
   }
 
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-    message("voteMessage","Chỉ nhận ảnh JPG, PNG hoặc WEBP.","error");
-    return;
-  }
+  for(const file of files){
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+      message("voteMessage","Tất cả ảnh phải có định dạng JPG, PNG hoặc WEBP.","error");
+      return;
+    }
 
-  if(file.size>8*1024*1024){
-    message("voteMessage","Ảnh tối đa 8MB nhé khách iu.","error");
-    return;
+    if(file.size>8*1024*1024){
+      message("voteMessage",`Ảnh "${file.name}" vượt quá 8MB.`,"error");
+      return;
+    }
   }
 
   const btn=$("voteSubmit");
   btn.disabled=true;
-  message("voteMessage","Đang tải ảnh và ghi nhận vote...");
+  message("voteMessage",`Đang tải ${files.length} ảnh và ghi nhận vote...`);
 
   try{
     const form=new FormData();
     form.append("vote_count",String(count));
-    form.append("proof",file);
+
+    files.forEach(file=>{
+      form.append("proof",file,file.name);
+    });
 
     const response=await fetch(API.vote,{
       method:"POST",
@@ -2129,7 +2153,7 @@ $("voteForm").addEventListener("submit",async e=>{
     message(
       "voteMessage",
       data.message ||
-      `Đã ghi nhận ${count} vote mới! Tổng vote trong ngày: ${result.daily_vote_total ?? "—"}. Tim cộng thêm lần này: ${result.hearts_added_now ?? 0} 💛`,
+      `Đã ghi nhận ${count} vote mới với ${files.length} ảnh minh chứng! Tổng vote trong ngày: ${result.daily_vote_total ?? "—"}. Tim cộng thêm lần này: ${result.hearts_added_now ?? 0} 💛`,
       "success"
     );
 
