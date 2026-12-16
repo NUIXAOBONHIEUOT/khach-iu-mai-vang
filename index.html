@@ -1340,52 +1340,55 @@ footer::before{
 }
 
 @media(max-width:640px){
-  /* Thu gọn khung Xin chào khách iu + Streak trên điện thoại nhưng vẫn nổi bật */
+@media(max-width:640px){
+  /* Thu gọn tối đa khung Xin chào khách iu + Streak trên điện thoại */
   .vip-member-card{
-    padding:12px 13px;
-    border-radius:16px;
-    margin:0 0 14px;
+    padding:10px 11px;
+    border-radius:14px;
+    margin:0 0 12px;
   }
   .vip-member-card::before{
-    font-size:48px;
-    right:-6px;
-    top:-8px;
+    display:none;
   }
-  .vip-name{font-size:14.5px}
-  .vip-greeting{font-size:10.5px}
+  .vip-top-bar{
+    gap:6px;
+  }
+  .vip-hello-wrap{
+    gap:6px;
+  }
+  .vip-greeting{display:none}
+  .vip-name{font-size:13.5px}
   .streak-rank-badge{
-    font-size:10px;
-    padding:3px 8px;
+    font-size:9.5px;
+    padding:2px 7px;
   }
   .vip-stats-row{
     grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:6px;
-    margin-top:9px;
+    gap:5px;
+    margin-top:8px;
   }
   .vip-stat-box{
-    padding:7px 8px;
-    border-radius:11px;
+    padding:6px 6px;
+    border-radius:10px;
+    text-align:center;
   }
-  .vip-stat-box .k{font-size:10px}
-  .vip-stat-box .v{font-size:14.5px;margin-top:1px}
+  .vip-stat-box .k{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vip-stat-box .v{font-size:13.5px;margin-top:1px}
   .vip-stat-box .hint{display:none}
 
   .streak-box{
-    margin-top:9px;
-    padding:9px 10px;
-    border-radius:12px;
+    margin-top:8px;
+    padding:8px 9px;
+    border-radius:11px;
   }
-  .streak-title{font-size:12px}
-  .streak-best{font-size:10px;padding:2px 7px}
-  .streak-milestone-msg{
-    font-size:11px;
-    margin:3px 0 6px;
-    line-height:1.35;
-  }
-  .streak-bar-bg{height:6px;margin-bottom:7px}
+  .streak-title{font-size:11.5px}
+  .streak-best{font-size:9.5px;padding:2px 6px}
+  .streak-milestone-msg{display:none}
+  .streak-bar-bg{height:5px;margin:5px 0 6px}
   .streak-days-grid{gap:3px}
-  .streak-day-cell{padding:4px 2px;border-radius:8px;font-size:9.5px}
-  .streak-day-cell .d-icon{font-size:12px;margin-top:1px}
+  .streak-day-cell{padding:3px 1px;border-radius:7px;font-size:9px}
+  .streak-day-cell .d-icon{font-size:11px;margin-top:1px}
+}
 
   /* Đơn giản hóa Tiến độ Hái Mai trên điện thoại */
   .kpi-progress-panel{
