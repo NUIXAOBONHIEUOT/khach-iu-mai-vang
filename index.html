@@ -1225,6 +1225,158 @@ nav button[data-page="vote"].active{
   nav button[data-page="vote"]::after{font-size:7px;right:1px}
 }
 
+
+/* THANH TIẾN ĐỘ KPI 5 TUẦN (CHỈ HIỆN %, KHÔNG HIỆN SỐ VOTE) */
+.kpi-progress-panel{
+  background:linear-gradient(135deg,#fffef8 0%,#fff7db 100%);
+  border:1px solid #ebd38c;
+}
+.kpi-progress-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:6px;
+}
+.kpi-week-tabs{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin:12px 0 14px;
+}
+.kpi-week-tab{
+  border:1px solid #e6d196;
+  background:#fffdf6;
+  color:#6e5523;
+  border-radius:99px;
+  padding:6px 12px;
+  font-size:12px;
+  font-weight:700;
+  transition:all .18s ease;
+}
+.kpi-week-tab:hover{
+  background:#fff3c4;
+}
+.kpi-week-tab.active{
+  background:linear-gradient(135deg,#f8d45b,#eab308);
+  border-color:#d49e17;
+  color:#3e2b0a;
+  box-shadow:0 3px 10px rgba(218,165,32,.22);
+}
+.kpi-main-card{
+  background:#ffffff;
+  border:1px solid #edd99e;
+  border-radius:16px;
+  padding:16px 18px;
+}
+.kpi-main-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:10px;
+}
+.kpi-week-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 11px;
+  border-radius:99px;
+  background:#fff5cf;
+  border:1px solid #ebd186;
+  color:#7a5610;
+  font-size:12px;
+  font-weight:800;
+}
+.kpi-status-label{
+  font-size:15px;
+  font-weight:800;
+  color:#986811;
+}
+.kpi-status-label.over{
+  color:var(--green);
+}
+.kpi-track{
+  width:100%;
+  height:16px;
+  background:#f6edd2;
+  border-radius:999px;
+  overflow:hidden;
+  border:1px solid #ead79f;
+  position:relative;
+}
+.kpi-fill{
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background:linear-gradient(90deg,#fde047 0%,#facc15 55%,#eab308 100%);
+  transition:width .5s cubic-bezier(.2,.8,.2,1);
+}
+.kpi-fill.over{
+  background:linear-gradient(90deg,#4ade80 0%,#22c55e 55%,#16a34a 100%);
+}
+.kpi-mini-grid{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:8px;
+  margin-top:12px;
+}
+.kpi-mini-item{
+  background:#fffdf7;
+  border:1px solid #efe3c2;
+  border-radius:11px;
+  padding:8px 9px;
+  text-align:left;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.kpi-mini-item:hover{
+  border-color:#ddb858;
+  background:#fff8df;
+}
+.kpi-mini-item.active{
+  border-color:#d49e17;
+  background:#fff6d1;
+}
+.kpi-mini-name{
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+}
+.kpi-mini-pct{
+  font-size:12.5px;
+  font-weight:800;
+  color:#7a5610;
+  margin:3px 0 5px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.kpi-mini-pct.over{
+  color:var(--green);
+}
+.kpi-mini-bar{
+  height:5px;
+  background:#f1e6c6;
+  border-radius:999px;
+  overflow:hidden;
+}
+.kpi-mini-bar > div{
+  height:100%;
+  background:#eab308;
+  border-radius:999px;
+}
+.kpi-mini-bar > div.over{
+  background:var(--green);
+}
+@media(max-width:720px){
+  .kpi-mini-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
 </style>
 </head>
 
@@ -1314,6 +1466,30 @@ nav button[data-page="vote"].active{
       <div class="mai-countdown-unit"><strong id="maiSeconds">--</strong><span>Giây</span></div>
     </div>
     <div id="maiCountdownEnded" class="mai-countdown-ended hidden">🌼 ĐÃ KẾT THÚC BÌNH CHỌN MAI VÀNG 💛</div>
+  </div>
+
+  <!-- THANH TIẾN ĐỘ KPI HÁI MAI THEO TUẦN (CHỈ HIỂN THỊ %) -->
+  <div class="panel kpi-progress-panel" id="weeklyKpiSection">
+    <div class="kpi-progress-header">
+      <h2 style="margin:0">🌼 Tiến độ Hái Mai theo tuần</h2>
+      <span class="pill" style="margin:0">Cập nhật theo mục tiêu từng tuần</span>
+    </div>
+    <p class="small" style="margin:0">
+      Cùng theo dõi mức độ hoàn thành mục tiêu của cộng đồng Khách iu qua 5 tuần bình chọn nhé! 💛
+    </p>
+
+    <div id="kpiWeekTabs" class="kpi-week-tabs"></div>
+
+    <div class="kpi-main-card">
+      <div class="kpi-main-top">
+        <span class="kpi-week-badge" id="kpiSelectedWeekLabel">Tuần hiện tại</span>
+        <span class="kpi-status-label" id="kpiProgressText">Đang cập nhật tiến độ...</span>
+      </div>
+      <div class="kpi-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="kpiProgressBarWrap">
+        <div class="kpi-fill" id="kpiProgressFill"></div>
+      </div>
+      <div id="kpiMiniGrid" class="kpi-mini-grid"></div>
+    </div>
   </div>
 
   <!-- NÚT LỐI TẮT KHO HÀNG QUÀ CỦA KHÁCH IU -->
@@ -2460,6 +2636,7 @@ async function loadPublic(){
     renderTopHaiMai();
     renderGifts();
     renderActivities();
+    loadWeeklyProgress();
 
   }catch(err){
     console.error("Public data:",err);
@@ -3255,6 +3432,212 @@ $("donateForm").addEventListener("submit",async e=>{
     btn.disabled=false;
   }
 });
+
+
+/* ================= TIẾN ĐỘ KPI 5 TUẦN (CHỈ HIỆN %) ================= */
+const CAMPAIGN_WEEKS_PUBLIC = [
+  { key: "w1", label: "Tuần 1", range: "04–10/12", start: "2026-12-04", end: "2026-12-10" },
+  { key: "w2", label: "Tuần 2", range: "11–17/12", start: "2026-12-11", end: "2026-12-17" },
+  { key: "w3", label: "Tuần 3", range: "18–24/12", start: "2026-12-18", end: "2026-12-24" },
+  { key: "w4", label: "Tuần 4", range: "25–31/12", start: "2026-12-25", end: "2026-12-31" },
+  { key: "w5", label: "Tuần 5", range: "01–07/01", start: "2027-01-01", end: "2027-01-07" }
+];
+
+function getTodayIsoVietnam(){
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+}
+
+function getDefaultPublicWeekKey(){
+  const today = getTodayIsoVietnam();
+  const found = CAMPAIGN_WEEKS_PUBLIC.find(w => today >= w.start && today <= w.end);
+  return found ? found.key : "w1";
+}
+
+let selectedPublicWeekKey = getDefaultPublicWeekKey();
+let publicWeeklyProgress = {};
+
+function formatPublicKpiLabel(pctRaw){
+  if(pctRaw === null || pctRaw === undefined || Number.isNaN(Number(pctRaw))){
+    return {
+      barPct: 0,
+      over: false,
+      shortText: "Chưa mở mục tiêu",
+      fullText: "Đang cập nhật mục tiêu tuần"
+    };
+  }
+  const pct = Math.max(0, Math.round(Number(pctRaw)));
+  const barPct = Math.min(100, pct);
+  if(pct > 100){
+    const extra = pct - 100;
+    return {
+      barPct: 100,
+      over: true,
+      shortText: `${pct}% (vượt ${extra}%)`,
+      fullText: `${pct}% – vượt ${extra}% KPI`
+    };
+  }
+  return {
+    barPct,
+    over: pct === 100,
+    shortText: `${pct}%`,
+    fullText: `${pct}% hoàn thành`
+  };
+}
+
+async function loadWeeklyProgress(){
+  const map = {};
+  CAMPAIGN_WEEKS_PUBLIC.forEach(w => { map[w.key] = null; });
+
+  // 1. Ưu tiên lấy dữ liệu tiến độ % đã tính sẵn từ fan-public hoặc bảng weekly_kpis + vote_records
+  try{
+    if(Array.isArray(publicData.weekly_progress)){
+      publicData.weekly_progress.forEach(item => {
+        if(item && item.week_key in map && item.percent !== null && item.percent !== undefined){
+          map[item.week_key] = Number(item.percent);
+        }
+      });
+    } else if(publicData.weekly_progress && typeof publicData.weekly_progress === "object"){
+      Object.entries(publicData.weekly_progress).forEach(([k, v]) => {
+        if(k in map && v !== null && v !== undefined){
+          map[k] = typeof v === "object" ? Number(v.percent) : Number(v);
+        }
+      });
+    }
+  }catch(_){}
+
+  // 2. Nếu chưa có trong fan-public, đọc mục tiêu KPI từ bảng weekly_kpis (hoặc localStorage fallback) và tính % nội bộ
+  const hasAny = Object.values(map).some(v => v !== null && !Number.isNaN(v));
+  if(!hasAny){
+    let targets = {};
+    try{
+      const kpiRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/weekly_kpis?select=week_key,target_votes`,
+        { headers: { apikey: SUPABASE_KEY } }
+      );
+      if(kpiRes.ok){
+        const kpiRows = await kpiRes.json();
+        if(Array.isArray(kpiRows)){
+          kpiRows.forEach(r => {
+            targets[r.week_key] = Math.max(0, Number(r.target_votes) || 0);
+          });
+        }
+      }
+    }catch(_){}
+
+    if(!Object.keys(targets).length){
+      try{
+        targets = JSON.parse(localStorage.getItem("khachiu_weekly_kpi_targets_v1") || "{}");
+      }catch(_){ targets = {}; }
+    }
+
+    const hasTarget = Object.values(targets).some(t => Number(t) > 0);
+    if(hasTarget){
+      let weekVotes = { w1: 0, w2: 0, w3: 0, w4: 0, w5: 0 };
+      let loadedVotes = false;
+
+      try{
+        const vRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/vote_records?select=vote_date,vote_count`,
+          { headers: { apikey: SUPABASE_KEY } }
+        );
+        if(vRes.ok){
+          const vRows = await vRes.json();
+          if(Array.isArray(vRows)){
+            loadedVotes = true;
+            vRows.forEach(v => {
+              const d = String(v.vote_date || "").slice(0, 10);
+              const w = CAMPAIGN_WEEKS_PUBLIC.find(item => d >= item.start && d <= item.end);
+              if(w) weekVotes[w.key] += Math.max(0, Number(v.vote_count) || 0);
+            });
+          }
+        }
+      }catch(_){}
+
+      if(!loadedVotes){
+        try{
+          const dRes = await fetch(
+            `${SUPABASE_URL}/rest/v1/daily_votes?select=vote_date,vote_total`,
+            { headers: { apikey: SUPABASE_KEY } }
+          );
+          if(dRes.ok){
+            const dRows = await dRes.json();
+            if(Array.isArray(dRows)){
+              loadedVotes = true;
+              dRows.forEach(v => {
+                const d = String(v.vote_date || "").slice(0, 10);
+                const w = CAMPAIGN_WEEKS_PUBLIC.find(item => d >= item.start && d <= item.end);
+                if(w) weekVotes[w.key] += Math.max(0, Number(v.vote_total) || 0);
+              });
+            }
+          }
+        }catch(_){}
+      }
+
+      CAMPAIGN_WEEKS_PUBLIC.forEach(w => {
+        const t = Number(targets[w.key]) || 0;
+        if(t > 0){
+          map[w.key] = Math.round(((weekVotes[w.key] || 0) / t) * 100);
+        }
+      });
+    }
+  }
+
+  publicWeeklyProgress = map;
+  renderWeeklyProgress();
+}
+
+function renderWeeklyProgress(){
+  const tabsHost = $("kpiWeekTabs");
+  const miniHost = $("kpiMiniGrid");
+  const labelEl = $("kpiSelectedWeekLabel");
+  const textEl = $("kpiProgressText");
+  const fillEl = $("kpiProgressFill");
+  const wrapEl = $("kpiProgressBarWrap");
+  if(!tabsHost || !miniHost) return;
+
+  const currentNowKey = getDefaultPublicWeekKey();
+  const activeWeek = CAMPAIGN_WEEKS_PUBLIC.find(w => w.key === selectedPublicWeekKey) || CAMPAIGN_WEEKS_PUBLIC[0];
+  const info = formatPublicKpiLabel(publicWeeklyProgress[activeWeek.key]);
+
+  labelEl.textContent = `${activeWeek.label} (${activeWeek.range})` + (activeWeek.key === currentNowKey ? " · Tuần hiện tại" : "");
+  textEl.textContent = info.fullText;
+  textEl.className = "kpi-status-label" + (info.over ? " over" : "");
+  fillEl.style.width = info.barPct + "%";
+  fillEl.className = "kpi-fill" + (info.over ? " over" : "");
+  if(wrapEl) wrapEl.setAttribute("aria-valuenow", String(info.barPct));
+
+  tabsHost.replaceChildren();
+  miniHost.replaceChildren();
+
+  CAMPAIGN_WEEKS_PUBLIC.forEach(w => {
+    const isSelected = w.key === activeWeek.key;
+    const wInfo = formatPublicKpiLabel(publicWeeklyProgress[w.key]);
+
+    const tabBtn = document.createElement("button");
+    tabBtn.type = "button";
+    tabBtn.className = "kpi-week-tab" + (isSelected ? " active" : "");
+    tabBtn.textContent = `${w.label} (${w.range})`;
+    tabBtn.onclick = () => {
+      selectedPublicWeekKey = w.key;
+      renderWeeklyProgress();
+    };
+    tabsHost.appendChild(tabBtn);
+
+    const mini = document.createElement("button");
+    mini.type = "button";
+    mini.className = "kpi-mini-item" + (isSelected ? " active" : "");
+    mini.onclick = () => {
+      selectedPublicWeekKey = w.key;
+      renderWeeklyProgress();
+    };
+    mini.innerHTML = `
+      <div class="kpi-mini-name">${escapeHTML(w.label)} · ${escapeHTML(w.range)}</div>
+      <div class="kpi-mini-pct ${wInfo.over ? "over" : ""}">${escapeHTML(wInfo.shortText)}</div>
+      <div class="kpi-mini-bar"><div class="${wInfo.over ? "over" : ""}" style="width:${wInfo.barPct}%"></div></div>
+    `;
+    miniHost.appendChild(mini);
+  });
+}
 
 /* ================= ĐẾM NGƯỢC MAI VÀNG ================= */
 function updateMaiCountdown(){
