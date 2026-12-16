@@ -623,15 +623,26 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:14px 0
 }
 
 /* HÌNH ẢNH */
+
 .gift-image-link{
   display:block;
   width:100%;
   height:165px;
   overflow:hidden;
   border-radius:12px;
-  background:#fffaf0;
+  background:linear-gradient(110deg,#fffaf0 30%,#fff1c9 50%,#fffaf0 70%);
+  background-size:200% 100%;
+  animation:giftShimmer 1.4s linear infinite;
   cursor:zoom-in;
 }
+.gift-image-link.loaded{
+  animation:none;
+  background:#fffaf0;
+}
+@keyframes giftShimmer{
+  to{background-position-x:-200%}
+}
+
 
 .gift-card .gift-img{
   display:block;
@@ -2325,7 +2336,12 @@ function goPage(name){
 
   if(name==="home" || name==="gifts" || name==="mailbox" || name==="activities"){
     showGiftAlert("");
-    loadPublic();
+    const ageMs = Date.now() - lastPublicLoadedAt;
+    if(!(publicData.gifts && publicData.gifts.length > 0 && ageMs < 30000)){
+      loadPublic();
+    } else if(name==="gifts"){
+      renderGifts();
+    }
   }
 
   if(name==="home"){
@@ -2770,6 +2786,27 @@ $("voteForm").addEventListener("submit",async e=>{
 });
 
 /* ================= DỮ LIỆU CÔNG KHAI ================= */
+const PUBLIC_CACHE_KEY = "khachiu_public_data_v1";
+let lastPublicLoadedAt = 0;
+let lastRenderedGiftsSig = "";
+
+(() => {
+  try{
+    const raw = sessionStorage.getItem(PUBLIC_CACHE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.data){
+        publicData = {
+          leaderboard: parsed.data.leaderboard || [],
+          gifts: parsed.data.gifts || [],
+          activities: parsed.data.activities || [],
+          mailbox_phrases: parsed.data.mailbox_phrases || []
+        };
+      }
+    }
+  }catch(_){}
+})();
+
 async function loadPublic(){
   try{
     const data=await apiJSON(
@@ -2778,12 +2815,45 @@ async function loadPublic(){
       false
     );
 
+    lastPublicLoadedAt = Date.now();
     publicData={
       leaderboard:data.leaderboard || [],
       gifts:data.gifts || [],
       activities:data.activities || [],
       mailbox_phrases:data.mailbox_phrases || []
     };
+
+    try{
+      sessionStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({
+        ts: lastPublicLoadedAt,
+        data: publicData
+      }));
+    }catch(_){}
+
+    // Bổ sung thumb_url từ bảng quà nếu fan-public chưa trả về cột này
+    if(Array.isArray(publicData.gifts) && publicData.gifts.length && publicData.gifts.some(g => g.thumb_url === undefined)){
+      for(const tbl of ["gifts", "gift_listings"]){
+        try{
+          const tRes = await fetch(
+            `${SUPABASE_URL}/rest/v1/${tbl}?select=id,thumb_url`,
+            { headers: { apikey: SUPABASE_KEY } }
+          );
+          if(tRes.ok){
+            const tRows = await tRes.json();
+            if(Array.isArray(tRows)){
+              const tMap = new Map(tRows.filter(r => r.thumb_url).map(r => [r.id, r.thumb_url]));
+              if(tMap.size){
+                publicData.gifts = publicData.gifts.map(g => ({
+                  ...g,
+                  thumb_url: g.thumb_url || tMap.get(g.id) || ""
+                }));
+              }
+              break;
+            }
+          }
+        }catch(_){}
+      }
+    }
 
     renderTopHaiMai();
     renderGifts();
@@ -2793,11 +2863,15 @@ async function loadPublic(){
   }catch(err){
     console.error("Public data:",err);
 
-    $("topHaiMaiList").innerHTML=
-      '<div class="empty">Chưa tải được danh sách khách iu. Khách iu thử cập nhật lại nhé.</div>';
+    if(!publicData.leaderboard?.length){
+      $("topHaiMaiList").innerHTML=
+        '<div class="empty">Chưa tải được danh sách khách iu. Khách iu thử cập nhật lại nhé.</div>';
+    }
 
-    $("giftList").innerHTML=
-      '<div class="empty">Chưa tải được gian hàng quà.</div>';
+    if(!publicData.gifts?.length){
+      $("giftList").innerHTML=
+        '<div class="empty">Chưa tải được gian hàng quà.</div>';
+    }
   }
 }
 
@@ -2922,37 +2996,7 @@ function scrollGiftList(direction){
 }
 
 function giftThumbnailUrl(url){
-  if(!url) return "";
-
-  try{
-    const image = new URL(url);
-
-    if(image.pathname.includes("/storage/v1/object/sign/")){
-      image.pathname = image.pathname.replace(
-        "/storage/v1/object/sign/",
-        "/storage/v1/render/image/sign/"
-      );
-      image.searchParams.set("width", "360");
-      image.searchParams.set("height", "270");
-      image.searchParams.set("resize", "contain");
-      image.searchParams.set("quality", "65");
-      image.searchParams.set("format", "webp");
-    } else if(image.pathname.includes("/storage/v1/object/public/")){
-      image.pathname = image.pathname.replace(
-        "/storage/v1/object/public/",
-        "/storage/v1/render/image/public/"
-      );
-      image.searchParams.set("width", "360");
-      image.searchParams.set("height", "270");
-      image.searchParams.set("resize", "contain");
-      image.searchParams.set("quality", "65");
-      image.searchParams.set("format", "webp");
-    }
-
-    return image.toString();
-  }catch(err){
-    return url;
-  }
+  return url || "";
 }
 
 async function compressImageForUpload(file, maxSide = 1000, quality = 0.78){
@@ -2989,6 +3033,14 @@ async function compressImageForUpload(file, maxSide = 1000, quality = 0.78){
 function renderGifts(){
   const box=$("giftList");
   if(!box) return;
+
+  const sig = JSON.stringify((publicData.gifts || []).map(g => [
+    g.id, g.name, g.quantity, g.initial_quantity, g.status, g.is_hot, g.heart_price, g.shipping_option, g.image_url, g.thumb_url
+  ]));
+  if(sig === lastRenderedGiftsSig && box.querySelector(".gift-card")){
+    return;
+  }
+  lastRenderedGiftsSig = sig;
 
   box.replaceChildren();
 
@@ -3039,23 +3091,24 @@ function renderGifts(){
       + (isSoldOut ? " sold-out" : "")
       + (isHot && !isSoldOut ? " gift-hot" : "");
 
-    const img = gift.image_url
+    const thumbSrc = gift.thumb_url || gift.image_url;
+    const fullSrc = gift.image_url || gift.thumb_url;
+    const img = thumbSrc
       ? `<a
            class="gift-image-link"
-           href="${escapeHTML(gift.image_url)}"
+           href="${escapeHTML(fullSrc)}"
            target="_blank"
            rel="noopener noreferrer"
-           title="Bấm để xem ảnh gốc"
+           title="Bấm để xem ảnh gốc rõ nét"
          >
            <img
              class="gift-img"
-             src="${escapeHTML(giftThumbnailUrl(gift.image_url))}"
-             data-orig-src="${escapeHTML(gift.image_url)}"
-             onerror="if(this.dataset.origSrc && this.src !== this.dataset.origSrc){ this.onerror=null; this.src=this.dataset.origSrc; }"
+             src="${escapeHTML(thumbSrc)}"
+             data-full-src="${escapeHTML(fullSrc)}"
+             onload="this.parentElement && this.parentElement.classList.add('loaded')"
+             onerror="if(this.dataset.fullSrc && this.src !== this.dataset.fullSrc){ this.onerror=null; this.src=this.dataset.fullSrc; }"
              alt="Ảnh ${escapeHTML(gift.name)}"
              decoding="async"
-             width="360"
-             height="270"
            >
          </a>`
       : `<div class="gift-img gift-no-image">🎁</div>`;
