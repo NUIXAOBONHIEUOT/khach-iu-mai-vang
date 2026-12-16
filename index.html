@@ -1104,12 +1104,24 @@ footer::before{
   font-size:13px;
   line-height:1.6;
 }
+
 .order-admin-msg.info{
   background:#fff9e6;
   border-color:#ebd79c;
   border-left-color:#d49e17;
   color:#5e4924;
 }
+.proof-supplement-box{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px dashed #e6d4a3;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
 
   .gift-donate-shortcut{
   display:block;
@@ -1787,7 +1799,7 @@ nav button[data-page="vote"].active{
       <span class="reminder-icon">💡</span>
       <div>
         <strong>Quy đổi điểm Mai Vàng sang số vote:</strong><br>
-        <strong>3 điểm bên Mai Vàng = 1 vote</strong> → Khách iu vui lòng nhập đúng <strong> Số bình chọn </strong> vào ô số vote nhé! (Ví dụ: 3 điểm = nhập <strong>1</strong>, 6 điểm = nhập <strong>2</strong>, 30 điểm = nhập <strong>10</strong>).
+        <strong>3 điểm bên Mai Vàng = 1 vote</strong> → Khách iu vui lòng nhập đúng <strong>1</strong> vào ô số vote nhé! (Ví dụ: 3 điểm = nhập <strong>1</strong>, 6 điểm = nhập <strong>2</strong>, 30 điểm = nhập <strong>10</strong>).
       </div>
     </div>
 
@@ -1810,7 +1822,7 @@ nav button[data-page="vote"].active{
 <p class="small">Khách iu có thể chọn nhiều ảnh trong cùng một lần gửi.</p>
 <div class="vote-proof-reminder">
   <span class="reminder-icon">📌</span>
-  <span>Lưu ý: Khách iu cần cung cấp đầy đủ hình ảnh proof tương ứng với số vote đã ghi nhận nếu dùng tim đổi quà. (<strong>3 điểm Mai Vàng = 1 vote</strong>). Chỉ khi có đủ hình proof hợp lệ, quà mới được duyệt nhé!</span>
+  <span>Lưu ý: Khách iu cần cung cấp đầy đủ hình ảnh proof tương ứng với số vote đã ghi nhận (<strong>3 điểm Mai Vàng = 1 vote</strong>). Chỉ khi có đủ hình proof hợp lệ, quà mới được duyệt nhé!</span>
 </div>
 
       <div class="actions">
@@ -2159,6 +2171,29 @@ nav button[data-page="vote"].active{
       <div class="actions">
         <button class="btn" id="redeemConfirmBtn" type="submit">Xác nhận đổi quà 💛</button>
         <button class="btn secondary" type="button" onclick="closeRedeemModal()">Hủy</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL NỘP BỔ SUNG ẢNH PROOF -->
+<div id="supplementProofModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h2 style="margin-bottom:6px">📎 Nộp bổ sung ảnh minh chứng (Proof)</h2>
+    <div id="supplementProofSummary" class="section-note small" style="margin:10px 0"></div>
+
+    <form id="supplementProofForm">
+      <label>Chọn ảnh proof bổ sung (JPG, PNG hoặc WEBP – tối đa 8MB/ảnh)</label>
+      <input id="supplementProofFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+      <p class="small" style="margin-top:4px">
+        Ảnh bổ sung sẽ được đính kèm trực tiếp vào hồ sơ vote của bạn (không làm cộng trùng số vote cũ) để Admin kiểm tra và duyệt đơn đổi quà nhé 💛
+      </p>
+
+      <div id="supplementProofMsg" class="msg"></div>
+
+      <div class="actions">
+        <button class="btn" id="supplementProofSubmitBtn" type="submit">Tải ảnh bổ sung lên 💛</button>
+        <button class="btn secondary" type="button" onclick="closeSupplementProofModal()">Đóng</button>
       </div>
     </form>
   </div>
@@ -2530,16 +2565,40 @@ function renderVoteHistory(rows){
         </a>
       `).join(" ");
 
+    const statusBadgeClass = item.status==="recorded"
+      ? "order-status-approved"
+      : item.status==="adjusted"
+        ? "order-status-pending"
+        : "order-status-rejected";
+
     div.innerHTML=`
       <div class="row">
         <strong>${Number(item.vote_count)||0} vote mới</strong>
-        <span class="pill">${status}</span>
+        <span class="pill ${statusBadgeClass}">${status}</span>
       </div>
-      <p class="small">Ngày: ${date}</p>
+      <p class="small">Ngày: ${date} · (${proofs.filter(p=>p.proof_url).length} ảnh minh chứng)</p>
       <div class="row" style="gap:8px;flex-wrap:wrap">
-        ${proofHTML || '<span class="muted">Không có ảnh</span>'}
+        ${proofHTML || '<span class="muted">Chưa có ảnh</span>'}
+      </div>
+      <div class="proof-supplement-box">
+        <span class="small" style="margin:0">Thiếu proof cho lượt vote này?</span>
+        <button type="button" class="btn sm secondary" data-add-proof="${escapeHTML(item.id || "")}">
+          📎 Bổ sung ảnh proof
+        </button>
       </div>
     `;
+
+    const addBtn = div.querySelector("[data-add-proof]");
+    if (addBtn) {
+      addBtn.addEventListener("click", () => {
+        openSupplementProofModal({
+          submissionId: item.id,
+          voteDate: item.vote_date,
+          voteCount: item.vote_count,
+          sourceLabel: `Lần vote ngày ${item.vote_date || "-"} (${Number(item.vote_count)||0} vote)`
+        });
+      });
+    }
 
     box.appendChild(div);
   });
@@ -3174,9 +3233,18 @@ function renderOrders(rows) {
         : ""
     );
 
+    const supplementOrderBtnHtml = statusClass === "rejected"
+      ? `<div style="margin-top:8px">
+           <button type="button" class="btn sm" data-order-add-proof="${escapeHTML(order.id || "")}">
+             📸 Nộp bổ sung ảnh proof
+           </button>
+         </div>`
+      : "";
+
     const adminMsgHtml = displayAdminMsg
       ? `<div class="order-admin-msg ${statusClass === "rejected" ? "" : "info"}">
            <strong>💬 Tin nhắn từ Admin:</strong> ${escapeHTML(displayAdminMsg)}
+           ${supplementOrderBtnHtml}
          </div>`
       : "";
 
@@ -3197,6 +3265,20 @@ function renderOrders(rows) {
 
       ${adminMsgHtml}
     `;
+
+    const orderProofBtn = div.querySelector("[data-order-add-proof]");
+    if (orderProofBtn) {
+      orderProofBtn.addEventListener("click", () => {
+        const latestVote = (dashboardData?.votes || [])[0];
+        openSupplementProofModal({
+          submissionId: latestVote?.id || "",
+          voteDate: latestVote?.vote_date || "",
+          voteCount: latestVote?.vote_count || 0,
+          orderId: order.id,
+          sourceLabel: `Đơn đổi quà: ${order.gift_name || "Quà tặng"}`
+        });
+      });
+    }
 
     box.appendChild(div);
   });
@@ -3501,6 +3583,180 @@ $("donateForm").addEventListener("submit",async e=>{
   }
 });
 
+
+
+/* ================= NỘP BỔ SUNG ẢNH PROOF ================= */
+let supplementTarget = null;
+
+function openSupplementProofModal(target){
+  if(!token){
+    alert("Khách iu đăng nhập trước khi nộp bổ sung ảnh proof nhé.");
+    return;
+  }
+  supplementTarget = target || {};
+  $("supplementProofSummary").innerHTML = `
+    <strong>Mục bổ sung:</strong> ${escapeHTML(supplementTarget.sourceLabel || "Bổ sung minh chứng bình chọn")}<br>
+    <span>Chọn thêm các ảnh chụp màn hình Mai Vàng còn thiếu để Admin đối chiếu lại nhé!</span>
+  `;
+  $("supplementProofForm").reset();
+  message("supplementProofMsg", "");
+  $("supplementProofModal").classList.remove("hidden");
+}
+
+function closeSupplementProofModal(){
+  supplementTarget = null;
+  $("supplementProofModal").classList.add("hidden");
+}
+
+$("supplementProofModal").addEventListener("click", e => {
+  if(e.target === $("supplementProofModal")) closeSupplementProofModal();
+});
+
+async function computeFileSha256(file){
+  try{
+    const buf = await file.arrayBuffer();
+    const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+    return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }catch(_){
+    return `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  }
+}
+
+$("supplementProofForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!token || !supplementTarget) return;
+
+  const files = Array.from($("supplementProofFiles").files || []);
+  if(!files.length){
+    message("supplementProofMsg", "Khách iu chọn ít nhất 1 ảnh proof bổ sung nhé.", "error");
+    return;
+  }
+
+  for(const file of files){
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+      message("supplementProofMsg", "Tất cả ảnh phải là JPG, PNG hoặc WEBP.", "error");
+      return;
+    }
+    if(file.size > 8 * 1024 * 1024){
+      message("supplementProofMsg", `Ảnh "${file.name}" vượt quá 8MB.`, "error");
+      return;
+    }
+  }
+
+  const btn = $("supplementProofSubmitBtn");
+  btn.disabled = true;
+  message("supplementProofMsg", `Đang tải lên ${files.length} ảnh proof bổ sung...`);
+
+  try{
+    const fanId = profile?.id || dashboardData?.profile?.id;
+    let submissionId = supplementTarget.submissionId;
+
+    // Nếu chưa có submissionId (ví dụ user chưa có lượt vote nào hoặc bấm từ đơn hàng), tạo bản ghi bổ sung 0 vote
+    if(!submissionId){
+      const todayVn = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+      const createSubRes = await fetch(`${SUPABASE_URL}/rest/v1/vote_submissions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + token,
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify({
+          fan_id: fanId,
+          vote_date: todayVn,
+          vote_count: 0,
+          status: "adjusted"
+        })
+      });
+      if(!createSubRes.ok){
+        const t = await createSubRes.text().catch(() => "");
+        throw new Error(t || "Chưa tạo được hồ sơ đính kèm proof bổ sung.");
+      }
+      const createdRows = await createSubRes.json();
+      submissionId = createdRows?.[0]?.id;
+    }
+
+    if(!submissionId){
+      throw new Error("Không xác định được mã hồ sơ vote để gắn ảnh.");
+    }
+
+    // Tải từng ảnh lên bucket vote-proofs và ghi vào bảng vote_submission_proofs
+    const bucketsToTry = ["vote-proofs", "proofs", "assets"];
+    let uploadedCount = 0;
+
+    for(const file of files){
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const safeFolder = fanId || "supplement";
+      const objectPath = `${safeFolder}/supp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const proofHash = await computeFileSha256(file);
+
+      let storedPath = "";
+      let lastUploadErr = "";
+
+      for(const bucket of bucketsToTry){
+        const upRes = await fetch(
+          `${SUPABASE_URL}/storage/v1/object/${bucket}/${objectPath}`,
+          {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": "Bearer " + token,
+              "Content-Type": file.type,
+              "x-upsert": "true"
+            },
+            body: file
+          }
+        );
+        if(upRes.ok){
+          storedPath = objectPath;
+          break;
+        }else{
+          lastUploadErr = await upRes.text().catch(() => `HTTP ${upRes.status}`);
+        }
+      }
+
+      if(!storedPath){
+        throw new Error("Không tải được ảnh lên Storage: " + lastUploadErr);
+      }
+
+      const insRes = await fetch(`${SUPABASE_URL}/rest/v1/vote_submission_proofs`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + token,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          submission_id: submissionId,
+          proof_path: storedPath,
+          proof_hash: proofHash
+        })
+      });
+
+      if(!insRes.ok){
+        const errTxt = await insRes.text().catch(() => "");
+        throw new Error("Đã tải ảnh nhưng chưa lưu được vào danh sách proof: " + errTxt);
+      }
+
+      uploadedCount++;
+    }
+
+    message(
+      "supplementProofMsg",
+      `Đã nộp bổ sung thành công ${uploadedCount} ảnh proof! 💛 Bạn có thể bấm đổi quà lại trên gian hàng hoặc báo Admin kiểm tra nhé.`,
+      "success"
+    );
+
+    await loadDashboard();
+    setTimeout(() => closeSupplementProofModal(), 1500);
+  }catch(err){
+    message("supplementProofMsg", err.message, "error");
+  }finally{
+    btn.disabled = false;
+  }
+});
 
 /* ================= TIẾN ĐỘ KPI 5 TUẦN (CHỈ HIỆN %) ================= */
 const CAMPAIGN_WEEKS_PUBLIC = [
