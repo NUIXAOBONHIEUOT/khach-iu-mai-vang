@@ -1092,6 +1092,21 @@ footer::before{
   background: #fdeaea;
   color: #a52b2b;
 }
+  .gift-donate-shortcut{
+  display:block;
+  margin:14px 0 18px;
+  padding:12px;
+  text-align:center;
+  background:linear-gradient(135deg,#fff2bd,#f8d45b);
+  border:1px solid #e5bd4c;
+  color:#65470d;
+  font-weight:800;
+  border-radius:12px;
+}
+
+#giftSubmitForm{
+  scroll-margin-top:100px;
+}
 </style>
 </head>
 
@@ -1526,6 +1541,7 @@ footer::before{
   </div>
 </section>
 
+
 <!-- GIAN HÀNG QUÀ -->
 <section id="page-gifts" class="page hidden">
   <div class="panel">
@@ -1533,6 +1549,16 @@ footer::before{
     <p class="small">
       Những món quà do khách iu đóng góp. Hãy xem kỹ số tim cần, số lượng còn lại và hình thức vận chuyển trước khi đổi nhé!
     </p>
+
+    <!-- NÚT GỬI TẶNG QUÀ NHANH -->
+    <a
+      href="#giftSubmitForm"
+      class="btn block gift-donate-shortcut"
+      onclick="document.getElementById('giftSubmitForm').scrollIntoView({behavior:'smooth',block:'start'}); return false;"
+    >
+      🎁 Gửi tặng 1 món quà – Được +1 Tim vàng 💛
+    </a>
+
     <div id="giftListAlert" class="alert-banner hidden"></div>
     <div class="gift-carousel-shell">
       <button class="btn secondary gift-nav"
@@ -1558,55 +1584,53 @@ footer::before{
     </p>
 
     <form id="giftSubmitForm">
-  <label>Tên món quà</label>
-  <input id="giftName" maxlength="100" required>
+      <label>Tên món quà</label>
+      <input id="giftName" maxlength="100" required>
 
-  <label>Mô tả</label>
-  <textarea id="giftDescription" maxlength="1500"
-    placeholder="Mô tả chi tiết món quà, tình trạng, lưu ý..."></textarea>
+      <label>Mô tả</label>
+      <textarea id="giftDescription" maxlength="1500"
+        placeholder="Mô tả chi tiết món quà, tình trạng, lưu ý..."></textarea>
 
-  <div class="grid">
-    <div>
-      <label>Giá đổi (tim)</label>
-      <input id="giftPrice" type="number" min="1" required>
-    </div>
-    <div>
-      <label>Số lượng</label>
-      <input id="giftQuantity" type="number" min="1" required>
-    </div>
-  </div>
+      <div class="grid">
+        <div>
+          <label>Giá đổi (tim)</label>
+          <input id="giftPrice" type="number" min="1" required>
+        </div>
+        <div>
+          <label>Số lượng</label>
+          <input id="giftQuantity" type="number" min="1" required>
+        </div>
+      </div>
 
-  <label>Email GA nhận thông tin đổi quà</label>
-<input id="giftEmail" type="email" required>
+      <label>Email GA nhận thông tin đổi quà</label>
+      <input id="giftEmail" type="email" required>
 
-<label>Số điện thoại người tặng</label>
-<input
-  id="giftPhone"
-  type="tel"
-  maxlength="20"
-  placeholder="Nhập số điện thoại liên hệ"
-  required
->
+      <label>Số điện thoại người tặng</label>
+      <input
+        id="giftPhone"
+        type="tel"
+        maxlength="20"
+        placeholder="Nhập số điện thoại liên hệ"
+        required
+      >
 
-  
+      <label>Ảnh món quà (JPG, PNG, WEBP – tối đa 5MB)</label>
+      <input id="giftImage" type="file"
+        accept="image/jpeg,image/png,image/webp" required>
 
-  <label>Ảnh món quà (JPG, PNG, WEBP – tối đa 5MB)</label>
-  <input id="giftImage" type="file"
-    accept="image/jpeg,image/png,image/webp" required>
+      <label>Phí vận chuyển (Người tặng chọn 1 trong 2)</label>
+      <select id="giftShipping" required>
+        <option value="donor_pays">Người gửi trả ship</option>
+        <option value="recipient_pays">Người nhận trả ship</option>
+      </select>
 
-  <label>Phí vận chuyển (Người tặng chọn 1 trong 2)</label>
-  <select id="giftShipping" required>
-    <option value="donor_pays">Người gửi trả ship</option>
-    <option value="recipient_pays">Người nhận trả ship</option>
-  </select>
-
-  <div class="actions">
-    <button class="btn" id="giftSubmitBtn" type="submit">
-      Gửi quà chờ duyệt 💛
-    </button>
-  </div>
-  <div id="giftSubmitMessage" class="msg"></div>
-</form>
+      <div class="actions">
+        <button class="btn" id="giftSubmitBtn" type="submit">
+          Gửi quà chờ duyệt 💛
+        </button>
+      </div>
+      <div id="giftSubmitMessage" class="msg"></div>
+    </form>
   </div>
 
   <div class="panel">
