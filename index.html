@@ -2349,10 +2349,10 @@ function giftThumbnailUrl(url){
         "/storage/v1/render/image/sign/"
       );
 
-      image.searchParams.set("width", "480");
-      image.searchParams.set("height", "360");
+      image.searchParams.set("width", "240");
+      image.searchParams.set("height", "180");
       image.searchParams.set("resize", "contain");
-      image.searchParams.set("quality", "70");
+      image.searchParams.set("quality", "45");
       image.searchParams.set("format", "webp");
     }
 
@@ -2397,8 +2397,8 @@ function renderGifts(){
          loading="lazy"
          decoding="async"
          fetchpriority="low"
-         width="480"
-         height="360"
+         width="240"
+height="180"
        >
      </a>`
   : `<div class="gift-img gift-no-image">🎁</div>`;
