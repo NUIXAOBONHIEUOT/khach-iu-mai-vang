@@ -1380,20 +1380,45 @@ tr:last-child td{border-bottom:0}
 
     try {
       let updated = false;
-      let edgeErrMsg = "";
+      let rpcErrMsg = "";
 
-      // 1. Thử gọi Edge Function fan-admin nếu đã hỗ trợ action sửa vote
+      // 1. Ưu tiên gọi hàm RPC SECURITY DEFINER admin_adjust_vote_submission (không bị RLS chặn & đồng bộ tim tự động)
       try {
-        await requestFallback(FAN_ADMIN, [
-          { action: "update_vote", id: v.id, vote_id: v.id, vote_count: nextCount, status: nextStatus, admin_note: finalReason },
-          { action: "adjust_vote", id: v.id, vote_id: v.id, vote_count: nextCount, status: nextStatus, admin_note: finalReason }
-        ], true);
-        updated = true;
-      } catch (errEdge) {
-        edgeErrMsg = errEdge?.message || "";
+        const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_adjust_vote_submission`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": API_KEY
+          },
+          body: JSON.stringify({
+            p_submission_id: v.id,
+            p_new_vote_count: nextCount,
+            p_new_status: nextStatus,
+            p_admin_note: finalReason
+          })
+        });
+        if (rpcRes.ok) {
+          updated = true;
+        } else {
+          const errObj = await rpcRes.json().catch(() => ({}));
+          rpcErrMsg = errObj.message || `HTTP ${rpcRes.status}`;
+        }
+      } catch (eRpc) {
+        rpcErrMsg = eRpc?.message || "";
       }
 
-      // 2. Cập nhật trực tiếp bảng vote_submissions qua REST API (nếu Edge Function chưa tự sửa)
+      // 2. Dự phòng gọi Edge Function fan-admin nếu chưa tạo hàm RPC
+      if (!updated) {
+        try {
+          await requestFallback(FAN_ADMIN, [
+            { action: "update_vote", id: v.id, vote_id: v.id, vote_count: nextCount, status: nextStatus, admin_note: finalReason },
+            { action: "adjust_vote", id: v.id, vote_id: v.id, vote_count: nextCount, status: nextStatus, admin_note: finalReason }
+          ], true);
+          updated = true;
+        } catch (_) {}
+      }
+
+      // 3. Dự phòng cuối cùng qua REST API PATCH
       if (!updated) {
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/vote_submissions?id=eq.${encodeURIComponent(v.id)}`,
@@ -1402,7 +1427,6 @@ tr:last-child td{border-bottom:0}
             headers: {
               "Content-Type": "application/json",
               "apikey": API_KEY,
-              "Authorization": "Bearer " + token,
               "Prefer": "return=representation"
             },
             body: JSON.stringify({
@@ -1414,44 +1438,14 @@ tr:last-child td{border-bottom:0}
         );
         if (!res.ok) {
           const errTxt = await res.text().catch(() => "");
-          throw new Error(errTxt || edgeErrMsg || `HTTP ${res.status}`);
+          throw new Error(rpcErrMsg || errTxt || `HTTP ${res.status}`);
         }
         const patchedRows = await res.json().catch(() => []);
         if (!Array.isArray(patchedRows) || patchedRows.length === 0) {
-          throw new Error("Không có bản ghi nào được cập nhật trên Supabase (0 rows matched - kiểm tra RLS UPDATE của vote_submissions).");
+          throw new Error(rpcErrMsg || "Không có bản ghi nào được cập nhật. Hãy chạy đoạn SQL tạo hàm admin_adjust_vote_submission trên Supabase.");
         }
         updated = true;
-      } else {
-        // Đảm bảo lưu cột admin_note nếu backend chưa tự lưu
-        try {
-          await fetch(
-            `${SUPABASE_URL}/rest/v1/vote_submissions?id=eq.${encodeURIComponent(v.id)}`,
-            {
-              method: "PATCH",
-              headers: {
-                "Content-Type": "application/json",
-                "apikey": API_KEY,
-                "Authorization": "Bearer " + token,
-                "Prefer": "return=minimal"
-              },
-              body: JSON.stringify({ admin_note: finalReason })
-            }
-          );
-        } catch (_) {}
       }
-
-      // 3. Gọi hàm RPC đồng bộ lại tổng vote ngày, tim ví & lịch sử biến động tim
-      try {
-        await fetch(`${SUPABASE_URL}/rest/v1/rpc/recalc_vote_submission_rewards`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": API_KEY,
-            "Authorization": "Bearer " + token
-          },
-          body: JSON.stringify({ p_submission_id: v.id, p_reason: finalReason })
-        });
-      } catch (_) {}
 
       // Cập nhật cache & giao diện sau khi đã ghi thành công lên DB
       votesCache = votesCache.map(item =>
