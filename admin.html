@@ -400,6 +400,7 @@ tr:last-child td{border-bottom:0}
       <div class="row between auto">
         <h2 style="margin:0">Quản lý quà đóng góp (GA)</h2>
         <div class="row auto">
+          <button class="ok-btn" id="compressOldGiftsBtn" type="button" title="Tạo ảnh thu nhỏ siêu nhẹ (~40KB) cho gian hàng mà vẫn giữ ảnh gốc khi bấm vào">🗜️ Tối ưu ảnh gian hàng</button>
           <button class="secondary" id="exportGiftsCsv">Xuất CSV Quà đóng góp</button>
           <button class="secondary" id="reloadGifts">Tải lại</button>
         </div>
@@ -1971,6 +1972,173 @@ tr:last-child td{border-bottom:0}
       ];
     });
     downloadCsv("khach-iu-qua-dong-gop.csv", headers, rows);
+  };
+
+
+  async function compressImageUrlToBlob(url, maxSide = 380, quality = 0.68) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const srcBlob = await res.blob();
+    const bitmap = await createImageBitmap(srcBlob);
+    const w = bitmap.width || 0;
+    const h = bitmap.height || 0;
+    if (!w || !h) throw new Error("Không đọc được kích thước ảnh");
+
+    const scale = Math.min(1, maxSide / Math.max(w, h));
+    const tw = Math.max(1, Math.round(w * scale));
+    const th = Math.max(1, Math.round(h * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = tw;
+    canvas.height = th;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0, tw, th);
+    if (typeof bitmap.close === "function") bitmap.close();
+
+    const webpBlob = await new Promise(r => canvas.toBlob(r, "image/webp", quality));
+    if (webpBlob && webpBlob.size > 0) {
+      return { blob: webpBlob, ext: "webp", mime: "image/webp", origSize: srcBlob.size };
+    }
+    const jpgBlob = await new Promise(r => canvas.toBlob(r, "image/jpeg", quality));
+    return { blob: jpgBlob, ext: "jpg", mime: "image/jpeg", origSize: srcBlob.size };
+  }
+
+  function parseStorageObjectFromUrl(url) {
+    try {
+      const u = new URL(url);
+      const m = u.pathname.match(/\/storage\/v1\/object\/(?:public|sign)\/([^/]+)\/(.+)$/);
+      if (m) return { bucket: m[1], path: decodeURIComponent(m[2]) };
+    } catch (_) {}
+    return null;
+  }
+
+  $("compressOldGiftsBtn").onclick = async () => {
+    const btn = $("compressOldGiftsBtn");
+    const statusEl = $("giftsStatus");
+    if (!giftsCache.length) await loadGifts();
+
+    const targets = giftsCache.filter(g => g.image_url && !g.thumb_url);
+    const listToProcess = targets.length ? targets : giftsCache.filter(g => g.image_url);
+
+    if (!listToProcess.length) {
+      showStatus(statusEl, "Chưa có món quà nào có ảnh để tối ưu.");
+      return;
+    }
+
+    btn.disabled = true;
+    let done = 0;
+    let savedBytes = 0;
+    let failCount = 0;
+
+    for (let i = 0; i < listToProcess.length; i++) {
+      const g = listToProcess[i];
+      btn.textContent = `⏳ Đang nén ${i + 1}/${listToProcess.length}...`;
+      try {
+        const { blob, ext, mime, origSize } = await compressImageUrlToBlob(g.image_url, 380, 0.68);
+        const parsed = parseStorageObjectFromUrl(g.image_url);
+        const bucket = parsed?.bucket || "gifts";
+        const thumbPath = `thumbs/gift_${g.id}_${Date.now()}.${ext}`;
+
+        const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${thumbPath}`, {
+          method: "POST",
+          headers: {
+            "apikey": API_KEY,
+            "Authorization": "Bearer " + token,
+            "Content-Type": mime,
+            "x-upsert": "true"
+          },
+          body: blob
+        });
+
+        if (!upRes.ok) {
+          throw new Error("Upload thumb lỗi HTTP " + upRes.status);
+        }
+
+        const publicThumbUrl = `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${thumbPath}`;
+
+        // Thử lưu vào cột thumb_url (giữ nguyên image_url gốc để bấm vào xem rõ nét)
+        let savedCol = false;
+        for (const tbl of ["gifts", "gift_listings"]) {
+          try {
+            const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/${tbl}?id=eq.${encodeURIComponent(g.id)}`, {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": API_KEY,
+                "Authorization": "Bearer " + token,
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify({ thumb_url: publicThumbUrl })
+            });
+            if (patchRes.ok) {
+              savedCol = true;
+              break;
+            }
+          } catch (_) {}
+        }
+
+        // Nếu bảng chưa có cột thumb_url, cập nhật image_url sang bản nhẹ (800px) nếu ảnh gốc quá nặng (> 350KB)
+        if (!savedCol && origSize > 350 * 1024) {
+          const med = await compressImageUrlToBlob(g.image_url, 800, 0.76);
+          const medPath = `optimized/gift_${g.id}_${Date.now()}.${med.ext}`;
+          const upMed = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${medPath}`, {
+            method: "POST",
+            headers: {
+              "apikey": API_KEY,
+              "Authorization": "Bearer " + token,
+              "Content-Type": med.mime,
+              "x-upsert": "true"
+            },
+            body: med.blob
+          });
+          if (upMed.ok) {
+            const medUrl = `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${medPath}`;
+            for (const tbl of ["gifts", "gift_listings"]) {
+              try {
+                const p2 = await fetch(`${SUPABASE_URL}/rest/v1/${tbl}?id=eq.${encodeURIComponent(g.id)}`, {
+                  method: "PATCH",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "apikey": API_KEY,
+                    "Authorization": "Bearer " + token,
+                    "Prefer": "return=minimal"
+                  },
+                  body: JSON.stringify({ image_url: medUrl })
+                });
+                if (p2.ok) { savedCol = true; break; }
+              } catch (_) {}
+            }
+          }
+        }
+
+        if (savedCol) {
+          done++;
+          savedBytes += Math.max(0, origSize - blob.size);
+        } else {
+          failCount++;
+        }
+      } catch (err) {
+        console.warn("Compress gift error:", g.id, err);
+        failCount++;
+      }
+    }
+
+    btn.disabled = false;
+    btn.textContent = "🗜️ Tối ưu ảnh gian hàng";
+    const savedMb = (savedBytes / (1024 * 1024)).toFixed(2);
+    if (done > 0) {
+      showStatus(
+        statusEl,
+        `✓ Đã tối ưu xong ${done} ảnh quà (tiết kiệm ~${savedMb} MB dung lượng tải trang).` + (failCount ? ` (${failCount} ảnh bỏ qua)` : ""),
+        true
+      );
+      await loadGifts();
+    } else {
+      showStatus(
+        statusEl,
+        "Chưa lưu được ảnh thu nhỏ. Hãy chạy đoạn SQL thêm cột thumb_url cho bảng gifts trên Supabase trước nhé."
+      );
+    }
   };
 
   $("reloadGifts").onclick = loadGifts;
