@@ -2506,8 +2506,32 @@ async function loadDashboard(){
       }
     }
 
+    let enrichedVotes = Array.isArray(data.votes) ? [...data.votes] : [];
+    const needsVoteNoteFetch = enrichedVotes.some(v => v.admin_note === undefined);
+    if (needsVoteNoteFetch && enrichedVotes.length) {
+      const vIds = enrichedVotes.map(v => v.id).filter(Boolean);
+      if (vIds.length) {
+        try {
+          const vNoteRes = await fetch(
+            `${SUPABASE_URL}/rest/v1/vote_submissions?select=id,admin_note&id=in.(${vIds.map(encodeURIComponent).join(",")})`,
+            { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token } }
+          );
+          if (vNoteRes.ok) {
+            const vNoteRows = await vNoteRes.json();
+            if (Array.isArray(vNoteRows)) {
+              const vNoteMap = new Map(vNoteRows.map(r => [r.id, r.admin_note]));
+              enrichedVotes = enrichedVotes.map(v => ({
+                ...v,
+                admin_note: v.admin_note ?? vNoteMap.get(v.id) ?? ""
+              }));
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
     updateMemberUI();
-    renderVoteHistory(data.votes || []);
+    renderVoteHistory(enrichedVotes);
     renderHeartHistory(data.transactions || []);
     renderOrders(enrichedOrders);
     renderMailboxHistory();
@@ -2571,6 +2595,21 @@ function renderVoteHistory(rows){
         ? "order-status-pending"
         : "order-status-rejected";
 
+    const rawVoteNote = String(item.admin_note || "").trim();
+    const displayVoteNote = rawVoteNote || (
+      item.status === "adjusted"
+        ? "Admin đã điều chỉnh lại số vote theo đúng ảnh minh chứng (quy đổi 3 điểm Mai Vàng = 1 vote) 💛"
+        : item.status === "rejected"
+          ? "Ảnh minh chứng chưa hợp lệ hoặc chưa đủ điều kiện ghi nhận theo quy định 💛"
+          : ""
+    );
+
+    const voteNoteHtml = displayVoteNote
+      ? `<div class="order-admin-msg ${item.status === "rejected" ? "" : "info"}" style="margin:8px 0">
+           <strong>💬 Lý do từ Admin:</strong> ${escapeHTML(displayVoteNote)}
+         </div>`
+      : "";
+
     div.innerHTML=`
       <div class="row">
         <strong>${Number(item.vote_count)||0} vote mới</strong>
@@ -2580,6 +2619,7 @@ function renderVoteHistory(rows){
       <div class="row" style="gap:8px;flex-wrap:wrap">
         ${proofHTML || '<span class="muted">Chưa có ảnh</span>'}
       </div>
+      ${voteNoteHtml}
       <div class="proof-supplement-box">
         <span class="small" style="margin:0">Thiếu proof cho lượt vote này?</span>
         <button type="button" class="btn sm secondary" data-add-proof="${escapeHTML(item.id || "")}">
