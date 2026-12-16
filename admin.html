@@ -1889,8 +1889,31 @@ Trân trọng cảm ơn bạn rất nhiều! 💛`;
 
       const note = document.createElement("textarea");
       note.rows = 2;
-      note.placeholder = "Ghi chú liên hệ chủ quà...";
+      note.placeholder = "Ghi chú liên hệ chủ quà hoặc nhập lý do từ chối gửi cho người đổi...";
       note.value = o.admin_note || "";
+
+      const quickReasonRow = document.createElement("div");
+      quickReasonRow.className = "row auto";
+      quickReasonRow.style.gap = "6px";
+      if (status === "pending") {
+        const reasonBtn1 = document.createElement("button");
+        reasonBtn1.type = "button";
+        reasonBtn1.className = "secondary sm";
+        reasonBtn1.textContent = "💬 Mẫu từ chối: Proof không hợp lệ";
+        reasonBtn1.onclick = () => {
+          note.value = "Proof bình chọn chưa hợp lệ hoặc chưa đủ số lượng theo quy đổi (3 điểm Mai Vàng = 1 vote). Tim đã được hoàn lại vào tài khoản của bạn nhé 💛";
+          note.focus();
+        };
+        const reasonBtn2 = document.createElement("button");
+        reasonBtn2.type = "button";
+        reasonBtn2.className = "secondary sm";
+        reasonBtn2.textContent = "💬 Mẫu: Thiếu ảnh proof";
+        reasonBtn2.onclick = () => {
+          note.value = "Đơn đổi quà chưa được duyệt do thiếu ảnh minh chứng (proof) tương ứng với số vote đã ghi nhận. Tim đã được hoàn lại, bạn kiểm tra và gửi bổ sung proof nhé 💛";
+          note.focus();
+        };
+        quickReasonRow.append(reasonBtn1, reasonBtn2);
+      }
 
       const actions = document.createElement("div");
       actions.className = "row auto";
@@ -1994,7 +2017,11 @@ Trân trọng cảm ơn bạn rất nhiều! 💛`;
         emailSection.appendChild(copyBtn);
       }
 
-      box.append(head, detail, note, actions, emailSection);
+      if (quickReasonRow.childNodes.length) {
+        box.append(head, detail, note, quickReasonRow, actions, emailSection);
+      } else {
+        box.append(head, detail, note, actions, emailSection);
+      }
       list.appendChild(box);
     });
   }
@@ -2033,13 +2060,36 @@ Trân trọng cảm ơn bạn rất nhiều! 💛`;
     clearStatus($("ordersStatus"));
     const savedScrollY = window.scrollY;
 
+    const finalNote = (status === "rejected" && !String(admin_note || "").trim())
+      ? "Proof bình chọn chưa hợp lệ hoặc chưa đủ số lượng theo quy đổi (3 điểm Mai Vàng = 1 vote). Tim đã được hoàn lại vào tài khoản của bạn nhé 💛"
+      : String(admin_note || "").trim();
+
     try {
       const result = await request(FAN_ADMIN, {
         action: "update_order",
         id,
         status,
-        admin_note
+        admin_note: finalNote
       }, true);
+
+      // Đồng bộ dự phòng cột admin_note qua REST API nếu backend chưa tự lưu
+      if (finalNote) {
+        for (const tbl of ["gift_orders", "redemptions", "orders"]) {
+          try {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/${tbl}?id=eq.${encodeURIComponent(id)}`, {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": API_KEY,
+                "Authorization": "Bearer " + token,
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify({ admin_note: finalNote })
+            });
+            if (r.ok) break;
+          } catch (_) {}
+        }
+      }
 
       if (status === "approved") {
         showStatus(
