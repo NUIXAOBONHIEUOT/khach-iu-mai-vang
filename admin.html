@@ -100,7 +100,17 @@ tr:last-child td{border-bottom:0}
 .overview-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
 .overview-week-card .name,.week-card .week-name{font-size:12px;color:var(--muted);font-weight:700}
 .overview-week-card .num,.week-card .week-total{font-size:20px;font-weight:800;margin:4px 0}
+
 .overview-week-card .sub,.week-card .week-meta{font-size:11px;color:var(--muted)}
+.kpi-box{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:5px}
+.kpi-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px}
+.kpi-input{padding:5px 8px!important;font-size:12px!important;border-radius:8px!important;width:110px!important;text-align:right;font-weight:700}
+.kpi-bar-bg{height:7px;background:#f0e6c8;border-radius:999px;overflow:hidden}
+.kpi-bar-fill{height:100%;background:linear-gradient(90deg,#f8d45b,#eab308);border-radius:999px;transition:width .25s}
+.kpi-bar-fill.over{background:linear-gradient(90deg,#2e7d52,#43a047)}
+.kpi-pct-text{font-size:11.5px;font-weight:800;color:#7a5800}
+.kpi-pct-text.over{color:var(--ok-ink)}
+
 .rank-top{background:#fffaf0}
 .rank-top .rank-cell{font-size:15px}
 .member-note{margin:8px 0 0;font-size:11px;color:var(--muted)}
@@ -248,7 +258,16 @@ tr:last-child td{border-bottom:0}
         <div class="stat-card"><div class="lbl">Hoạt động chờ duyệt</div><div class="val" id="statPendingActs">-</div></div>
         <div class="stat-card green"><div class="lbl">Tổng tiền Donate đã duyệt</div><div class="val" id="statApprovedDonate">-</div></div>
       </div>
-      <h3 style="margin-top:18px">Tiến độ vote theo 5 tuần</h3>
+      <div class="row between auto" style="margin-top:18px">
+        <div>
+          <h3 style="margin:0">Tiến độ vote &amp; Mục tiêu KPI theo 5 tuần</h3>
+          <div class="muted">Admin nhập mục tiêu từng tuần và bấm Lưu để cập nhật thanh % tiến độ sang trang Khách iu (không lộ số vote thực tế).</div>
+        </div>
+        <div class="row auto">
+          <span id="kpiSaveStatus" class="muted"></span>
+          <button type="button" id="saveWeeklyKpiBtn">💾 Lưu mục tiêu KPI 5 tuần</button>
+        </div>
+      </div>
       <div id="overviewWeekGrid" class="overview-week-grid"><div class="muted">Đang tải số liệu...</div></div>
     </section>
 
@@ -775,12 +794,14 @@ tr:last-child td{border-bottom:0}
     const status = $("overviewStatus");
     clearStatus(status);
     try {
-      const [adminData, donateData, voteData, orderData] = await Promise.all([
+      const [adminData, donateData, voteData, orderData, kpiData] = await Promise.all([
         request(FAN_ADMIN, { action: "overview" }, true),
         request(DONATE_API, { action: "admin_list" }, true).catch(() => ({ rows: [] })),
         request(FAN_ADMIN, { action: "list_votes" }, true).catch(() => ({ votes: [] })),
-        request(FAN_ADMIN, { action: "list_orders" }, true).catch(() => ({ orders: [] }))
+        request(FAN_ADMIN, { action: "list_orders" }, true).catch(() => ({ orders: [] })),
+        loadWeeklyKpiTargets()
       ]);
+      if (kpiData) weeklyKpiTargets = kpiData;
       const st = adminData.stats || {};
       lastOverviewStats = st;
       $("statMembers").textContent = fmtNum(st.total_members);
@@ -897,6 +918,118 @@ tr:last-child td{border-bottom:0}
     });
   }
 
+  const KPI_STORAGE_KEY = "khachiu_weekly_kpi_targets_v1";
+  let weeklyKpiTargets = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KPI_STORAGE_KEY) || "{}");
+      return { w1: 0, w2: 0, w3: 0, w4: 0, w5: 0, ...saved };
+    } catch {
+      return { w1: 0, w2: 0, w3: 0, w4: 0, w5: 0 };
+    }
+  })();
+
+  function formatKpiStatusText(actualVotes, targetVotes) {
+    const target = Math.max(0, Number(targetVotes) || 0);
+    const actual = Math.max(0, Number(actualVotes) || 0);
+    if (target <= 0) {
+      return { pct: 0, barPct: 0, over: false, label: "Chưa đặt mục tiêu KPI" };
+    }
+    const rawPct = Math.round((actual / target) * 100);
+    const barPct = Math.min(100, rawPct);
+    if (rawPct > 100) {
+      return { pct: rawPct, barPct: 100, over: true, label: `${rawPct}% – vượt ${rawPct - 100}% KPI` };
+    }
+    if (rawPct === 100) {
+      return { pct: 100, barPct: 100, over: true, label: `100% – đạt mục tiêu KPI` };
+    }
+    return { pct: rawPct, barPct, over: false, label: `${rawPct}% hoàn thành` };
+  }
+
+  async function loadWeeklyKpiTargets() {
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/weekly_kpis?select=week_key,target_votes`,
+        { headers: { apikey: API_KEY, Authorization: "Bearer " + token } }
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length) {
+          const next = { ...weeklyKpiTargets };
+          rows.forEach(r => {
+            if (r.week_key in next) next[r.week_key] = Math.max(0, Number(r.target_votes) || 0);
+          });
+          localStorage.setItem(KPI_STORAGE_KEY, JSON.stringify(next));
+          return next;
+        }
+      }
+    } catch (_) {}
+    try {
+      const data = await request(FAN_ADMIN, { action: "get_weekly_kpis" }, true);
+      if (data && data.kpis) {
+        const next = { ...weeklyKpiTargets, ...data.kpis };
+        localStorage.setItem(KPI_STORAGE_KEY, JSON.stringify(next));
+        return next;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  async function saveWeeklyKpiTargets() {
+    const btn = $("saveWeeklyKpiBtn");
+    const st = $("kpiSaveStatus");
+    if (btn) btn.disabled = true;
+    if (st) st.textContent = "Đang lưu...";
+
+    const next = { ...weeklyKpiTargets };
+    CAMPAIGN_WEEKS.forEach(w => {
+      const inp = document.querySelector(`[data-kpi-week="${w.key}"]`);
+      if (inp) next[w.key] = Math.max(0, Math.round(Number(inp.value) || 0));
+    });
+    weeklyKpiTargets = next;
+    localStorage.setItem(KPI_STORAGE_KEY, JSON.stringify(next));
+    renderOverviewWeeks();
+
+    let syncedRemote = false;
+    try {
+      const payload = CAMPAIGN_WEEKS.map(w => ({
+        week_key: w.key,
+        week_label: `${w.label} · ${w.range}`,
+        target_votes: next[w.key] || 0,
+        updated_at: new Date().toISOString()
+      }));
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/weekly_kpis?on_conflict=week_key`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": API_KEY,
+            "Authorization": "Bearer " + token,
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify(payload)
+        }
+      );
+      if (res.ok) syncedRemote = true;
+    } catch (_) {}
+
+    if (!syncedRemote) {
+      try {
+        await request(FAN_ADMIN, { action: "save_weekly_kpis", kpis: next }, true);
+        syncedRemote = true;
+      } catch (_) {}
+    }
+
+    if (st) {
+      st.textContent = syncedRemote
+        ? "✓ Đã lưu & đồng bộ lên web Khách iu!"
+        : "✓ Đã lưu trên trình duyệt (tạo bảng weekly_kpis trên Supabase để đồng bộ cho mọi khách iu).";
+    }
+    if (btn) btn.disabled = false;
+  }
+
+  $("saveWeeklyKpiBtn").onclick = saveWeeklyKpiTargets;
+
   function renderOverviewWeeks() {
     const host = $("overviewWeekGrid");
     if (!host) return;
@@ -905,8 +1038,12 @@ tr:last-child td{border-bottom:0}
     host.innerHTML = "";
     totals.forEach(w => {
       const isNow = activeWeekKey === w.key;
+      const target = Math.max(0, Number(weeklyKpiTargets[w.key]) || 0);
+      const info = formatKpiStatusText(w.votes, target);
+
       const card = document.createElement("div");
       card.className = "overview-week-card" + (isNow ? " current-week" : "");
+
       const name = document.createElement("div"); name.className = "name";
       name.textContent = `${w.label} · ${w.range}`;
       if (isNow) {
@@ -915,9 +1052,53 @@ tr:last-child td{border-bottom:0}
         pill.textContent = "Đang diễn ra";
         name.appendChild(pill);
       }
-      const num = document.createElement("div"); num.className = "num"; num.textContent = fmtNum(w.votes) + " vote";
-      const sub = document.createElement("div"); sub.className = "sub"; sub.textContent = fmtNum(w.bills) + " lượt gửi";
-      card.append(name, num, sub);
+
+      const num = document.createElement("div"); num.className = "num";
+      num.textContent = fmtNum(w.votes) + " vote";
+
+      const sub = document.createElement("div"); sub.className = "sub";
+      sub.textContent = `${fmtNum(w.bills)} lượt gửi` + (target > 0 ? ` · Mục tiêu: ${fmtNum(target)}` : "");
+
+      const kpiBox = document.createElement("div");
+      kpiBox.className = "kpi-box";
+
+      const kpiRow = document.createElement("div");
+      kpiRow.className = "kpi-row";
+      const lbl = document.createElement("span");
+      lbl.className = "muted";
+      lbl.textContent = "Mục tiêu KPI:";
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = "0";
+      inp.step = "1";
+      inp.className = "kpi-input";
+      inp.placeholder = "Nhập số vote";
+      inp.value = target > 0 ? String(target) : "";
+      inp.dataset.kpiWeek = w.key;
+      inp.oninput = () => {
+        weeklyKpiTargets[w.key] = Math.max(0, Math.round(Number(inp.value) || 0));
+        const live = formatKpiStatusText(w.votes, weeklyKpiTargets[w.key]);
+        barFill.style.width = live.barPct + "%";
+        barFill.classList.toggle("over", live.over);
+        pctText.textContent = live.label;
+        pctText.classList.toggle("over", live.over);
+        sub.textContent = `${fmtNum(w.bills)} lượt gửi` + (weeklyKpiTargets[w.key] > 0 ? ` · Mục tiêu: ${fmtNum(weeklyKpiTargets[w.key])}` : "");
+      };
+      kpiRow.append(lbl, inp);
+
+      const barBg = document.createElement("div");
+      barBg.className = "kpi-bar-bg";
+      const barFill = document.createElement("div");
+      barFill.className = "kpi-bar-fill" + (info.over ? " over" : "");
+      barFill.style.width = info.barPct + "%";
+      barBg.appendChild(barFill);
+
+      const pctText = document.createElement("div");
+      pctText.className = "kpi-pct-text" + (info.over ? " over" : "");
+      pctText.textContent = info.label;
+
+      kpiBox.append(kpiRow, barBg, pctText);
+      card.append(name, num, sub, kpiBox);
       host.appendChild(card);
     });
   }
