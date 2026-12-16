@@ -12,14 +12,15 @@
   --muted:#736b58;--line:#eee4c7;--bg:#fffaf0;--white:#fff;
   --ok-bg:#eef9ee;--ok-ink:#1f6828;--err-bg:#fff0ed;--err-ink:#a32d1d;
   --warn-bg:#fff6dc;--warn-ink:#8a6100;
+  --surface:#fffdf7;--shadow:0 8px 26px #8b6d1812;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',sans-serif;line-height:1.45}
-.wrap{max-width:1160px;margin:0 auto;padding:22px 16px 70px}
+.wrap{max-width:1540px;margin:0 auto;padding:18px 22px 70px}
 .brand{text-align:center;margin:6px 0 20px}
 .brand h1{font-size:24px;margin:0 0 4px}
 .brand p{margin:0;color:var(--muted);font-size:13px}
-.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #8b6d180e}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}
 h2{font-size:18px;margin:0 0 12px}
 h3{font-size:15px;margin:14px 0 8px}
 label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
@@ -43,7 +44,7 @@ button:disabled{opacity:.55;cursor:wait}
 .ok{background:var(--ok-bg);color:var(--ok-ink)}
 .muted{color:var(--muted);font-size:12px}
 
-.tabs{display:flex;gap:7px;margin:14px 0;flex-wrap:wrap}
+.tabs{display:flex;gap:7px;margin:12px 0;flex-wrap:wrap;position:sticky;top:0;z-index:20;padding:8px 0;background:var(--bg)}
 .tabs button{flex:1 1 auto;min-width:120px;background:#f4efe1;color:#4a412a}
 .tabs button.active{background:#302b1f;color:#fff}
 
@@ -62,7 +63,25 @@ button:disabled{opacity:.55;cursor:wait}
 .badge.rejected,.badge.cancelled{background:var(--err-bg);color:var(--err-ink)}
 .badge.contacted,.badge.shipping,.badge.hidden,.badge.sold_out{background:#eef2ff;color:#2f459c}
 
-.table-wrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}
+.table-wrap{overflow:auto;max-height:68vh;margin-top:10px;border:1px solid var(--line);border-radius:12px}
+.table-wrap table{min-width:760px}
+.table-wrap thead th{position:sticky;top:0;z-index:2}
+th,td{padding:9px 10px}
+.stat-card{min-width:0}
+.stat-card .val{font-size:clamp(18px,2vw,25px);overflow-wrap:anywhere}
+.section-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.filter-row{display:grid;grid-template-columns:minmax(220px,1.4fr) repeat(3,minmax(150px,1fr));gap:9px;margin:12px 0}
+.week-grid{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:10px;margin:12px 0}
+.week-card{border:1px solid var(--line);background:linear-gradient(145deg,#fff9e8,#fff);border-radius:13px;padding:12px;min-width:0}
+.week-card.active{border-color:#d4a900;box-shadow:inset 0 0 0 1px #d4a900;background:#fff8dc}
+.week-card .week-name{font-size:12px;color:var(--muted);font-weight:700}
+.week-card .week-total{font-size:21px;font-weight:800;margin:5px 0}
+.week-card .week-meta{font-size:11px;color:var(--muted)}
+.table-toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0}
+.table-toolbar .muted{margin:0}
+.rank-cell{font-weight:800;color:var(--gold);white-space:nowrap}
+.member-week-total{font-weight:700;white-space:nowrap}
+.empty-note{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px}
 table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
 th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}
 th{background:var(--yellow-soft);font-weight:700;white-space:nowrap}
@@ -82,8 +101,12 @@ tr:last-child td{border-bottom:0}
 @media(max-width:700px){
   .media-card{grid-template-columns:1fr}
   .media-card img{max-width:240px}
-  .wrap{padding:14px 10px 50px}
+  .wrap{padding:12px 9px 50px}
+  .tabs{position:static}
   .tabs button{min-width:calc(50% - 7px);font-size:12px;padding:9px 8px}
+  .week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filter-row{grid-template-columns:1fr}
+  .section-toolbar{align-items:stretch}
 }
   .status-badge.approved {
   display: inline-block;
@@ -170,18 +193,33 @@ tr:last-child td{border-bottom:0}
         <button class="secondary" id="reloadVotes">Tải lại</button>
       </div>
       <div class="stats-grid" style="margin-bottom:12px">
-        <div class="stat-card"><div class="lbl">Tổng vote toàn hệ thống (hợp lệ)</div><div class="val" id="voteSystemTotal">0</div></div>
-        <div class="stat-card"><div class="lbl">Số lượt gửi minh chứng hiển thị</div><div class="val" id="voteRecordCount">0</div></div>
+        <div class="stat-card"><div class="lbl">Tổng vote hợp lệ toàn hệ thống</div><div class="val" id="voteSystemTotal">0</div></div>
+        <div class="stat-card green"><div class="lbl">Vote lẻ hợp lệ trong 5 tuần</div><div class="val" id="campaignVoteTotal">0</div></div>
+        <div class="stat-card"><div class="lbl">Số bill hợp lệ trong 5 tuần</div><div class="val" id="campaignBillCount">0</div></div>
+        <div class="stat-card"><div class="lbl">Bill đang hiển thị</div><div class="val" id="voteRecordCount">0</div></div>
       </div>
-      <div class="row" style="margin-bottom:10px">
+      <h3 style="margin-top:8px">Tổng hợp vote lẻ theo 5 tuần Mai Vàng</h3>
+      <p class="muted">Chỉ cộng các bill đã duyệt, theo ngày vote trên minh chứng. Mỗi tuần tính trọn 7 ngày, tuần cuối 01–07/01/2027.</p>
+      <div id="voteWeekSummary" class="week-grid"></div>
+      <div class="filter-row">
         <input id="voteSearch" placeholder="Tìm theo nickname thành viên...">
-        <select id="voteStatusFilter" style="max-width:220px">
+        <select id="voteWeekFilter" aria-label="Lọc bill theo tuần">
+          <option value="all">Tất cả 5 tuần</option>
+          <option value="w1">Tuần 1 · 04–10/12</option>
+          <option value="w2">Tuần 2 · 11–17/12</option>
+          <option value="w3">Tuần 3 · 18–24/12</option>
+          <option value="w4">Tuần 4 · 25–31/12</option>
+          <option value="w5">Tuần 5 · 01–07/01</option>
+          <option value="outside">Ngoài 5 tuần</option>
+        </select>
+        <select id="voteStatusFilter" aria-label="Lọc trạng thái bill">
           <option value="all">Tất cả trạng thái</option>
           <option value="approved">Đã duyệt / Hợp lệ</option>
           <option value="pending">Chờ duyệt</option>
           <option value="rejected">Từ chối</option>
         </select>
       </div>
+      <div class="table-toolbar"><b>Danh sách bill vote</b><span class="muted" id="voteFilterSummary">Đang hiển thị tất cả</span></div>
       <div id="votesStatus"></div>
       <div class="table-wrap">
         <table>
@@ -208,22 +246,50 @@ tr:last-child td{border-bottom:0}
         <h2 style="margin:0">Quản lý thành viên</h2>
         <button class="secondary" id="reloadMembers">Tải lại</button>
       </div>
-      <div class="row" style="margin-top:10px">
-        <input id="memberSearch" placeholder="Tìm theo nickname thành viên...">
-        <select id="memberSort" style="max-width:230px">
-          <option value="newest">Mới đăng ký nhất</option>
-          <option value="votes">Tổng vote cao nhất</option>
-          <option value="hearts">Số dư tim nhiều nhất</option>
+      <div class="stats-grid" style="margin:12px 0">
+        <div class="stat-card"><div class="lbl">Tổng thành viên</div><div class="val" id="memberCountTotal">0</div></div>
+        <div class="stat-card green"><div class="lbl">Thành viên có vote trong 5 tuần</div><div class="val" id="memberCountVoted">0</div></div>
+        <div class="stat-card"><div class="lbl">Tổng vote chiến dịch (5 tuần)</div><div class="val" id="memberCampaignVotes">0</div></div>
+      </div>
+      <div class="filter-row">
+        <input id="memberSearch" placeholder="Tìm nickname thành viên...">
+        <select id="memberWeekFilter" aria-label="Chọn bảng xếp hạng">
+          <option value="all">Xếp hạng tổng chiến dịch · 5 tuần</option>
+          <option value="w1">Xếp hạng tuần 1 · 04–10/12</option>
+          <option value="w2">Xếp hạng tuần 2 · 11–17/12</option>
+          <option value="w3">Xếp hạng tuần 3 · 18–24/12</option>
+          <option value="w4">Xếp hạng tuần 4 · 25–31/12</option>
+          <option value="w5">Xếp hạng tuần 5 · 01–07/01</option>
         </select>
+        <select id="memberActivityFilter" aria-label="Lọc tình trạng vote">
+          <option value="all">Tất cả thành viên</option>
+          <option value="voted">Có vote trong kỳ đang chọn</option>
+          <option value="not_voted">Chưa vote trong kỳ đang chọn</option>
+        </select>
+        <select id="memberSort" aria-label="Sắp xếp thành viên">
+          <option value="votes">Vote cao nhất</option>
+          <option value="newest">Mới đăng ký nhất</option>
+          <option value="hearts">Số dư tim nhiều nhất</option>
+          <option value="weekly">Vote tuần đang chọn</option>
+        </select>
+      </div>
+      <div class="table-toolbar">
+        <b id="memberRankingTitle">Xếp hạng tổng chiến dịch</b>
+        <div class="row auto">
+          <span class="muted" id="memberResultCount">0 thành viên</span>
+          <button class="secondary sm" id="exportMembersCsv" type="button">Xuất bảng xếp hạng CSV</button>
+        </div>
       </div>
       <div id="membersStatus"></div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th>Hạng</th>
               <th>Nickname</th>
               <th>Ngày đăng ký</th>
-              <th>Tổng vote</th>
+              <th>Vote chiến dịch</th>
+              <th>Vote tuần đang chọn</th>
               <th>Số dư tim</th>
               <th>Chi tiết hoạt động</th>
             </tr>
@@ -548,36 +614,111 @@ tr:last-child td{border-bottom:0}
   $("reloadOverview").onclick = loadOverview;
 
   // ==========================================
-  // B. QUẢN LÝ VOTE
+  // B. QUẢN LÝ VOTE - TỔNG HỢP CHIẾN DỊCH 5 TUẦN
   // ==========================================
+  const CAMPAIGN_WEEKS = [
+    { key: "w1", label: "Tuần 1", range: "04–10/12", start: "2026-12-04", end: "2026-12-10" },
+    { key: "w2", label: "Tuần 2", range: "11–17/12", start: "2026-12-11", end: "2026-12-17" },
+    { key: "w3", label: "Tuần 3", range: "18–24/12", start: "2026-12-18", end: "2026-12-24" },
+    { key: "w4", label: "Tuần 4", range: "25–31/12", start: "2026-12-25", end: "2026-12-31" },
+    { key: "w5", label: "Tuần 5", range: "01–07/01", start: "2027-01-01", end: "2027-01-07" }
+  ];
+
+  function voteDateKey(v) {
+    const raw = String(v?.vote_date || "").trim();
+    const match = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (match) return match[1];
+    const localMatch = raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+    if (localMatch) return `${localMatch[3]}-${String(localMatch[2]).padStart(2, "0")}-${String(localMatch[1]).padStart(2, "0")}`;
+    if (!raw) return "";
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return "";
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function campaignWeekForVote(v) {
+    const date = voteDateKey(v);
+    if (!date) return null;
+    return CAMPAIGN_WEEKS.find(w => date >= w.start && date <= w.end) || null;
+  }
+
+  function isApprovedVote(v) {
+    return (v.status || "approved") === "approved";
+  }
+
+  function voteCount(v) {
+    return Math.max(0, Number(v.vote_count) || 0);
+  }
+
+  function campaignVoteRows() {
+    return votesCache.filter(v => isApprovedVote(v) && campaignWeekForVote(v));
+  }
+
+  function campaignTotalsByWeek() {
+    return CAMPAIGN_WEEKS.map(w => {
+      const rows = campaignVoteRows().filter(v => campaignWeekForVote(v)?.key === w.key);
+      return { ...w, votes: rows.reduce((sum, v) => sum + voteCount(v), 0), bills: rows.length };
+    });
+  }
+
+  function renderVoteWeekSummary() {
+    const host = $("voteWeekSummary");
+    if (!host) return;
+    const totals = campaignTotalsByWeek();
+    const totalVotes = totals.reduce((sum, w) => sum + w.votes, 0);
+    const totalBills = totals.reduce((sum, w) => sum + w.bills, 0);
+    $("campaignVoteTotal").textContent = fmtNum(totalVotes);
+    $("campaignBillCount").textContent = fmtNum(totalBills);
+    host.innerHTML = "";
+    totals.forEach(w => {
+      const card = document.createElement("div");
+      card.className = "week-card";
+      const name = document.createElement("div"); name.className = "week-name"; name.textContent = `${w.label} · ${w.range}`;
+      const total = document.createElement("div"); total.className = "week-total"; total.textContent = fmtNum(w.votes);
+      const meta = document.createElement("div"); meta.className = "week-meta"; meta.textContent = `${fmtNum(w.bills)} bill hợp lệ`;
+      card.append(name, total, meta);
+      host.appendChild(card);
+    });
+  }
+
   async function loadVotes() {
     const status = $("votesStatus"), tbody = $("voteTableBody");
     tbody.innerHTML = '<tr><td colspan="7">Đang tải dữ liệu vote...</td></tr>';
     clearStatus(status);
     try {
       const data = await request(FAN_ADMIN, { action: "list_votes" }, true);
-      votesCache = data.votes || [];
+      votesCache = Array.isArray(data.votes) ? data.votes : [];
       $("voteSystemTotal").textContent = fmtNum(data.system_total_votes);
+      renderVoteWeekSummary();
       renderVotes();
+      if (membersCache.length) renderMembers();
     } catch (e) {
       tbody.innerHTML = "";
       showStatus(status, "Không tải được danh sách vote: " + e.message);
     }
   }
 
-    function renderVotes() {
+  function renderVotes() {
     const tbody = $("voteTableBody");
     const q = $("voteSearch").value.trim().toLowerCase();
     const filter = $("voteStatusFilter").value;
+    const weekFilter = $("voteWeekFilter")?.value || "all";
 
     const filtered = votesCache.filter(v => {
       const matchName = !q || (v.nickname || "").toLowerCase().includes(q);
       const st = v.status || "approved";
+      const week = campaignWeekForVote(v);
       const matchStatus = filter === "all" || st === filter;
-      return matchName && matchStatus;
+      const matchWeek = weekFilter === "all" || (weekFilter === "outside" ? !week : week?.key === weekFilter);
+      return matchName && matchStatus && matchWeek;
     });
 
     $("voteRecordCount").textContent = fmtNum(filtered.length);
+    const shownVotes = filtered.filter(isApprovedVote).reduce((sum, v) => sum + voteCount(v), 0);
+    $("voteFilterSummary").textContent = `${fmtNum(filtered.length)} bill · ${fmtNum(shownVotes)} vote hợp lệ trong kết quả lọc`;
     tbody.innerHTML = "";
 
     if (!filtered.length) {
@@ -587,58 +728,26 @@ tr:last-child td{border-bottom:0}
 
     filtered.forEach(v => {
       const tr = document.createElement("tr");
-
       const tdName = document.createElement("td");
-      const b = document.createElement("b");
-      b.textContent = v.nickname || "Không rõ";
-      tdName.appendChild(b);
-
-      const tdMemTotal = document.createElement("td");
-      tdMemTotal.textContent = fmtNum(v.member_total_votes) + " vote";
-
+      const b = document.createElement("b"); b.textContent = v.nickname || "Không rõ"; tdName.appendChild(b);
+      const tdMemTotal = document.createElement("td"); tdMemTotal.textContent = fmtNum(v.member_total_votes) + " vote";
       const tdVoteDate = document.createElement("td");
+      const week = campaignWeekForVote(v);
       tdVoteDate.textContent = v.vote_date || "-";
-
-      const tdCount = document.createElement("td");
-      const bCount = document.createElement("b");
-      bCount.textContent = "+" + fmtNum(v.vote_count);
-      tdCount.appendChild(bCount);
-
-      const tdCreated = document.createElement("td");
-      tdCreated.textContent = fmtDate(v.created_at);
-
-      const tdStatus = document.createElement("td");
-      tdStatus.appendChild(makeBadge(v.status || "approved"));
-
-      // Hiển thị tất cả ảnh minh chứng
+      if (week) { const small = document.createElement("div"); small.className = "muted"; small.textContent = `${week.label} · ${week.range}`; tdVoteDate.appendChild(small); }
+      const tdCount = document.createElement("td"); const bCount = document.createElement("b"); bCount.textContent = "+" + fmtNum(v.vote_count); tdCount.appendChild(bCount);
+      const tdCreated = document.createElement("td"); tdCreated.textContent = fmtDate(v.created_at);
+      const tdStatus = document.createElement("td"); tdStatus.appendChild(makeBadge(v.status || "approved"));
       const tdProof = document.createElement("td");
-
-      const proofs = Array.isArray(v.proofs) && v.proofs.length
-        ? v.proofs
-        : (v.proof_url ? [{ proof_url: v.proof_url }] : []);
-
+      const proofs = Array.isArray(v.proofs) && v.proofs.length ? v.proofs : (v.proof_url ? [{ proof_url: v.proof_url }] : []);
       const validProofs = proofs.filter(p => p.proof_url);
-
       if (validProofs.length) {
         validProofs.forEach((proof, index) => {
-          const btn = document.createElement("button");
-          btn.className = "secondary sm";
-          btn.textContent = "Xem ảnh " + (index + 1);
-          btn.style.margin = "2px";
-
-          btn.onclick = () => {
-            openImagePreview(
-              proof.proof_url,
-              "Minh chứng vote – " + (v.nickname || "") + " – Ảnh " + (index + 1)
-            );
-          };
-
+          const btn = document.createElement("button"); btn.className = "secondary sm"; btn.textContent = "Xem ảnh " + (index + 1); btn.style.margin = "2px";
+          btn.onclick = () => openImagePreview(proof.proof_url, "Minh chứng vote – " + (v.nickname || "") + " – Ảnh " + (index + 1));
           tdProof.appendChild(btn);
         });
-      } else {
-        tdProof.innerHTML = '<span class="muted">Không có ảnh</span>';
-      }
-
+      } else tdProof.innerHTML = '<span class="muted">Không có ảnh</span>';
       tr.append(tdName, tdMemTotal, tdVoteDate, tdCount, tdCreated, tdStatus, tdProof);
       tbody.appendChild(tr);
     });
@@ -646,17 +755,48 @@ tr:last-child td{border-bottom:0}
   $("reloadVotes").onclick = loadVotes;
   $("voteSearch").oninput = renderVotes;
   $("voteStatusFilter").onchange = renderVotes;
+  $("voteWeekFilter").onchange = renderVotes;
 
   // ==========================================
-  // C. QUẢN LÝ THÀNH VIÊN
+  // C. QUẢN LÝ THÀNH VIÊN - XẾP HẠNG TỔNG & TỪNG TUẦN
   // ==========================================
+  function memberVoteMap() {
+    const map = new Map();
+    campaignVoteRows().forEach(v => {
+      const key = String(v.nickname || "").trim().toLocaleLowerCase("vi");
+      if (!key) return;
+      const item = map.get(key) || { total: 0, weeks: { w1: 0, w2: 0, w3: 0, w4: 0, w5: 0 } };
+      const week = campaignWeekForVote(v);
+      const count = voteCount(v);
+      item.total += count;
+      if (week) item.weeks[week.key] += count;
+      map.set(key, item);
+    });
+    return map;
+  }
+
+  function getMemberCampaignVotes(m, map) {
+    return map.get(String(m.nickname || "").trim().toLocaleLowerCase("vi")) || { total: 0, weeks: { w1: 0, w2: 0, w3: 0, w4: 0, w5: 0 } };
+  }
+
+  async function ensureVoteDataForMembers() {
+    if (votesCache.length) return;
+    const data = await request(FAN_ADMIN, { action: "list_votes" }, true);
+    votesCache = Array.isArray(data.votes) ? data.votes : [];
+    if (data.system_total_votes != null) $("voteSystemTotal").textContent = fmtNum(data.system_total_votes);
+    renderVoteWeekSummary();
+  }
+
   async function loadMembers() {
     const status = $("membersStatus"), tbody = $("memberTableBody");
-    tbody.innerHTML = '<tr><td colspan="5">Đang tải danh sách thành viên...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7">Đang tải danh sách thành viên...</td></tr>';
     clearStatus(status);
     try {
-      const data = await request(FAN_ADMIN, { action: "list_members" }, true);
-      membersCache = data.members || [];
+      const [memberData] = await Promise.all([
+        request(FAN_ADMIN, { action: "list_members" }, true),
+        ensureVoteDataForMembers()
+      ]);
+      membersCache = Array.isArray(memberData.members) ? memberData.members : [];
       renderMembers();
     } catch (e) {
       tbody.innerHTML = "";
@@ -668,53 +808,99 @@ tr:last-child td{border-bottom:0}
     const tbody = $("memberTableBody");
     const q = $("memberSearch").value.trim().toLowerCase();
     const sortBy = $("memberSort").value;
+    const activityFilter = $("memberActivityFilter")?.value || "all";
+    const selectedWeek = $("memberWeekFilter")?.value || "all";
+    const voteMap = memberVoteMap();
+    const weekLabel = selectedWeek === "all" ? "Tổng chiến dịch · 5 tuần" : `${CAMPAIGN_WEEKS.find(w => w.key === selectedWeek)?.label || "Tuần"} · ${CAMPAIGN_WEEKS.find(w => w.key === selectedWeek)?.range || ""}`;
 
-    let filtered = membersCache.filter(m => !q || (m.nickname || "").toLowerCase().includes(q));
-    if (sortBy === "votes") {
-      filtered.sort((a, b) => (Number(b.total_votes) || 0) - (Number(a.total_votes) || 0));
-    } else if (sortBy === "hearts") {
+    let filtered = membersCache.map(m => {
+      const campaign = getMemberCampaignVotes(m, voteMap);
+      return { ...m, _campaignVotes: campaign.total, _weekVotes: selectedWeek === "all" ? campaign.total : campaign.weeks[selectedWeek] || 0 };
+    }).filter(m => !q || (m.nickname || "").toLowerCase().includes(q));
+
+    filtered = filtered.filter(m => {
+      const hasVote = selectedWeek === "all" ? m._campaignVotes > 0 : m._weekVotes > 0;
+      return activityFilter === "all" || (activityFilter === "voted" ? hasVote : !hasVote);
+    });
+
+    if (sortBy === "hearts") {
       filtered.sort((a, b) => (Number(b.hearts_balance ?? b.hearts) || 0) - (Number(a.hearts_balance ?? a.hearts) || 0));
-    } else {
+    } else if (sortBy === "newest") {
       filtered.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    } else if (sortBy === "weekly") {
+      filtered.sort((a, b) => b._weekVotes - a._weekVotes || String(a.nickname || "").localeCompare(String(b.nickname || ""), "vi"));
+    } else {
+      filtered.sort((a, b) => (selectedWeek === "all" ? b._campaignVotes - a._campaignVotes : b._weekVotes - a._weekVotes) || String(a.nickname || "").localeCompare(String(b.nickname || ""), "vi"));
     }
+
+    const campaignTotal = campaignVoteRows().reduce((sum, v) => sum + voteCount(v), 0);
+    const votedCount = membersCache.filter(m => getMemberCampaignVotes(m, voteMap).total > 0).length;
+    $("memberCountTotal").textContent = fmtNum(membersCache.length);
+    $("memberCountVoted").textContent = fmtNum(votedCount);
+    $("memberCampaignVotes").textContent = fmtNum(campaignTotal);
+    $("memberRankingTitle").textContent = `Xếp hạng ${weekLabel}`;
+    $("memberResultCount").textContent = `${fmtNum(filtered.length)} thành viên`;
 
     tbody.innerHTML = "";
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="muted">Không tìm thấy thành viên nào.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="muted">Không tìm thấy thành viên nào.</td></tr>';
       return;
     }
 
-    filtered.forEach(m => {
+    filtered.forEach((m, index) => {
       const tr = document.createElement("tr");
-
-      const tdName = document.createElement("td");
-      const b = document.createElement("b");
-      b.textContent = m.nickname || "Ẩn danh";
-      tdName.appendChild(b);
-
-      const tdDate = document.createElement("td");
-      tdDate.textContent = fmtDate(m.created_at);
-
-      const tdVotes = document.createElement("td");
-      tdVotes.textContent = fmtNum(m.total_votes) + " vote";
-
-      const tdHearts = document.createElement("td");
-      tdHearts.textContent = fmtNum(m.hearts_balance ?? m.hearts) + " 💛";
-
-      const tdAction = document.createElement("td");
-      const btn = document.createElement("button");
-      btn.className = "secondary sm";
-      btn.textContent = "Xem lịch sử & bill";
-      btn.onclick = () => openMemberDetail(m.id, m.nickname);
-      tdAction.appendChild(btn);
-
-      tr.append(tdName, tdDate, tdVotes, tdHearts, tdAction);
+      const tdRank = document.createElement("td"); tdRank.className = "rank-cell"; tdRank.textContent = (selectedWeek === "all" ? m._campaignVotes > 0 : m._weekVotes > 0) && (sortBy === "votes" || sortBy === "weekly") ? `#${index + 1}` : "—";
+      const tdName = document.createElement("td"); const b = document.createElement("b"); b.textContent = m.nickname || "Ẩn danh"; tdName.appendChild(b);
+      const tdDate = document.createElement("td"); tdDate.textContent = fmtDate(m.created_at);
+      const tdCampaign = document.createElement("td"); tdCampaign.className = "member-week-total"; tdCampaign.textContent = fmtNum(m._campaignVotes);
+      const tdWeek = document.createElement("td"); tdWeek.className = "member-week-total"; tdWeek.textContent = selectedWeek === "all" ? "—" : fmtNum(m._weekVotes);
+      const tdHearts = document.createElement("td"); tdHearts.textContent = fmtNum(m.hearts_balance ?? m.hearts) + " 💛";
+      const tdAction = document.createElement("td"); const btn = document.createElement("button"); btn.className = "secondary sm"; btn.textContent = "Xem lịch sử & bill"; btn.onclick = () => openMemberDetail(m.id, m.nickname); tdAction.appendChild(btn);
+      tr.append(tdRank, tdName, tdDate, tdCampaign, tdWeek, tdHearts, tdAction);
       tbody.appendChild(tr);
     });
   }
+
+  function exportMembersCsv() {
+    const selectedWeek = $("memberWeekFilter").value;
+    const voteMap = memberVoteMap();
+    const q = $("memberSearch").value.trim().toLowerCase();
+    const activityFilter = $("memberActivityFilter").value;
+    const rows = membersCache.map(m => {
+      const campaign = getMemberCampaignVotes(m, voteMap);
+      return {
+        nickname: m.nickname || "",
+        joined: m.created_at || "",
+        campaign: campaign.total,
+        week: selectedWeek === "all" ? "" : campaign.weeks[selectedWeek] || 0,
+        hearts: Number(m.hearts_balance ?? m.hearts) || 0
+      };
+    }).filter(m => {
+      const hasVote = selectedWeek === "all" ? m.campaign > 0 : m.week > 0;
+      return (!q || m.nickname.toLowerCase().includes(q)) && (activityFilter === "all" || (activityFilter === "voted" ? hasVote : !hasVote));
+    });
+    rows.sort((a, b) => selectedWeek === "all" ? b.campaign - a.campaign : b.week - a.week);
+    const weekName = selectedWeek === "all" ? "Tong_chien_dich" : selectedWeek;
+    let rank = 0;
+    const csv = [
+      ["Hang", "Nickname", "Ngay_dang_ky", "Tong_vote_5_tuan", "Vote_tuan_chon", "So_du_tim"],
+      ...rows.map(m => {
+        const score = selectedWeek === "all" ? m.campaign : m.week;
+        return [score > 0 ? ++rank : "", m.nickname, m.joined, m.campaign, m.week, m.hearts];
+      })
+    ].map(row => row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = `khach-iu-xep-hang-${weekName}.csv`; a.click();
+    URL.revokeObjectURL(url);
+  }
+
   $("reloadMembers").onclick = loadMembers;
   $("memberSearch").oninput = renderMembers;
   $("memberSort").onchange = renderMembers;
+  $("memberActivityFilter").onchange = renderMembers;
+  $("memberWeekFilter").onchange = renderMembers;
+  $("exportMembersCsv").onclick = exportMembersCsv;
 
   // Modal chi tiết thành viên & bill vote (hỗ trợ cả memberId hoặc tìm qua nickname)
   async function openMemberDetail(memberId, nickname) {
@@ -749,6 +935,16 @@ tr:last-child td{border-bottom:0}
       summary.innerHTML = `<b>Tổng vote:</b> ${fmtNum(m.total_votes)} · <b>Số dư tim:</b> ${fmtNum(m.hearts_balance ?? m.hearts)} 💛 · <b>Ngày tham gia:</b> ${fmtDate(m.created_at)}`;
       wrap.appendChild(summary);
 
+      const weekBreakdown = CAMPAIGN_WEEKS.map(w => {
+        const rows = votes.filter(v => isApprovedVote(v) && campaignWeekForVote(v)?.key === w.key);
+        return { ...w, votes: rows.reduce((sum, v) => sum + voteCount(v), 0), bills: rows.length };
+      });
+      const hCampaign = document.createElement("h3"); hCampaign.textContent = "Tổng hợp vote Mai Vàng theo 5 tuần"; wrap.appendChild(hCampaign);
+      const campaignTable = document.createElement("div"); campaignTable.className = "table-wrap";
+      const campaignRows = weekBreakdown.map(w => `<tr><td>${w.label} · ${w.range}</td><td><b>${fmtNum(w.votes)} vote</b></td><td>${fmtNum(w.bills)} bill hợp lệ</td></tr>`).join("");
+      campaignTable.innerHTML = `<table><thead><tr><th>Thời gian</th><th>Vote lẻ</th><th>Số bill</th></tr></thead><tbody>${campaignRows}</tbody></table>`;
+      wrap.appendChild(campaignTable);
+
       const hVotes = document.createElement("h3");
       hVotes.textContent = `Lịch sử gửi bill vote (${votes.length})`;
       wrap.appendChild(hVotes);
@@ -768,14 +964,16 @@ tr:last-child td{border-bottom:0}
           line.appendChild(makeBadge(v.status || "approved"));
           box.appendChild(line);
 
-          if (v.proof_url) {
+          const proofItems = Array.isArray(v.proofs) && v.proofs.length ? v.proofs : (v.proof_url ? [{ proof_url: v.proof_url }] : []);
+          proofItems.filter(p => p.proof_url).forEach((proof, proofIndex) => {
             const btn = document.createElement("button");
             btn.className = "secondary sm";
             btn.style.marginTop = "6px";
-            btn.textContent = "Xem ảnh bill";
-            btn.onclick = () => openImagePreview(v.proof_url, `Bill vote (${v.vote_date || ""}) – ${nickname || ""}`);
+            btn.style.marginRight = "5px";
+            btn.textContent = proofItems.length > 1 ? `Xem ảnh ${proofIndex + 1}` : "Xem ảnh bill";
+            btn.onclick = () => openImagePreview(proof.proof_url, `Bill vote (${v.vote_date || ""}) – ${nickname || ""}`);
             box.appendChild(btn);
-          }
+          });
           wrap.appendChild(box);
         });
       }
