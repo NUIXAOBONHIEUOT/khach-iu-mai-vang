@@ -3488,98 +3488,49 @@ async function loadWeeklyProgress(){
   const map = {};
   CAMPAIGN_WEEKS_PUBLIC.forEach(w => { map[w.key] = null; });
 
-  // 1. Ưu tiên lấy dữ liệu tiến độ % đã tính sẵn từ fan-public hoặc bảng weekly_kpis + vote_records
+  // 1. Gọi trực tiếp hàm RPC bảo mật get_weekly_kpi_progress() trên Supabase (chỉ trả về %, không đọc bảng vote_records)
   try{
-    if(Array.isArray(publicData.weekly_progress)){
-      publicData.weekly_progress.forEach(item => {
-        if(item && item.week_key in map && item.percent !== null && item.percent !== undefined){
-          map[item.week_key] = Number(item.percent);
-        }
-      });
-    } else if(publicData.weekly_progress && typeof publicData.weekly_progress === "object"){
-      Object.entries(publicData.weekly_progress).forEach(([k, v]) => {
-        if(k in map && v !== null && v !== undefined){
-          map[k] = typeof v === "object" ? Number(v.percent) : Number(v);
-        }
-      });
+    const rpcRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/rpc/get_weekly_kpi_progress`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: "{}"
+      }
+    );
+    if(rpcRes.ok){
+      const rows = await rpcRes.json();
+      if(Array.isArray(rows)){
+        rows.forEach(item => {
+          if(item && item.week_key in map && item.percent !== null && item.percent !== undefined){
+            map[item.week_key] = Number(item.percent);
+          }
+        });
+      }
     }
   }catch(_){}
 
-  // 2. Nếu chưa có trong fan-public, đọc mục tiêu KPI từ bảng weekly_kpis (hoặc localStorage fallback) và tính % nội bộ
+  // 2. Dự phòng nếu fan-public có trả sẵn weekly_progress
   const hasAny = Object.values(map).some(v => v !== null && !Number.isNaN(v));
   if(!hasAny){
-    let targets = {};
     try{
-      const kpiRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/weekly_kpis?select=week_key,target_votes`,
-        { headers: { apikey: SUPABASE_KEY } }
-      );
-      if(kpiRes.ok){
-        const kpiRows = await kpiRes.json();
-        if(Array.isArray(kpiRows)){
-          kpiRows.forEach(r => {
-            targets[r.week_key] = Math.max(0, Number(r.target_votes) || 0);
-          });
-        }
+      if(Array.isArray(publicData.weekly_progress)){
+        publicData.weekly_progress.forEach(item => {
+          if(item && item.week_key in map && item.percent !== null && item.percent !== undefined){
+            map[item.week_key] = Number(item.percent);
+          }
+        });
+      } else if(publicData.weekly_progress && typeof publicData.weekly_progress === "object"){
+        Object.entries(publicData.weekly_progress).forEach(([k, v]) => {
+          if(k in map && v !== null && v !== undefined){
+            map[k] = typeof v === "object" ? Number(v.percent) : Number(v);
+          }
+        });
       }
     }catch(_){}
-
-    if(!Object.keys(targets).length){
-      try{
-        targets = JSON.parse(localStorage.getItem("khachiu_weekly_kpi_targets_v1") || "{}");
-      }catch(_){ targets = {}; }
-    }
-
-    const hasTarget = Object.values(targets).some(t => Number(t) > 0);
-    if(hasTarget){
-      let weekVotes = { w1: 0, w2: 0, w3: 0, w4: 0, w5: 0 };
-      let loadedVotes = false;
-
-      try{
-        const vRes = await fetch(
-          `${SUPABASE_URL}/rest/v1/vote_records?select=vote_date,vote_count`,
-          { headers: { apikey: SUPABASE_KEY } }
-        );
-        if(vRes.ok){
-          const vRows = await vRes.json();
-          if(Array.isArray(vRows)){
-            loadedVotes = true;
-            vRows.forEach(v => {
-              const d = String(v.vote_date || "").slice(0, 10);
-              const w = CAMPAIGN_WEEKS_PUBLIC.find(item => d >= item.start && d <= item.end);
-              if(w) weekVotes[w.key] += Math.max(0, Number(v.vote_count) || 0);
-            });
-          }
-        }
-      }catch(_){}
-
-      if(!loadedVotes){
-        try{
-          const dRes = await fetch(
-            `${SUPABASE_URL}/rest/v1/daily_votes?select=vote_date,vote_total`,
-            { headers: { apikey: SUPABASE_KEY } }
-          );
-          if(dRes.ok){
-            const dRows = await dRes.json();
-            if(Array.isArray(dRows)){
-              loadedVotes = true;
-              dRows.forEach(v => {
-                const d = String(v.vote_date || "").slice(0, 10);
-                const w = CAMPAIGN_WEEKS_PUBLIC.find(item => d >= item.start && d <= item.end);
-                if(w) weekVotes[w.key] += Math.max(0, Number(v.vote_total) || 0);
-              });
-            }
-          }
-        }catch(_){}
-      }
-
-      CAMPAIGN_WEEKS_PUBLIC.forEach(w => {
-        const t = Number(targets[w.key]) || 0;
-        if(t > 0){
-          map[w.key] = Math.round(((weekVotes[w.key] || 0) / t) * 100);
-        }
-      });
-    }
   }
 
   publicWeeklyProgress = map;
