@@ -540,91 +540,93 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:14px 0
   border:1px solid #efe0b4;
 }
 
-/* GIAN HÀNG QUÀ - CAROUSEL + SOLD OUT DIMMING */
+
+/* ================= GIAN HÀNG QUÀ - GRID ================= */
+
 .gift-carousel-shell{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  min-width:0;
-}
-.gift-track{
-  display:flex;
-  gap:16px;
+  display:block;
   width:100%;
   min-width:0;
-  overflow-x:auto;
-  overflow-y:hidden;
+}
+
+.gift-track{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px;
+  width:100%;
+  min-width:0;
+  overflow:visible;
   padding:8px 3px 16px;
-  scroll-behavior:smooth;
-  scroll-snap-type:x mandatory;
-  scrollbar-width:thin;
-  scrollbar-color:#e6c65e #fff8e5;
-  -webkit-overflow-scrolling:touch;
 }
-.gift-track::-webkit-scrollbar{height:6px}
-.gift-track::-webkit-scrollbar-track{
-  background:#fff8e5;
-  border-radius:99px;
-}
-.gift-track::-webkit-scrollbar-thumb{
-  background:#e6c65e;
-  border-radius:99px;
-}
+
+/* THẺ QUÀ */
 .gift-card{
-  flex:0 0 270px;
-  width:270px;
+  width:100%;
   min-width:0;
   margin:0!important;
-  scroll-snap-align:start;
   display:flex;
   flex-direction:column;
   position:relative;
+  overflow:hidden;
+  border-radius:16px;
+  padding:12px;
+  background:#fff;
+  border:1px solid #f0e2b8;
+  box-shadow:0 3px 12px rgba(120,85,20,.07);
+  transition:transform .2s ease,box-shadow .2s ease;
 }
+
+.gift-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 7px 18px rgba(120,85,20,.13);
+}
+
+/* QUÀ HOT */
+.gift-card.gift-hot{
+  border:1.5px solid #e9ad39;
+  box-shadow:0 3px 13px rgba(230,166,42,.13);
+}
+
+.gift-hot-badge{
+  position:absolute;
+  top:18px;
+  left:18px;
+  z-index:3;
+  padding:5px 10px;
+  border-radius:20px;
+  background:#fff0d2;
+  color:#a45b00;
+  font-size:11px;
+  font-weight:800;
+  box-shadow:0 2px 7px rgba(0,0,0,.08);
+}
+
+/* QUÀ HẾT HÀNG */
 .gift-card.sold-out{
-  opacity:.62;
-  filter:grayscale(.45);
+  opacity:.65;
+  filter:grayscale(.35);
   background:#f8f6ef;
 }
+
 .sold-out-ribbon{
   position:absolute;
-  top:14px;
-  right:14px;
-  background:rgba(61, 44, 17, 0.88);
+  top:18px;
+  right:18px;
+  background:rgba(61,44,17,.88);
   color:#fff8dc;
-  font-size:11.5px;
+  font-size:11px;
   font-weight:800;
   padding:5px 11px;
   border-radius:99px;
   letter-spacing:.3px;
-  z-index:2;
+  z-index:3;
 }
-.gift-card .gift-img{
-  height:190px;
-  flex-shrink:0;
-}
-.gift-card h3{
-  line-height:1.5;
-  overflow-wrap:anywhere;
-}
-.gift-card .gift-description{
-  flex:1;
-  min-height:42px;
-  overflow-wrap:anywhere;
-}
-.gift-card .btn{margin-top:auto}
-.gift-nav{
-  flex:0 0 38px;
-  width:38px;
-  height:38px;
-  padding:0;
-  border-radius:50%;
-  font-size:20px;
-}
-/* TỐI ƯU ẢNH GIAN HÀNG QUÀ */
+
+/* HÌNH ẢNH */
 .gift-image-link{
   display:block;
   width:100%;
-  height:175px;
+  height:165px;
   overflow:hidden;
   border-radius:12px;
   background:#fffaf0;
@@ -634,7 +636,7 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:14px 0
 .gift-card .gift-img{
   display:block;
   width:100%;
-  height:175px;
+  height:165px;
   object-fit:contain;
   background:#fffaf0;
   border:1px solid #efe0b4;
@@ -651,6 +653,96 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:14px 0
   place-items:center;
   font-size:36px;
 }
+
+/* TÊN VÀ MÔ TẢ QUÀ */
+.gift-card h3{
+  line-height:1.45;
+  overflow-wrap:anywhere;
+  font-size:15px;
+}
+
+.gift-card .gift-description{
+  flex:1;
+  min-height:42px;
+  overflow-wrap:anywhere;
+  font-size:12px;
+  line-height:1.5;
+}
+
+/* NÚT ĐỔI QUÀ */
+.gift-card .btn{
+  margin-top:auto;
+}
+
+/* ẨN NÚT CUỘN NGANG NẾU CÓ */
+.gift-nav{
+  display:none!important;
+}
+
+/* TABLET */
+@media(max-width:900px){
+  .gift-track{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+  }
+
+  .gift-image-link,
+  .gift-card .gift-img{
+    height:150px;
+  }
+}
+
+/* ĐIỆN THOẠI */
+@media(max-width:600px){
+  .gift-track{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    padding:6px 0 12px;
+  }
+
+  .gift-card{
+    padding:9px;
+    border-radius:13px;
+  }
+
+  .gift-image-link,
+  .gift-card .gift-img{
+    height:125px;
+  }
+
+  .gift-card h3{
+    font-size:13px;
+    margin-top:10px!important;
+  }
+
+  .gift-card .gift-description{
+    font-size:11px;
+    min-height:38px;
+  }
+
+  .gift-card .small{
+    font-size:11px;
+  }
+
+  .gift-card .btn{
+    font-size:12px;
+    padding:9px 5px;
+  }
+
+  .gift-hot-badge{
+    top:14px;
+    left:14px;
+    font-size:10px;
+  }
+
+  .sold-out-ribbon{
+    top:14px;
+    right:14px;
+    font-size:10px;
+    padding:4px 8px;
+  }
+}
+
 /* ACTIVITIES GRID */
 .activity-grid{
   display:grid;
@@ -2327,7 +2419,9 @@ async function openMailbox(){
 }
 
 
+
 /* ================= GIAN HÀNG QUÀ ================= */
+
 function scrollGiftList(direction){
   const box=$("giftList");
   if(!box) return;
@@ -2337,6 +2431,7 @@ function scrollGiftList(direction){
     behavior:"smooth"
   });
 }
+
 function giftThumbnailUrl(url){
   if(!url) return "";
 
@@ -2362,61 +2457,119 @@ function giftThumbnailUrl(url){
     return url;
   }
 }
+
 function renderGifts(){
   const box=$("giftList");
+  if(!box) return;
+
   box.replaceChildren();
 
-  const gifts=publicData.gifts || [];
+  const gifts=[...(publicData.gifts || [])];
 
   if(!gifts.length){
     box.innerHTML=
-      '<div class="empty" style="width:100%;flex:0 0 100%">Chưa có món quà nào được duyệt. Khách iu quay lại sau nhé!</div>';
+      '<div class="empty" style="width:100%">Chưa có món quà nào được duyệt. Khách iu quay lại sau nhé!</div>';
     return;
   }
 
-  gifts.forEach(gift=>{
+  // Xác định quà HOT và quà hết hàng
+  const getGiftState = gift => {
     const remain=Math.max(0, Number(gift.quantity)||0);
-    const total=Math.max(remain, Number(gift.initial_quantity)||remain||1);
     const isSoldOut=(gift.status==="sold_out" || remain<=0);
+    const isHot=(gift.is_hot===true || gift.is_hot==="true");
+
+    return {remain, isSoldOut, isHot};
+  };
+
+  // Sắp xếp: HOT còn hàng → còn hàng → hết hàng
+  gifts.sort((a,b)=>{
+    const A=getGiftState(a);
+    const B=getGiftState(b);
+
+    if(A.isSoldOut !== B.isSoldOut){
+      return A.isSoldOut ? 1 : -1;
+    }
+
+    if(!A.isSoldOut && A.isHot !== B.isHot){
+      return A.isHot ? -1 : 1;
+    }
+
+    return 0;
+  });
+
+  gifts.forEach(gift=>{
+    const {remain, isSoldOut, isHot}=getGiftState(gift);
+
+    const total=Math.max(
+      remain,
+      Number(gift.initial_quantity)||remain||1
+    );
 
     const div=document.createElement("div");
-    div.className="card gift-card" + (isSoldOut ? " sold-out" : "");
 
-        const img = gift.image_url
-  ? `<a
-       class="gift-image-link"
-       href="${escapeHTML(gift.image_url)}"
-       target="_blank"
-       rel="noopener noreferrer"
-       title="Bấm để xem ảnh gốc"
-     >
-       <img
-         class="gift-img"
-         src="${escapeHTML(giftThumbnailUrl(gift.image_url))}"
-         alt="Ảnh ${escapeHTML(gift.name)}"
-         loading="lazy"
-         decoding="async"
-         fetchpriority="low"
-         width="240"
-height="180"
-       >
-     </a>`
-  : `<div class="gift-img gift-no-image">🎁</div>`;
+    div.className="card gift-card"
+      + (isSoldOut ? " sold-out" : "")
+      + (isHot && !isSoldOut ? " gift-hot" : "");
+
+    const img = gift.image_url
+      ? `<a
+           class="gift-image-link"
+           href="${escapeHTML(gift.image_url)}"
+           target="_blank"
+           rel="noopener noreferrer"
+           title="Bấm để xem ảnh gốc"
+         >
+           <img
+             class="gift-img"
+             src="${escapeHTML(giftThumbnailUrl(gift.image_url))}"
+             alt="Ảnh ${escapeHTML(gift.name)}"
+             loading="lazy"
+             decoding="async"
+             fetchpriority="low"
+             width="240"
+             height="180"
+           >
+         </a>`
+      : `<div class="gift-img gift-no-image">🎁</div>`;
 
     div.innerHTML=`
-      ${isSoldOut ? '<div class="sold-out-ribbon">Đã đổi hết</div>' : ''}
+      ${isSoldOut
+        ? '<div class="sold-out-ribbon">Đã đổi hết</div>'
+        : ''
+      }
+
+      ${isHot && !isSoldOut
+        ? '<div class="gift-hot-badge">🔥 HOT</div>'
+        : ''
+      }
+
       ${img}
-      <h3 style="margin-top:14px">${escapeHTML(gift.name)}</h3>
-      <p class="small gift-description">${escapeHTML(gift.description || "Không có mô tả thêm.")}</p>
-      <p style="margin:10px 0 6px">
-        <strong style="color:#986811;font-size:16px">${Number(gift.heart_price)||0} 💛</strong>
-        <span class="small"> · Số lượng: <b>${remain}/${total}</b></span>
+
+      <h3 style="margin-top:14px">
+        ${escapeHTML(gift.name)}
+      </h3>
+
+      <p class="small gift-description">
+        ${escapeHTML(gift.description || "Không có mô tả thêm.")}
       </p>
+
+      <p style="margin:10px 0 6px">
+        <strong style="color:#986811;font-size:16px">
+          ${Number(gift.heart_price)||0} 💛
+        </strong>
+        <span class="small">
+          · Số lượng: <b>${remain}/${total}</b>
+        </span>
+      </p>
+
       <div>
-        <span class="ship-tag">${escapeHTML(shippingText(gift.shipping_option))}</span>
+        <span class="ship-tag">
+          ${escapeHTML(shippingText(gift.shipping_option))}
+        </span>
       </div>
+
       <button class="btn block"
-        ${isSoldOut?"disabled":""}
+        ${isSoldOut ? "disabled" : ""}
         data-redeem="${escapeHTML(gift.id)}">
         ${isSoldOut ? "Đã đổi hết" : "Đổi quà"}
       </button>
@@ -2452,11 +2605,13 @@ function openRedeemModal(gift){
   }
 
   selectedGiftToRedeem=gift;
+
   $("redeemGiftSummary").innerHTML=`
     <strong>Món quà:</strong> ${escapeHTML(gift.name)}<br>
     <strong>Số tim cần đổi:</strong> ${price} 💛 (Số dư hiện tại: ${currentHearts} 💛)<br>
     <strong>Vận chuyển:</strong> ${escapeHTML(shippingText(gift.shipping_option))}
   `;
+
   $("redeemForm").reset();
   message("redeemModalMsg","");
   $("redeemModal").classList.remove("hidden");
