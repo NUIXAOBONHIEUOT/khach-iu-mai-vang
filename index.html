@@ -1228,7 +1228,7 @@ footer::before{
     <div class="panel top-panel">
       <div class="top-heading">
         <div class="top-title">🌼 TOP HÁI MAI (VOTE)</div>
-        <span class="top-label">💛 TOP 20</span>
+        <span class="top-label">💛 TOP 25</span>
       </div>
       <p class="top-subtitle">
         Ghi nhận những khách iu đang cùng Nam hái thêm những đóa mai vàng.
@@ -1239,7 +1239,7 @@ footer::before{
       </div>
 
       <div class="top-bottom">
-        Hiển thị tối đa 20 khách iu · Không công khai số vote và số tim
+        Hiển thị tối đa 25 khách iu · Không công khai số vote và số tim
         <br>
         <button class="top-refresh" type="button" onclick="loadPublic()">↻ Cập nhật danh sách vote</button>
       </div>
@@ -2203,7 +2203,7 @@ function renderTopHaiMai(){
   const box=$("topHaiMaiList");
   box.replaceChildren();
 
-  const rows=(publicData.leaderboard || []).slice(0,20);
+  const rows=(publicData.leaderboard || []).slice(0,25);
 
   if(!rows.length){
     box.innerHTML=
