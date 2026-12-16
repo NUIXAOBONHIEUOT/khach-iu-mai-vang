@@ -550,6 +550,39 @@ tr:last-child td{border-bottom:0}
   </div>
 </div>
 
+<!-- MODAL ĐIỀU CHỈNH SỐ VOTE & NHẬP LÝ DO -->
+<div id="editVoteModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:520px">
+    <div class="row between auto">
+      <h2 style="margin:0">✏️ Điều chỉnh số vote</h2>
+      <button class="secondary sm" id="closeEditVoteModal" type="button">Đóng</button>
+    </div>
+    <div id="editVoteSub" class="muted" style="margin-top:6px"></div>
+
+    <form id="editVoteForm" style="margin-top:10px">
+      <label for="editVoteCountInput">Số vote chính xác (Quy đổi: 3 điểm Mai Vàng = 1 vote)</label>
+      <input id="editVoteCountInput" type="number" min="0" max="100000" step="1" required>
+      <div class="muted" style="margin-top:4px">Nhập <b>0</b> nếu muốn từ chối / không ghi nhận lần gửi này.</div>
+
+      <label for="editVoteReasonInput">Lý do điều chỉnh (hiển thị cho thành viên xem)</label>
+      <textarea id="editVoteReasonInput" rows="3" maxlength="500" placeholder="Nhập lý do điều chỉnh số vote để thành viên nắm rõ..."></textarea>
+
+      <div class="row auto" style="margin-top:8px;gap:6px">
+        <button type="button" class="secondary sm" id="voteReasonTpl1">💬 Nhập nhầm 3 điểm = 3 vote</button>
+        <button type="button" class="secondary sm" id="voteReasonTpl2">💬 Thiếu ảnh proof</button>
+        <button type="button" class="secondary sm" id="voteReasonTpl3">💬 Proof trùng / không hợp lệ</button>
+      </div>
+
+      <div id="editVoteStatus"></div>
+
+      <div class="row auto" style="margin-top:14px;justify-content:flex-end">
+        <button type="button" class="secondary" id="cancelEditVoteBtn">Hủy</button>
+        <button type="submit" id="saveEditVoteBtn">💾 Lưu điều chỉnh</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 (() => {
   "use strict";
@@ -698,6 +731,8 @@ tr:last-child td{border-bottom:0}
     if (e.key === "Escape") {
       if (!$("imageModal").classList.contains("hidden")) {
         $("imageModal").classList.add("hidden");
+      } else if (!$("editVoteModal").classList.contains("hidden")) {
+        closeEditVoteModal();
       } else if (!$("memberModal").classList.contains("hidden")) {
         $("memberModal").classList.add("hidden");
       }
@@ -1222,7 +1257,16 @@ tr:last-child td{border-bottom:0}
       if (week) { const small = document.createElement("div"); small.className = "muted"; small.textContent = `${week.label} · ${week.range}`; tdVoteDate.appendChild(small); }
       const tdCount = document.createElement("td"); const bCount = document.createElement("b"); bCount.textContent = "+" + fmtNum(v.vote_count); tdCount.appendChild(bCount);
       const tdCreated = document.createElement("td"); tdCreated.textContent = fmtDate(v.created_at);
-      const tdStatus = document.createElement("td"); tdStatus.appendChild(makeBadge(v.status || "approved"));
+      const tdStatus = document.createElement("td");
+      tdStatus.appendChild(makeBadge(v.status || "approved"));
+      if (v.admin_note) {
+        const noteDiv = document.createElement("div");
+        noteDiv.className = "muted";
+        noteDiv.style.marginTop = "4px";
+        noteDiv.style.maxWidth = "210px";
+        noteDiv.textContent = "Lý do: " + v.admin_note;
+        tdStatus.appendChild(noteDiv);
+      }
       const tdProof = document.createElement("td");
       const proofs = Array.isArray(v.proofs) && v.proofs.length ? v.proofs : (v.proof_url ? [{ proof_url: v.proof_url }] : []);
       const validProofs = proofs.filter(p => p.proof_url);
@@ -1255,25 +1299,66 @@ tr:last-child td{border-bottom:0}
     return 0;
   }
 
-  async function editVoteSubmission(v, btnEl) {
+  let editingVoteRecord = null;
+  let editingVoteOnSaved = null;
+
+  function closeEditVoteModal() {
+    editingVoteRecord = null;
+    editingVoteOnSaved = null;
+    $("editVoteModal").classList.add("hidden");
+  }
+  $("closeEditVoteModal").onclick = closeEditVoteModal;
+  $("cancelEditVoteBtn").onclick = closeEditVoteModal;
+  $("editVoteModal").onclick = e => { if (e.target === $("editVoteModal")) closeEditVoteModal(); };
+
+  $("voteReasonTpl1").onclick = () => {
+    $("editVoteReasonInput").value = "Admin đã quy đổi lại theo đúng tỷ lệ 3 điểm bên Mai Vàng = 1 vote dựa trên ảnh proof bạn gửi nhé 💛";
+    $("editVoteReasonInput").focus();
+  };
+  $("voteReasonTpl2").onclick = () => {
+    $("editVoteReasonInput").value = "Số lượng ảnh proof chưa đủ tương ứng với số vote đã nhập (3 điểm Mai Vàng = 1 vote). Bạn có thể bấm 'Bổ sung ảnh proof' để cập nhật thêm nhé 💛";
+    $("editVoteReasonInput").focus();
+  };
+  $("voteReasonTpl3").onclick = () => {
+    $("editVoteReasonInput").value = "Ảnh minh chứng bị trùng lặp hoặc chưa hợp lệ theo quy định bình chọn nên lượt này không được ghi nhận 💛";
+    $("editVoteReasonInput").focus();
+  };
+
+  function editVoteSubmission(v, btnEl, onSavedCb = null) {
+    editingVoteRecord = v;
+    editingVoteOnSaved = onSavedCb;
     const currentVal = Math.max(0, Number(v.vote_count) || 0);
-    const input = prompt(
-      `Nhập số vote chính xác cho "${v.nickname || "Thành viên"}" (ngày ${v.vote_date || "-"}):\n` +
-      `• Quy đổi: 3 điểm Mai Vàng = 1 vote\n` +
-      `• Nhập 0 nếu muốn từ chối / không ghi nhận lần gửi này`,
-      String(currentVal)
-    );
-    if (input === null) return;
-    const nextCount = Math.round(Number(input));
+    $("editVoteSub").textContent = `Thành viên: ${v.nickname || "Không rõ"} · Ngày vote: ${v.vote_date || "-"} · Số vote cũ: ${fmtNum(currentVal)}`;
+    $("editVoteCountInput").value = String(currentVal);
+    $("editVoteReasonInput").value = v.admin_note || "";
+    clearStatus($("editVoteStatus"));
+    $("editVoteModal").classList.remove("hidden");
+    setTimeout(() => $("editVoteCountInput").focus(), 30);
+  }
+
+  $("editVoteForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!editingVoteRecord) return;
+    const v = editingVoteRecord;
+    const onSavedCb = editingVoteOnSaved;
+    const currentVal = Math.max(0, Number(v.vote_count) || 0);
+    const nextCount = Math.round(Number($("editVoteCountInput").value));
     if (!Number.isFinite(nextCount) || nextCount < 0 || nextCount > 100000) {
-      showStatus($("votesStatus"), "Số vote nhập vào không hợp lệ (cần từ 0 đến 100.000).");
+      showStatus($("editVoteStatus"), "Số vote nhập vào không hợp lệ (cần từ 0 đến 100.000).");
       return;
     }
-    if (nextCount === currentVal) return;
 
     const nextStatus = nextCount === 0 ? "rejected" : "adjusted";
-    if (btnEl) btnEl.disabled = true;
-    clearStatus($("votesStatus"));
+    const rawReason = $("editVoteReasonInput").value.trim();
+    const finalReason = rawReason || (
+      nextCount === 0
+        ? "Ảnh minh chứng chưa hợp lệ hoặc chưa đủ điều kiện ghi nhận theo quy định 💛"
+        : `Admin đã điều chỉnh lại số vote từ ${fmtNum(currentVal)} → ${fmtNum(nextCount)} vote theo đúng ảnh proof (3 điểm Mai Vàng = 1 vote) 💛`
+    );
+
+    const saveBtn = $("saveEditVoteBtn");
+    saveBtn.disabled = true;
+    clearStatus($("editVoteStatus"));
     const savedScrollY = window.scrollY;
 
     try {
@@ -1282,13 +1367,13 @@ tr:last-child td{border-bottom:0}
       // 1. Thử gọi Edge Function fan-admin nếu đã hỗ trợ action sửa vote
       try {
         await requestFallback(FAN_ADMIN, [
-          { action: "update_vote", id: v.id, vote_id: v.id, vote_count: nextCount, status: nextStatus },
-          { action: "adjust_vote", id: v.id, vote_id: v.id, vote_count: nextCount, status: nextStatus }
+          { action: "update_vote", id: v.id, vote_id: v.id, vote_count: nextCount, status: nextStatus, admin_note: finalReason },
+          { action: "adjust_vote", id: v.id, vote_id: v.id, vote_count: nextCount, status: nextStatus, admin_note: finalReason }
         ], true);
         updated = true;
       } catch (_) {}
 
-      // 2. Cập nhật trực tiếp bảng vote_submissions qua REST API (kèm đồng bộ daily_vote_rewards)
+      // 2. Cập nhật trực tiếp bảng vote_submissions qua REST API
       if (!updated) {
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/vote_submissions?id=eq.${encodeURIComponent(v.id)}`,
@@ -1302,7 +1387,8 @@ tr:last-child td{border-bottom:0}
             },
             body: JSON.stringify({
               vote_count: nextCount,
-              status: nextStatus
+              status: nextStatus,
+              admin_note: finalReason
             })
           }
         );
@@ -1311,9 +1397,26 @@ tr:last-child td{border-bottom:0}
           throw new Error(errTxt || `HTTP ${res.status}`);
         }
         updated = true;
+      } else {
+        // Đảm bảo lưu cột admin_note nếu backend chưa tự lưu
+        try {
+          await fetch(
+            `${SUPABASE_URL}/rest/v1/vote_submissions?id=eq.${encodeURIComponent(v.id)}`,
+            {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": API_KEY,
+                "Authorization": "Bearer " + token,
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify({ admin_note: finalReason })
+            }
+          );
+        } catch (_) {}
       }
 
-      // 3. Gọi hàm RPC đồng bộ lại tổng vote ngày & tim nếu đã tạo trên Supabase
+      // 3. Gọi hàm RPC đồng bộ lại tổng vote ngày, tim ví & lịch sử biến động tim
       try {
         await fetch(`${SUPABASE_URL}/rest/v1/rpc/recalc_vote_submission_rewards`, {
           method: "POST",
@@ -1322,10 +1425,11 @@ tr:last-child td{border-bottom:0}
             "apikey": API_KEY,
             "Authorization": "Bearer " + token
           },
-          body: JSON.stringify({ p_submission_id: v.id })
+          body: JSON.stringify({ p_submission_id: v.id, p_reason: finalReason })
         });
       } catch (_) {}
 
+      closeEditVoteModal();
       showStatus(
         $("votesStatus"),
         `Đã cập nhật số vote của ${v.nickname || "thành viên"} từ ${fmtNum(currentVal)} → ${fmtNum(nextCount)} vote (${nextCount === 0 ? "Không ghi nhận" : "Đã điều chỉnh"}).`,
@@ -1334,15 +1438,16 @@ tr:last-child td{border-bottom:0}
       await loadVotes();
       renderOverviewWeeks();
       window.scrollTo(0, savedScrollY);
+      if (typeof onSavedCb === "function") onSavedCb();
     } catch (e) {
       showStatus(
-        $("votesStatus"),
-        "Chưa sửa được số vote: " + e.message + " (Hãy kiểm tra đã chạy SQL cấp quyền sửa vote_submissions trên Supabase)."
+        $("editVoteStatus"),
+        "Chưa sửa được số vote: " + e.message
       );
     } finally {
-      if (btnEl) btnEl.disabled = false;
+      saveBtn.disabled = false;
     }
-  }
+  });
 
   $("loadMoreVotesBtn").onclick = () => {
     voteRenderLimit += 100;
@@ -1588,6 +1693,13 @@ tr:last-child td{border-bottom:0}
           line.innerHTML = `<span><b>+${fmtNum(v.vote_count)} vote</b> (${v.vote_date || "-"}) · Gửi lúc: ${fmtDate(v.created_at)}</span>`;
           line.appendChild(makeBadge(v.status || "approved"));
           box.appendChild(line);
+          if (v.admin_note) {
+            const reasonLine = document.createElement("div");
+            reasonLine.className = "muted";
+            reasonLine.style.marginTop = "4px";
+            reasonLine.textContent = "💬 Lý do điều chỉnh: " + v.admin_note;
+            box.appendChild(reasonLine);
+          }
 
           const proofItems = Array.isArray(v.proofs) && v.proofs.length ? v.proofs : (v.proof_url ? [{ proof_url: v.proof_url }] : []);
           const proofWrap = document.createElement("div");
@@ -1606,9 +1718,8 @@ tr:last-child td{border-bottom:0}
           editModalBtn.className = "secondary sm";
           editModalBtn.style.marginTop = "6px";
           editModalBtn.textContent = "✏️ Sửa số vote lần này";
-          editModalBtn.onclick = async () => {
-            await editVoteSubmission(v, editModalBtn);
-            openMemberDetail(resolvedId, nickname);
+          editModalBtn.onclick = () => {
+            editVoteSubmission(v, editModalBtn, () => openMemberDetail(resolvedId, nickname));
           };
           box.appendChild(editModalBtn);
           wrap.appendChild(box);
