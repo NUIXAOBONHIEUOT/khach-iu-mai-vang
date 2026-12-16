@@ -2932,18 +2932,57 @@ function giftThumbnailUrl(url){
         "/storage/v1/object/sign/",
         "/storage/v1/render/image/sign/"
       );
-
-      image.searchParams.set("width", "240");
-      image.searchParams.set("height", "180");
+      image.searchParams.set("width", "360");
+      image.searchParams.set("height", "270");
       image.searchParams.set("resize", "contain");
-      image.searchParams.set("quality", "45");
+      image.searchParams.set("quality", "65");
+      image.searchParams.set("format", "webp");
+    } else if(image.pathname.includes("/storage/v1/object/public/")){
+      image.pathname = image.pathname.replace(
+        "/storage/v1/object/public/",
+        "/storage/v1/render/image/public/"
+      );
+      image.searchParams.set("width", "360");
+      image.searchParams.set("height", "270");
+      image.searchParams.set("resize", "contain");
+      image.searchParams.set("quality", "65");
       image.searchParams.set("format", "webp");
     }
 
     return image.toString();
   }catch(err){
-    console.warn("Không tạo được ảnh thu nhỏ:", err);
     return url;
+  }
+}
+
+async function compressImageForUpload(file, maxSide = 1000, quality = 0.78){
+  if(!file || !file.type || !file.type.startsWith("image/")) return file;
+  try{
+    const bitmap = await createImageBitmap(file);
+    const w = bitmap.width || 0;
+    const h = bitmap.height || 0;
+    if(!w || !h) return file;
+
+    const scale = Math.min(1, maxSide / Math.max(w, h));
+    const targetW = Math.max(1, Math.round(w * scale));
+    const targetH = Math.max(1, Math.round(h * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if(!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+    if(typeof bitmap.close === "function") bitmap.close();
+
+    const outType = file.type === "image/png" ? "image/jpeg" : file.type;
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, outType, quality));
+    if(!blob || blob.size >= file.size) return file;
+
+    const cleanName = (file.name || "gift").replace(/\.(png|jpg|jpeg|webp)$/i, "") + (outType === "image/jpeg" ? ".jpg" : ".webp");
+    return new File([blob], cleanName, { type: outType, lastModified: Date.now() });
+  }catch(_){
+    return file;
   }
 }
 
@@ -3011,12 +3050,12 @@ function renderGifts(){
            <img
              class="gift-img"
              src="${escapeHTML(giftThumbnailUrl(gift.image_url))}"
+             data-orig-src="${escapeHTML(gift.image_url)}"
+             onerror="if(this.dataset.origSrc && this.src !== this.dataset.origSrc){ this.onerror=null; this.src=this.dataset.origSrc; }"
              alt="Ảnh ${escapeHTML(gift.name)}"
-             loading="lazy"
              decoding="async"
-             fetchpriority="low"
-             width="240"
-             height="180"
+             width="360"
+             height="270"
            >
          </a>`
       : `<div class="gift-img gift-no-image">🎁</div>`;
@@ -3190,9 +3229,10 @@ $("giftSubmitForm").addEventListener("submit",async e=>{
   const btn=$("giftSubmitBtn");
   btn.disabled=true;
 
-  message("giftSubmitMessage","Đang gửi thông tin món quà...");
+  message("giftSubmitMessage","Đang tối ưu ảnh & gửi thông tin món quà...");
 
   try{
+    const compressedFile = await compressImageForUpload(file, 1000, 0.78);
     const form=new FormData();
     const chosenShipping=$("giftShipping").value;
 
@@ -3205,7 +3245,7 @@ $("giftSubmitForm").addEventListener("submit",async e=>{
     form.append("donor_phone",$("giftPhone").value.trim());
     form.append("shipping_option",chosenShipping);
     form.append("shipping_choice",chosenShipping);
-    form.append("image",file);
+    form.append("image",compressedFile,compressedFile.name);
 
     const response=await fetch(API.gift,{
       method:"POST",
