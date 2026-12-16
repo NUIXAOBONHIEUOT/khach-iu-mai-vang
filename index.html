@@ -1220,19 +1220,62 @@ footer::before{
 }
 @media(max-width:640px){
   .mai-countdown-panel{
-    flex-direction:column;
-    align-items:stretch;
-    padding:11px 14px;
-    gap:9px;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    padding:8px 11px;
+    gap:8px;
+    border-radius:13px;
   }
-  .mai-countdown-meta{text-align:center;min-width:0}
+  .mai-countdown-meta{
+    text-align:left;
+    min-width:0;
+    flex:1 1 auto;
+  }
+  .mai-countdown-heading{font-size:11.5px;line-height:1.25}
+  .mai-countdown-note{font-size:10px;line-height:1.25;margin-top:1px}
   .mai-countdown{
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    width:100%;
-    gap:6px;
+    grid-template-columns:repeat(4,minmax(38px,1fr));
+    width:auto;
+    flex:0 0 auto;
+    gap:4px;
   }
-  .mai-countdown-unit{padding:6px 4px}
-  .mai-countdown-unit strong{font-size:16px}
+  .mai-countdown-unit{padding:4px 5px;border-radius:8px}
+  .mai-countdown-unit strong{font-size:13.5px;line-height:1.1}
+  .mai-countdown-unit span{font-size:8.5px;margin-top:1px}
+}
+
+
+/* KHUNG ĐĂNG NHẬP NỔI BẬT KHI CHƯA ĐĂNG NHẬP */
+.auth-spotlight-panel{
+  position:relative;
+  overflow:hidden;
+  margin:0 0 18px;
+  padding:18px 20px;
+  border-radius:20px;
+  border:1.5px solid #e3be58;
+  background:linear-gradient(135deg,#fffef7 0%,#fff4c7 55%,#ffe896 100%);
+  box-shadow:0 12px 26px -6px rgba(176,126,20,.18),inset 0 1px 0 rgba(255,255,255,.92);
+}
+.auth-spotlight-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:6px;
+}
+.auth-spotlight-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#3f2c0b;
+  color:#fde047;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.3px;
 }
 
 /* KHUNG THÀNH VIÊN VIP & THANH STREAK CHẤM CÔNG */
@@ -1805,16 +1848,18 @@ nav button[data-page="vote"].active{
     <button class="btn sm" type="button" onclick="goPage('gifts')">Vào kho quà ↗</button>
   </div>
 
-  <!-- KHU VỰC ĐĂNG NHẬP -->
-  <div id="loggedOutHome" class="panel">
-    <h2>Chào mừng khách iu <span class="heart">💛</span></h2>
-    <p class="small">
-      Đăng ký hoặc đăng nhập để ghi nhận bình chọn, tích lũy tim
-      và tham gia các hoạt động dành cho khách iu.
+  <!-- KHU VỰC ĐĂNG NHẬP NỔI BẬT -->
+  <div id="loggedOutHome" class="auth-spotlight-panel">
+    <div class="auth-spotlight-head">
+      <h2 style="margin:0">🔐 Tài khoản Khách iu <span class="heart">💛</span></h2>
+      <span class="auth-spotlight-tag">✨ GHI NHẬN VOTE · TÍCH TIM · ĐỔI QUÀ</span>
+    </div>
+    <p class="small" style="margin:0 0 12px;color:#5c451b">
+      Vào đây để <strong>đăng nhập</strong> hoặc <strong>đăng ký</strong> tài khoản Khách iu, ghi nhận bình chọn, giữ chuỗi chấm công mỗi ngày và đổi quà nhé!
     </p>
-    <div class="grid">
-      <button class="btn" onclick="showAuth('register')">Đăng ký tài khoản</button>
-      <button class="btn secondary" onclick="showAuth('login')">Đăng nhập</button>
+    <div class="grid" style="gap:10px">
+      <button class="btn" type="button" onclick="showAuth('login')">🔑 Đăng nhập ngay</button>
+      <button class="btn secondary" type="button" onclick="showAuth('register')">✨ Đăng ký tài khoản mới</button>
     </div>
   </div>
 
@@ -2613,6 +2658,7 @@ $("authForm").addEventListener("submit",async e=>{
 
     setToken(data.token);
     profile=data.profile || {nickname};
+    saveCachedProfile(profile);
     $("authPin").value="";
 
     message("authMessage","Đăng nhập thành công 💛","success");
@@ -2639,6 +2685,7 @@ async function logout(){
 
   setToken("");
   profile=null;
+  saveCachedProfile(null);
   dashboardData=null;
   mailboxHistory=[];
 
@@ -2894,12 +2941,16 @@ async function loadDashboard(){
   }catch(err){
     console.error("Dashboard:",err);
 
+    const dMsg = String(err?.message || "").toLowerCase();
     if(
-      err.message.toLowerCase().includes("phiên") ||
-      err.message.toLowerCase().includes("session")
+      err?.status === 401 ||
+      dMsg.includes("hết hạn") ||
+      dMsg.includes("expired") ||
+      dMsg.includes("invalid session")
     ){
       setToken("");
       profile=null;
+      saveCachedProfile(null);
       mailboxHistory=[];
       updateMemberUI();
       renderMailboxHistory();
@@ -4415,11 +4466,36 @@ function updateMaiCountdown(){
 updateMaiCountdown();
 setInterval(updateMaiCountdown,1000);
 
-/* ================= KHỞI ĐỘNG ================= */
+/* ================= KHỞI ĐỘNG & GIỮ PHIÊN ĐĂNG NHẬP ================= */
+const PROFILE_CACHE_KEY = "khachiu_maivang_profile";
+
+function saveCachedProfile(p){
+  if(p && typeof p === "object"){
+    try{ localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(p)); }catch(_){}
+  }else{
+    try{ localStorage.removeItem(PROFILE_CACHE_KEY); }catch(_){}
+  }
+}
+
+function getCachedProfile(){
+  try{
+    const raw = localStorage.getItem(PROFILE_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(_){
+    return null;
+  }
+}
+
 async function startApp(){
+  if(token && !profile){
+    profile = getCachedProfile();
+    if(profile) updateMemberUI();
+  }
+
   await Promise.all([loadPublic(), loadDonateTop()]);
 
   if(!token){
+    saveCachedProfile(null);
     updateMemberUI();
     renderMailboxHistory();
     return;
@@ -4427,14 +4503,23 @@ async function startApp(){
 
   try{
     const data=await apiJSON(API.auth,{action:"me"});
-    profile=data.profile || null;
-
+    if(data && data.profile){
+      profile = data.profile;
+      saveCachedProfile(profile);
+    }
     await loadDashboard();
-
   }catch(err){
-    console.warn("Session:",err);
-    setToken("");
-    profile=null;
+    console.warn("Session check:", err);
+    const msg = String(err?.message || "").toLowerCase();
+    // Chỉ xóa token nếu server xác nhận phiên hết hạn / không hợp lệ (401 hoặc invalid/expired)
+    if(err?.status === 401 || msg.includes("hết hạn") || msg.includes("expired") || msg.includes("invalid session")){
+      setToken("");
+      profile = null;
+      saveCachedProfile(null);
+    } else if(profile){
+      // Lỗi mạng tạm thời: vẫn giữ trạng thái đã đăng nhập & thử tải dashboard
+      loadDashboard().catch(()=>{});
+    }
   }
 
   updateMemberUI();
