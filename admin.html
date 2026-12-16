@@ -74,6 +74,15 @@ th,td{padding:9px 10px}
 .week-grid{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:10px;margin:12px 0}
 .week-card{border:1px solid var(--line);background:linear-gradient(145deg,#fff9e8,#fff);border-radius:13px;padding:12px;min-width:0}
 .week-card.active{border-color:#d4a900;box-shadow:inset 0 0 0 1px #d4a900;background:#fff8dc}
+.overview-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+.overview-week-grid{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:10px;margin-top:10px}
+.overview-week-card{border:1px solid var(--line);border-radius:12px;background:#fffdf7;padding:12px;min-width:0}
+.overview-week-card .name{font-size:12px;color:var(--muted);font-weight:700}
+.overview-week-card .num{font-size:20px;font-weight:800;margin:4px 0}
+.overview-week-card .sub{font-size:11px;color:var(--muted)}
+.rank-top{background:#fffaf0}
+.rank-top .rank-cell{font-size:15px}
+.member-note{margin:8px 0 0;font-size:11px;color:var(--muted)}
 .week-card .week-name{font-size:12px;color:var(--muted);font-weight:700}
 .week-card .week-total{font-size:21px;font-weight:800;margin:5px 0}
 .week-card .week-meta{font-size:11px;color:var(--muted)}
@@ -104,7 +113,7 @@ tr:last-child td{border-bottom:0}
   .wrap{padding:12px 9px 50px}
   .tabs{position:static}
   .tabs button{min-width:calc(50% - 7px);font-size:12px;padding:9px 8px}
-  .week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .week-grid,.overview-week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .filter-row{grid-template-columns:1fr}
   .section-toolbar{align-items:stretch}
 }
@@ -175,6 +184,7 @@ tr:last-child td{border-bottom:0}
         <button class="secondary" id="reloadOverview">Tải lại số liệu</button>
       </div>
       <div id="overviewStatus"></div>
+      <div class="overview-meta"><span class="muted">Vote hiển thị là số khách iu tự nhập, tạm tính và chưa xác minh.</span><span class="muted" id="overviewUpdatedAt">Chưa cập nhật</span></div>
       <div class="stats-grid" id="overviewGrid">
         <div class="stat-card"><div class="lbl">Tổng số thành viên</div><div class="val" id="statMembers">-</div></div>
         <div class="stat-card"><div class="lbl">Tổng vote khách iu đã nhập (tạm tính)</div><div class="val" id="statVotes">-</div></div>
@@ -184,6 +194,8 @@ tr:last-child td{border-bottom:0}
         <div class="stat-card"><div class="lbl">Hoạt động chờ duyệt</div><div class="val" id="statPendingActs">-</div></div>
         <div class="stat-card green"><div class="lbl">Tổng tiền Donate đã duyệt</div><div class="val" id="statApprovedDonate">-</div></div>
       </div>
+      <h3 style="margin-top:18px">Tiến độ vote theo 5 tuần</h3>
+      <div id="overviewWeekGrid" class="overview-week-grid"><div class="muted">Đang tải số liệu...</div></div>
     </section>
 
     <!-- B. QUẢN LÝ VOTE -->
@@ -251,6 +263,7 @@ tr:last-child td{border-bottom:0}
         <div class="stat-card green"><div class="lbl">Thành viên có vote trong 5 tuần</div><div class="val" id="memberCountVoted">0</div></div>
         <div class="stat-card"><div class="lbl">Tổng vote chiến dịch (5 tuần)</div><div class="val" id="memberCampaignVotes">0</div></div>
       </div>
+      <p class="member-note">Bảng xếp hạng cộng từ số vote khách iu tự nhập trong các lượt gửi, không phụ thuộc trạng thái duyệt bill. Thành viên chưa có vote vẫn có thể xem ở bộ lọc “Tất cả thành viên”.</p>
       <div class="filter-row">
         <input id="memberSearch" placeholder="Tìm nickname thành viên...">
         <select id="memberWeekFilter" aria-label="Chọn bảng xếp hạng">
@@ -596,8 +609,11 @@ tr:last-child td{border-bottom:0}
       ]);
       const st = adminData.stats || {};
       $("statMembers").textContent = fmtNum(st.total_members);
-      const overviewVotes = Array.isArray(voteData.votes) ? voteData.votes : [];
-      $("statVotes").textContent = fmtNum(overviewVotes.reduce((sum, v) => sum + Math.max(0, Number(v.vote_count) || 0), 0));
+      votesCache = Array.isArray(voteData.votes) ? voteData.votes : [];
+      const overviewVotes = votesCache;
+      $("statVotes").textContent = fmtNum(overviewVotes.reduce((sum, v) => sum + voteCount(v), 0));
+      renderOverviewWeeks();
+      $("overviewUpdatedAt").textContent = "Cập nhật lúc " + new Date().toLocaleString("vi-VN");
       $("statHearts").textContent = fmtNum(st.total_hearts) + " 💛";
       $("statPendingOrders").textContent = fmtNum(st.pending_orders);
       $("statPendingGifts").textContent = fmtNum(st.pending_gifts);
@@ -660,6 +676,22 @@ tr:last-child td{border-bottom:0}
     return CAMPAIGN_WEEKS.map(w => {
       const rows = campaignVoteRows().filter(v => campaignWeekForVote(v)?.key === w.key);
       return { ...w, votes: rows.reduce((sum, v) => sum + voteCount(v), 0), bills: rows.length };
+    });
+  }
+
+  function renderOverviewWeeks() {
+    const host = $("overviewWeekGrid");
+    if (!host) return;
+    const totals = campaignTotalsByWeek();
+    host.innerHTML = "";
+    totals.forEach(w => {
+      const card = document.createElement("div");
+      card.className = "overview-week-card";
+      const name = document.createElement("div"); name.className = "name"; name.textContent = `${w.label} · ${w.range}`;
+      const num = document.createElement("div"); num.className = "num"; num.textContent = fmtNum(w.votes) + " vote";
+      const sub = document.createElement("div"); sub.className = "sub"; sub.textContent = fmtNum(w.bills) + " lượt gửi";
+      card.append(name, num, sub);
+      host.appendChild(card);
     });
   }
 
@@ -850,7 +882,9 @@ tr:last-child td{border-bottom:0}
 
     filtered.forEach((m, index) => {
       const tr = document.createElement("tr");
-      const tdRank = document.createElement("td"); tdRank.className = "rank-cell"; tdRank.textContent = (selectedWeek === "all" ? m._campaignVotes > 0 : m._weekVotes > 0) && (sortBy === "votes" || sortBy === "weekly") ? `#${index + 1}` : "—";
+      const isRanked = (selectedWeek === "all" ? m._campaignVotes > 0 : m._weekVotes > 0) && (sortBy === "votes" || sortBy === "weekly");
+      if (isRanked && index < 3) tr.classList.add("rank-top");
+      const tdRank = document.createElement("td"); tdRank.className = "rank-cell"; tdRank.textContent = isRanked ? `#${index + 1}` : "—";
       const tdName = document.createElement("td"); const b = document.createElement("b"); b.textContent = m.nickname || "Ẩn danh"; tdName.appendChild(b);
       const tdDate = document.createElement("td"); tdDate.textContent = fmtDate(m.created_at);
       const tdCampaign = document.createElement("td"); tdCampaign.className = "member-week-total"; tdCampaign.textContent = fmtNum(m._campaignVotes);
