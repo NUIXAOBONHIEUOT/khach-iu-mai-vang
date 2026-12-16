@@ -1200,7 +1200,19 @@ tr:last-child td{border-bottom:0}
     voteRenderLimit = 100;
     try {
       const data = await request(FAN_ADMIN, { action: "list_votes" }, true);
-      votesCache = Array.isArray(data.votes) ? data.votes : [];
+      const freshVotes = Array.isArray(data.votes) ? data.votes : [];
+      const prevEditedMap = new Map(
+        votesCache
+          .filter(x => x && (x.status === "adjusted" || x.status === "rejected" || x.admin_note))
+          .map(x => [String(x.id), x])
+      );
+      votesCache = freshVotes.map(row => {
+        const edited = prevEditedMap.get(String(row.id));
+        if (edited && Number(row.vote_count) !== Number(edited.vote_count)) {
+          return { ...row, vote_count: edited.vote_count, status: edited.status, admin_note: edited.admin_note || row.admin_note };
+        }
+        return row;
+      });
       $("voteSystemTotal").textContent = fmtNum(votesCache.reduce((sum, v) => sum + voteCount(v), 0));
       renderVoteWeekSummary();
       renderVotes();
@@ -1373,7 +1385,7 @@ tr:last-child td{border-bottom:0}
         updated = true;
       } catch (_) {}
 
-      // 2. Cập nhật trực tiếp bảng vote_submissions qua REST API
+      // 2. Cập nhật trực tiếp bảng vote_submissions qua REST API (nếu Edge Function chưa tự sửa)
       if (!updated) {
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/vote_submissions?id=eq.${encodeURIComponent(v.id)}`,
@@ -1383,7 +1395,7 @@ tr:last-child td{border-bottom:0}
               "Content-Type": "application/json",
               "apikey": API_KEY,
               "Authorization": "Bearer " + token,
-              "Prefer": "return=minimal"
+              "Prefer": "return=representation"
             },
             body: JSON.stringify({
               vote_count: nextCount,
@@ -1395,6 +1407,10 @@ tr:last-child td{border-bottom:0}
         if (!res.ok) {
           const errTxt = await res.text().catch(() => "");
           throw new Error(errTxt || `HTTP ${res.status}`);
+        }
+        const patchedRows = await res.json().catch(() => []);
+        if (!Array.isArray(patchedRows) || patchedRows.length === 0) {
+          throw new Error("Không có bản ghi nào được cập nhật trên Supabase (có thể do RLS hoặc sai ID).");
         }
         updated = true;
       } else {
@@ -1415,6 +1431,17 @@ tr:last-child td{border-bottom:0}
           );
         } catch (_) {}
       }
+
+      // Cập nhật ngay vào votesCache để giao diện phản ánh số vote mới tức thì
+      votesCache = votesCache.map(item =>
+        String(item.id) === String(v.id)
+          ? { ...item, vote_count: nextCount, status: nextStatus, admin_note: finalReason }
+          : item
+      );
+      $("voteSystemTotal").textContent = fmtNum(votesCache.reduce((sum, x) => sum + voteCount(x), 0));
+      renderVoteWeekSummary();
+      renderVotes();
+      if (membersCache.length) renderMembers();
 
       // 3. Gọi hàm RPC đồng bộ lại tổng vote ngày, tim ví & lịch sử biến động tim
       try {
