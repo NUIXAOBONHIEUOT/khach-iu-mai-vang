@@ -24,15 +24,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro'
 h2{font-size:18px;margin:0 0 12px}
 h3{font-size:15px;margin:14px 0 8px}
 label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
-input,textarea,select{font:inherit;font-size:13px;width:100%;border:1px solid #e4dcc8;border-radius:11px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}
-input:focus,textarea:focus,select:focus{border-color:#d4a900}
-button,a.btn-link{font:inherit;font-size:13px;border:0;border-radius:11px;padding:10px 15px;background:var(--yellow);font-weight:700;color:#332800;cursor:pointer;transition:opacity .15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px}
-button:hover,a.btn-link:hover{opacity:.9}
-button.secondary,a.btn-link.secondary{background:#f4f0e5;color:#3b3424}
-button.danger{background:var(--err-bg);color:var(--err-ink)}
-button.ok-btn,a.btn-link.ok-btn{background:var(--ok-bg);color:var(--ok-ink)}
-button.sm,a.btn-link.sm{padding:6px 10px;font-size:12px;border-radius:8px}
-button:disabled{opacity:.55;cursor:wait}
+input,textarea,select{font:inherit;font-size:13px;width:100%;border:1px solid #e4dcc8;border-radius:11px;padding:10px 12px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:#d4a900;box-shadow:0 0 0 3px #f8d45b33}
+button,a.btn-link{font:inherit;font-size:13px;border:0;border-radius:11px;padding:10px 15px;background:var(--yellow);font-weight:700;color:#332800;cursor:pointer;transition:all .15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+button:hover,a.btn-link:hover{opacity:.9;transform:translateY(-1px)}
+button.secondary,a.btn-link.secondary{background:#f4f0e5;color:#3b3424;border:1px solid #e6dec8}
+button.danger{background:var(--err-bg);color:var(--err-ink);border:1px solid #f5d3cc}
+button.ok-btn,a.btn-link.ok-btn{background:var(--ok-bg);color:var(--ok-ink);border:1px solid #cde8cf}
+button.sm,a.btn-link.sm{padding:6px 11px;font-size:12px;border-radius:8px}
+button:disabled{opacity:.55;cursor:wait;transform:none}
 
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .row.between{justify-content:space-between}
@@ -40,24 +40,26 @@ button:disabled{opacity:.55;cursor:wait}
 .row.auto>*{flex:0 0 auto}
 .hidden{display:none!important}
 .status{font-size:13px;margin:10px 0;padding:10px 13px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
-.error{background:var(--err-bg);color:var(--err-ink)}
-.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.error{background:var(--err-bg);color:var(--err-ink);border:1px solid #f5d3cc}
+.ok{background:var(--ok-bg);color:var(--ok-ink);border:1px solid #cde8cf}
 .muted{color:var(--muted);font-size:12px}
 
-.tabs{display:flex;gap:7px;margin:12px 0;flex-wrap:wrap;position:sticky;top:0;z-index:20;padding:8px 0;background:var(--bg)}
-.tabs button{flex:1 1 auto;min-width:120px;background:#f4efe1;color:#4a412a}
-.tabs button.active{background:#302b1f;color:#fff}
+.tabs{display:flex;gap:7px;margin:12px 0;flex-wrap:wrap;position:sticky;top:0;z-index:20;padding:10px;background:rgba(255,250,240,.94);backdrop-filter:blur(8px);border-radius:14px;border:1px solid var(--line)}
+.tabs button{flex:1 1 auto;min-width:120px;background:#f4efe1;color:#4a412a;justify-content:center}
+.tabs button.active{background:#302b1f;color:#fff;box-shadow:0 4px 12px rgba(48,43,31,.18)}
+.tab-count{display:inline-flex;align-items:center;justify-content:center;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;background:var(--yellow);color:#332800;margin-left:3px}
+.tabs button.active .tab-count{background:var(--yellow);color:#29251b}
 
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:8px}
-.stat-card{background:var(--yellow-soft);border:1px solid var(--line);border-radius:14px;padding:15px}
+.stat-card{background:var(--yellow-soft);border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0}
 .stat-card.green{background:var(--ok-bg);border-color:#cde8cf}
 .stat-card.red{background:var(--err-bg);border-color:#f5d3cc}
 .stat-card .lbl{font-size:12px;color:var(--muted);font-weight:600}
-.stat-card .val{font-size:22px;font-weight:800;margin-top:5px;color:var(--ink)}
+.stat-card .val{font-size:clamp(18px,2vw,24px);font-weight:800;margin-top:5px;color:var(--ink);overflow-wrap:anywhere}
 .stat-card.green .val{color:var(--ok-ink)}
 .stat-card.red .val{color:var(--err-ink)}
 
-.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .badge.pending{background:var(--warn-bg);color:var(--warn-ink)}
 .badge.approved,.badge.active,.badge.completed,.badge.delivered{background:var(--ok-bg);color:var(--ok-ink)}
 .badge.rejected,.badge.cancelled{background:var(--err-bg);color:var(--err-ink)}
@@ -66,75 +68,65 @@ button:disabled{opacity:.55;cursor:wait}
 .table-wrap{overflow:auto;max-height:68vh;margin-top:10px;border:1px solid var(--line);border-radius:12px}
 .table-wrap table{min-width:760px}
 .table-wrap thead th{position:sticky;top:0;z-index:2}
-th,td{padding:9px 10px}
-.stat-card{min-width:0}
-.stat-card .val{font-size:clamp(18px,2vw,25px);overflow-wrap:anywhere}
-.section-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--yellow-soft);font-weight:700;white-space:nowrap}
+tbody tr:hover{background:#fffdf6}
+tr:last-child td{border-bottom:0}
+
 .filter-row{display:grid;grid-template-columns:minmax(220px,1.4fr) repeat(3,minmax(150px,1fr));gap:9px;margin:12px 0}
-.week-grid{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:10px;margin:12px 0}
-.week-card{border:1px solid var(--line);background:linear-gradient(145deg,#fff9e8,#fff);border-radius:13px;padding:12px;min-width:0}
+.filter-row.two-cols{grid-template-columns:minmax(220px,1.5fr) minmax(180px,1fr)}
+.week-grid,.overview-week-grid{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:10px;margin:12px 0}
+.week-card,.overview-week-card{border:1px solid var(--line);background:linear-gradient(145deg,#fff9e8,#fff);border-radius:13px;padding:12px;min-width:0}
+.week-card.clickable{cursor:pointer;transition:transform .15s,border-color .15s}
+.week-card.clickable:hover{transform:translateY(-2px);border-color:#d4a900}
 .week-card.active{border-color:#d4a900;box-shadow:inset 0 0 0 1px #d4a900;background:#fff8dc}
 .overview-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
-.overview-week-grid{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:10px;margin-top:10px}
-.overview-week-card{border:1px solid var(--line);border-radius:12px;background:#fffdf7;padding:12px;min-width:0}
-.overview-week-card .name{font-size:12px;color:var(--muted);font-weight:700}
-.overview-week-card .num{font-size:20px;font-weight:800;margin:4px 0}
-.overview-week-card .sub{font-size:11px;color:var(--muted)}
+.overview-week-card .name,.week-card .week-name{font-size:12px;color:var(--muted);font-weight:700}
+.overview-week-card .num,.week-card .week-total{font-size:20px;font-weight:800;margin:4px 0}
+.overview-week-card .sub,.week-card .week-meta{font-size:11px;color:var(--muted)}
 .rank-top{background:#fffaf0}
 .rank-top .rank-cell{font-size:15px}
 .member-note{margin:8px 0 0;font-size:11px;color:var(--muted)}
-.week-card .week-name{font-size:12px;color:var(--muted);font-weight:700}
-.week-card .week-total{font-size:21px;font-weight:800;margin:5px 0}
-.week-card .week-meta{font-size:11px;color:var(--muted)}
 .table-toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0}
 .table-toolbar .muted{margin:0}
 .rank-cell{font-weight:800;color:var(--gold);white-space:nowrap}
 .member-week-total{font-weight:700;white-space:nowrap}
-.empty-note{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
-th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:var(--yellow-soft);font-weight:700;white-space:nowrap}
-tr:last-child td{border-bottom:0}
 
-.item{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:#fff}
-.item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
-.media-card{display:grid;grid-template-columns:1fr 180px;gap:14px;align-items:start}
-.media-card img{width:100%;border-radius:10px;border:1px solid var(--line);max-height:200px;object-fit:contain;background:#fafafa;cursor:zoom-in}
+/* Tối ưu hiển thị danh sách thẻ (Quà, Đơn đổi quà, Donate, Hộp thư, Hoạt động) */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:12px;margin-top:10px}
+.item{border:1px solid var(--line);border-radius:14px;padding:15px;margin:0;background:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:border-color .15s,box-shadow .15s}
+.item:hover{border-color:#dfc98a;box-shadow:0 6px 18px #8b6d180e}
+.item.single-col{margin:10px 0}
+.item p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.media-card{display:grid;grid-template-columns:1fr 165px;gap:14px;align-items:start}
+.media-card img{width:100%;border-radius:10px;border:1px solid var(--line);height:165px;object-fit:cover;background:#fafafa;cursor:zoom-in}
 
-.email-box{margin-top:10px;padding:12px;border-radius:12px;background:#fffdf5;border:1px dashed #d8b84b}
-.email-box h4{margin:0 0 8px;font-size:13px;color:#7a5800}
+.info-kv{display:grid;grid-template-columns:125px 1fr;gap:4px 10px;font-size:13px;background:#fffdf7;border:1px solid #f4ecd6;border-radius:10px;padding:9px 11px}
+.info-kv .k{color:var(--muted);font-weight:600}
+.info-kv .v{color:var(--ink);overflow-wrap:anywhere}
+
+.email-box{margin-top:4px;padding:11px;border-radius:12px;background:#fffdf5;border:1px dashed #d8b84b}
+.email-box summary{cursor:pointer;font-size:12px;font-weight:700;color:#7a5800;user-select:none}
+.email-box[open] summary{margin-bottom:8px}
 
 .modal-backdrop{position:fixed;inset:0;background:rgba(25,20,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal-box{background:#fff;border-radius:18px;max-width:820px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;box-shadow:0 12px 35px rgba(0,0,0,.22)}
 
-@media(max-width:700px){
+.status-badge.approved{display:inline-block;padding:5px 10px;border-radius:6px;background:#e7f5e9;color:#24743a;font-weight:600;font-size:12px}
+.status-badge.rejected{display:inline-block;padding:5px 10px;border-radius:6px;background:#fdeaea;color:#a52b2b;font-weight:600;font-size:12px}
+
+@media(max-width:760px){
+  .cards-grid{grid-template-columns:1fr}
   .media-card{grid-template-columns:1fr}
-  .media-card img{max-width:240px}
+  .media-card img{max-width:240px;height:auto}
   .wrap{padding:12px 9px 50px}
   .tabs{position:static}
   .tabs button{min-width:calc(50% - 7px);font-size:12px;padding:9px 8px}
   .week-grid,.overview-week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .filter-row{grid-template-columns:1fr}
-  .section-toolbar{align-items:stretch}
+  .filter-row,.filter-row.two-cols{grid-template-columns:1fr}
+  .info-kv{grid-template-columns:105px 1fr}
 }
-  .status-badge.approved {
-  display: inline-block;
-  padding: 5px 10px;
-  border-radius: 6px;
-  background: #e7f5e9;
-  color: #24743a;
-  font-weight: 600;
-  font-size: 12px;
-}
- .status-badge.rejected {
-  display: inline-block;
-  padding: 5px 10px;
-  border-radius: 6px;
-  background: #fdeaea;
-  color: #a52b2b;
-  font-weight: 600;
-  font-size: 12px;
-} 
 </style>
 </head>
 <body>
@@ -163,25 +155,31 @@ tr:last-child td{border-bottom:0}
         <b id="welcome">Đã đăng nhập</b>
         <div class="muted">Phiên quản trị được xác thực</div>
       </div>
-      <button class="secondary" id="logoutBtn">Đăng xuất</button>
+      <div class="row auto">
+        <button class="secondary" id="exportAllBackupBtn" title="Xuất nhanh toàn bộ dữ liệu đang tải ra các file CSV">📥 Xuất toàn bộ CSV</button>
+        <button class="secondary" id="logoutBtn">Đăng xuất</button>
+      </div>
     </div>
 
     <nav class="tabs" id="tabNav">
       <button class="active" data-tab="overview">A. Tổng quan</button>
       <button data-tab="votes">B. Quản lý Vote</button>
       <button data-tab="members">C. Thành viên</button>
-      <button data-tab="gifts">D. Quà đóng góp</button>
-      <button data-tab="orders">E. Danh sách đổi quà</button>
-      <button data-tab="donations">F. Donate</button>
+      <button data-tab="gifts">D. Quà đóng góp <span id="badgePendingGifts" class="tab-count hidden">0</span></button>
+      <button data-tab="orders">E. Danh sách đổi quà <span id="badgePendingOrders" class="tab-count hidden">0</span></button>
+      <button data-tab="donations">F. Donate <span id="badgePendingDonations" class="tab-count hidden">0</span></button>
       <button data-tab="phrases">G. Hộp thư may mắn</button>
-      <button data-tab="activities">H. Hoạt động</button>
+      <button data-tab="activities">H. Hoạt động <span id="badgePendingActs" class="tab-count hidden">0</span></button>
     </nav>
 
     <!-- A. TỔNG QUAN -->
     <section id="overviewTab" class="panel">
       <div class="row between auto">
         <h2 style="margin:0">Tổng quan hệ thống</h2>
-        <button class="secondary" id="reloadOverview">Tải lại số liệu</button>
+        <div class="row auto">
+          <button class="secondary" id="exportOverviewCsv">Xuất CSV Tổng quan</button>
+          <button class="secondary" id="reloadOverview">Tải lại số liệu</button>
+        </div>
       </div>
       <div id="overviewStatus"></div>
       <div class="overview-meta"><span class="muted">Vote hiển thị là số khách iu tự nhập, tạm tính và chưa xác minh.</span><span class="muted" id="overviewUpdatedAt">Chưa cập nhật</span></div>
@@ -202,7 +200,10 @@ tr:last-child td{border-bottom:0}
     <section id="votesTab" class="panel hidden">
       <div class="row between auto">
         <h2 style="margin:0">Quản lý minh chứng Vote</h2>
-        <button class="secondary" id="reloadVotes">Tải lại</button>
+        <div class="row auto">
+          <button class="secondary" id="exportVotesCsv">Xuất CSV Vote</button>
+          <button class="secondary" id="reloadVotes">Tải lại</button>
+        </div>
       </div>
       <div class="stats-grid" style="margin-bottom:12px">
         <div class="stat-card"><div class="lbl">Tổng vote khách iu đã nhập</div><div class="val" id="voteSystemTotal">0</div></div>
@@ -210,7 +211,7 @@ tr:last-child td{border-bottom:0}
         <div class="stat-card"><div class="lbl">Số lượt gửi vote trong 5 tuần</div><div class="val" id="campaignBillCount">0</div></div>
         <div class="stat-card"><div class="lbl">Bill đang hiển thị</div><div class="val" id="voteRecordCount">0</div></div>
       </div>
-      <h3 style="margin-top:8px">Tổng hợp vote lẻ theo 5 tuần Mai Vàng</h3>
+      <h3 style="margin-top:8px">Tổng hợp vote lẻ theo 5 tuần Mai Vàng <span class="muted" style="font-weight:400">(Bấm vào thẻ tuần để lọc nhanh)</span></h3>
       <p class="muted">Tạm tính toàn bộ số vote khách iu đã nhập, không cần duyệt bill. Phân tuần theo ngày vote được ghi nhận; tuần cuối 01–07/01/2027.</p>
       <div id="voteWeekSummary" class="week-grid"></div>
       <div class="filter-row">
@@ -316,10 +317,14 @@ tr:last-child td{border-bottom:0}
     <section id="giftsTab" class="panel hidden">
       <div class="row between auto">
         <h2 style="margin:0">Quản lý quà đóng góp (GA)</h2>
-        <button class="secondary" id="reloadGifts">Tải lại</button>
+        <div class="row auto">
+          <button class="secondary" id="exportGiftsCsv">Xuất CSV Quà đóng góp</button>
+          <button class="secondary" id="reloadGifts">Tải lại</button>
+        </div>
       </div>
-      <div class="row" style="margin-top:10px">
-        <select id="giftStatusFilter" style="max-width:240px">
+      <div class="filter-row two-cols">
+        <input id="giftSearch" placeholder="Tìm theo tên quà, người tặng, email hoặc SĐT...">
+        <select id="giftStatusFilter">
           <option value="all">Tất cả trạng thái quà</option>
           <option value="pending">Chờ duyệt (pending)</option>
           <option value="active">Đang mở đổi (active)</option>
@@ -328,9 +333,10 @@ tr:last-child td{border-bottom:0}
           <option value="sold_out">Hết quà (sold_out)</option>
         </select>
       </div>
+      <div class="table-toolbar"><b>Danh sách quà đóng góp</b><span class="muted" id="giftFilterSummary">0 quà</span></div>
       <div id="giftsStatus"></div>
-      <div id="giftList"></div>
-      <p class="muted">Chỉ quà ở trạng thái "Đang mở đổi (active)" mới cho phép thành viên đổi. Giá tim giữ nguyên theo người tặng đặt ra.</p>
+      <div id="giftList" class="cards-grid"></div>
+      <p class="muted" style="margin-top:10px">Chỉ quà ở trạng thái "Đang mở đổi (active)" mới cho phép thành viên đổi. Giá tim giữ nguyên theo người tặng đặt ra.</p>
     </section>
 
     <!-- E. DANH SÁCH ĐỔI QUÀ -->
@@ -342,9 +348,9 @@ tr:last-child td{border-bottom:0}
           <button class="secondary" id="exportOrdersCsv">Xuất tất cả người đổi &amp; chủ quà (CSV)</button>
         </div>
       </div>
-      <div class="row" style="margin-top:10px">
+      <div class="filter-row two-cols">
         <input id="orderSearch" placeholder="Tìm theo tên quà, người đổi, người nhận, SĐT hoặc chủ quà...">
-        <select id="orderStatusFilter" style="max-width:230px">
+        <select id="orderStatusFilter">
           <option value="all">Tất cả trạng thái đơn</option>
           <option value="pending">Chờ duyệt (pending)</option>
           <option value="approved">Đã duyệt (approved)</option>
@@ -354,9 +360,10 @@ tr:last-child td{border-bottom:0}
           <option value="rejected">Từ chối / Hủy</option>
         </select>
       </div>
+      <div class="table-toolbar"><b>Danh sách đơn đổi quà</b><span class="muted" id="orderFilterSummary">0 đơn</span></div>
       <div id="ordersStatus"></div>
-      <div id="orderList"></div>
-      <p class="muted">Bấm "Xem lịch sử &amp; bill vote" để kiểm tra tính hợp lệ của người đổi. Khi bấm "Duyệt đơn", hệ thống sẽ tạo sẵn mẫu email thông tin người nhận để gửi cho chủ quà.</p>
+      <div id="orderList" class="cards-grid"></div>
+      <p class="muted" style="margin-top:10px">Bấm "Xem lịch sử &amp; bill vote" để kiểm tra tính hợp lệ của người đổi. Khi bấm "Duyệt &amp; mở email", hệ thống sẽ mở sẵn email thông tin người nhận để gửi cho chủ quà.</p>
     </section>
 
     <!-- F. QUẢN LÝ DONATE -->
@@ -365,7 +372,7 @@ tr:last-child td{border-bottom:0}
         <h2 style="margin:0">Quản lý Donate</h2>
         <div class="row auto">
           <button class="secondary" id="reloadDonations">Tải lại</button>
-          <button class="secondary" id="exportCsv">Xuất CSV</button>
+          <button class="secondary" id="exportCsv">Xuất CSV Donate</button>
         </div>
       </div>
       <div class="stats-grid" style="margin:12px 0">
@@ -373,40 +380,52 @@ tr:last-child td{border-bottom:0}
         <div class="stat-card"><div class="lbl">Tổng tiền chờ duyệt</div><div class="val" id="donatePendingSum">0 đ</div></div>
         <div class="stat-card red"><div class="lbl">Tổng tiền bị từ chối</div><div class="val" id="donateRejectedSum">0 đ</div></div>
       </div>
-      <div class="row" style="margin-bottom:8px">
-        <select id="donateStatusFilter" style="max-width:230px">
+      <div class="filter-row two-cols">
+        <input id="donateSearch" placeholder="Tìm theo nickname, email hoặc lời nhắn...">
+        <select id="donateStatusFilter">
           <option value="all">Tất cả trạng thái</option>
           <option value="pending">Chờ duyệt (pending)</option>
           <option value="approved">Đã duyệt (approved)</option>
           <option value="rejected">Từ chối (rejected)</option>
         </select>
       </div>
+      <div class="table-toolbar"><b>Danh sách khoản đóng góp</b><span class="muted" id="donateFilterSummary">0 khoản</span></div>
       <div id="donationsStatus"></div>
-      <div id="donationList"></div>
-      <p class="muted">Thông tin email, số tiền và ảnh chuyển khoản chỉ hiển thị trong khu vực Admin.</p>
+      <div id="donationList" class="cards-grid"></div>
+      <p class="muted" style="margin-top:10px">Thông tin email, số tiền và ảnh chuyển khoản chỉ hiển thị trong khu vực Admin.</p>
     </section>
 
     <!-- G. HỘP THƯ MAY MẮN -->
     <section id="phrasesTab" class="panel hidden">
       <div class="row between auto">
         <h2 style="margin:0">Quản lý câu nói Hộp thư may mắn</h2>
-        <button class="secondary" id="reloadPhrases">Tải lại</button>
+        <div class="row auto">
+          <button class="secondary" id="exportPhrasesCsv">Xuất CSV Hộp thư</button>
+          <button class="secondary" id="reloadPhrases">Tải lại</button>
+        </div>
       </div>
       <label for="newPhrase">Thêm câu nói mới</label>
       <textarea id="newPhrase" rows="3" maxlength="1000" placeholder="Nhập lời chúc hoặc câu nói từ Bùi Công Nam..."></textarea>
-      <div style="margin-top:10px"><button id="addPhrase">Thêm câu nói</button></div>
+      <div class="row between auto" style="margin-top:10px">
+        <button id="addPhrase">Thêm câu nói</button>
+        <input id="phraseSearch" placeholder="Tìm câu nói trong hộp thư..." style="max-width:320px">
+      </div>
       <div id="phrasesStatus"></div>
-      <div id="phraseList"></div>
+      <div id="phraseList" class="cards-grid" style="margin-top:12px"></div>
     </section>
 
     <!-- H. HOẠT ĐỘNG CỘNG ĐỒNG -->
     <section id="activitiesTab" class="panel hidden">
       <div class="row between auto">
         <h2 style="margin:0">Duyệt hoạt động cộng đồng</h2>
-        <button class="secondary" id="reloadActivities">Tải lại</button>
+        <div class="row auto">
+          <button class="secondary" id="exportActivitiesCsv">Xuất CSV Hoạt động</button>
+          <button class="secondary" id="reloadActivities">Tải lại</button>
+        </div>
       </div>
-      <div class="row" style="margin-top:10px">
-        <select id="activityStatusFilter" style="max-width:240px">
+      <div class="filter-row two-cols">
+        <input id="activitySearch" placeholder="Tìm theo tiêu đề hoạt động, người đăng hoặc link...">
+        <select id="activityStatusFilter">
           <option value="all">Tất cả trạng thái</option>
           <option value="pending">Chờ duyệt (pending)</option>
           <option value="approved">Đã duyệt hiển thị (approved)</option>
@@ -414,8 +433,9 @@ tr:last-child td{border-bottom:0}
           <option value="hidden">Đang ẩn (hidden)</option>
         </select>
       </div>
+      <div class="table-toolbar"><b>Danh sách hoạt động cộng đồng</b><span class="muted" id="activityFilterSummary">0 hoạt động</span></div>
       <div id="activitiesStatus"></div>
-      <div id="activityAdminList"></div>
+      <div id="activityAdminList" class="cards-grid"></div>
     </section>
   </main>
 </div>
@@ -458,6 +478,7 @@ tr:last-child td{border-bottom:0}
   let giftsCache = [];
   let ordersCache = [];
   let donationsCache = [];
+  let phrasesCache = [];
   let activitiesCache = [];
 
   const $ = id => document.getElementById(id);
@@ -467,6 +488,46 @@ tr:last-child td{border-bottom:0}
 
   function shipLabel(code) {
     return code === "donor_pays" ? "Người gửi trả ship" : "Người nhận trả ship";
+  }
+
+  function downloadCsv(filename, headers, rows) {
+    const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const csv = "\uFEFF" + [
+      headers.map(esc).join(","),
+      ...rows.map(r => r.map(esc).join(","))
+    ].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function updateNavBadge(badgeId, count) {
+    const el = $(badgeId);
+    if (!el) return;
+    const num = Number(count) || 0;
+    el.textContent = num;
+    el.classList.toggle("hidden", num <= 0);
+  }
+
+  function createKvGrid(pairs) {
+    const grid = document.createElement("div");
+    grid.className = "info-kv";
+    pairs.forEach(([k, v]) => {
+      const kEl = document.createElement("div");
+      kEl.className = "k";
+      kEl.textContent = k;
+      const vEl = document.createElement("div");
+      vEl.className = "v";
+      vEl.textContent = v ?? "-";
+      grid.append(kEl, vEl);
+    });
+    return grid;
   }
 
   function showStatus(el, message, ok = false) {
@@ -537,7 +598,6 @@ tr:last-child td{border-bottom:0}
     return data;
   }
 
-  // Thử nhiều action name phòng trường hợp backend đặt tên khác nhau (vd: update_gift / review_gift)
   async function requestFallback(url, payloads, withToken = true) {
     let lastErr;
     for (const p of payloads) {
@@ -598,6 +658,7 @@ tr:last-child td{border-bottom:0}
   // ==========================================
   // A. TỔNG QUAN
   // ==========================================
+  let lastOverviewStats = {};
   async function loadOverview() {
     const status = $("overviewStatus");
     clearStatus(status);
@@ -608,10 +669,11 @@ tr:last-child td{border-bottom:0}
         request(FAN_ADMIN, { action: "list_votes" }, true).catch(() => ({ votes: [] }))
       ]);
       const st = adminData.stats || {};
+      lastOverviewStats = st;
       $("statMembers").textContent = fmtNum(st.total_members);
       votesCache = Array.isArray(voteData.votes) ? voteData.votes : [];
-      const overviewVotes = votesCache;
-      $("statVotes").textContent = fmtNum(overviewVotes.reduce((sum, v) => sum + voteCount(v), 0));
+      const totalEnteredVotes = votesCache.reduce((sum, v) => sum + voteCount(v), 0);
+      $("statVotes").textContent = fmtNum(totalEnteredVotes);
       renderOverviewWeeks();
       $("overviewUpdatedAt").textContent = "Cập nhật lúc " + new Date().toLocaleString("vi-VN");
       $("statHearts").textContent = fmtNum(st.total_hearts) + " 💛";
@@ -624,12 +686,37 @@ tr:last-child td{border-bottom:0}
       const approvedDonate = donateRows
         .filter(d => d.status === "approved")
         .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+      const pendingDonateCount = donateRows.filter(d => (d.status || "pending") === "pending").length;
       $("statApprovedDonate").textContent = fmtMoney(approvedDonate);
+
+      updateNavBadge("badgePendingGifts", st.pending_gifts);
+      updateNavBadge("badgePendingOrders", st.pending_orders);
+      updateNavBadge("badgePendingDonations", pendingDonateCount);
+      updateNavBadge("badgePendingActs", st.pending_activities || 0);
     } catch (e) {
       showStatus(status, "Không tải được số liệu tổng quan: " + e.message);
     }
   }
   $("reloadOverview").onclick = loadOverview;
+
+  $("exportOverviewCsv").onclick = () => {
+    const totals = campaignTotalsByWeek();
+    const totalEnteredVotes = votesCache.reduce((sum, v) => sum + voteCount(v), 0);
+    const approvedDonate = donationsCache
+      .filter(d => d.status === "approved")
+      .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+    const rows = [
+      ["Tổng số thành viên", lastOverviewStats.total_members ?? 0],
+      ["Tổng vote khách iu đã nhập (tạm tính)", totalEnteredVotes],
+      ["Tổng số tim đang lưu hành", lastOverviewStats.total_hearts ?? 0],
+      ["Tổng đơn đổi quà", lastOverviewStats.pending_orders ?? 0],
+      ["Quà đóng góp chờ duyệt", lastOverviewStats.pending_gifts ?? 0],
+      ["Hoạt động chờ duyệt", lastOverviewStats.pending_activities ?? 0],
+      ["Tổng tiền Donate đã duyệt (VND)", approvedDonate],
+      ...totals.map(w => [`${w.label} (${w.range}) - Vote / Lượt gửi`, `${w.votes} vote / ${w.bills} lượt`])
+    ];
+    downloadCsv("khach-iu-tong-quan.csv", ["Chỉ số", "Giá trị"], rows);
+  };
 
   // ==========================================
   // B. QUẢN LÝ VOTE - TỔNG HỢP CHIẾN DỊCH 5 TUẦN
@@ -668,7 +755,6 @@ tr:last-child td{border-bottom:0}
   }
 
   function campaignVoteRows() {
-    // Tạm tính tất cả lượt vote người dùng đã nhập, không phụ thuộc trạng thái duyệt bill.
     return votesCache.filter(v => campaignWeekForVote(v));
   }
 
@@ -701,17 +787,39 @@ tr:last-child td{border-bottom:0}
     const totals = campaignTotalsByWeek();
     const totalVotes = totals.reduce((sum, w) => sum + w.votes, 0);
     const totalBills = totals.reduce((sum, w) => sum + w.bills, 0);
+    const currentWeekFilter = $("voteWeekFilter")?.value || "all";
     $("campaignVoteTotal").textContent = fmtNum(totalVotes);
     $("campaignBillCount").textContent = fmtNum(totalBills);
     host.innerHTML = "";
     totals.forEach(w => {
       const card = document.createElement("div");
-      card.className = "week-card";
+      card.className = "week-card clickable" + (currentWeekFilter === w.key ? " active" : "");
+      card.title = "Bấm để lọc hoặc bỏ lọc " + w.label;
+      card.onclick = () => {
+        const sel = $("voteWeekFilter");
+        sel.value = sel.value === w.key ? "all" : w.key;
+        renderVoteWeekSummary();
+        renderVotes();
+      };
       const name = document.createElement("div"); name.className = "week-name"; name.textContent = `${w.label} · ${w.range}`;
       const total = document.createElement("div"); total.className = "week-total"; total.textContent = fmtNum(w.votes);
       const meta = document.createElement("div"); meta.className = "week-meta"; meta.textContent = `${fmtNum(w.bills)} lượt gửi vote`;
       card.append(name, total, meta);
       host.appendChild(card);
+    });
+  }
+
+  function getFilteredVotes() {
+    const q = $("voteSearch").value.trim().toLowerCase();
+    const filter = $("voteStatusFilter").value;
+    const weekFilter = $("voteWeekFilter")?.value || "all";
+    return votesCache.filter(v => {
+      const matchName = !q || (v.nickname || "").toLowerCase().includes(q);
+      const st = v.status || "approved";
+      const week = campaignWeekForVote(v);
+      const matchStatus = filter === "all" || st === filter;
+      const matchWeek = weekFilter === "all" || (weekFilter === "outside" ? !week : week?.key === weekFilter);
+      return matchName && matchStatus && matchWeek;
     });
   }
 
@@ -734,18 +842,7 @@ tr:last-child td{border-bottom:0}
 
   function renderVotes() {
     const tbody = $("voteTableBody");
-    const q = $("voteSearch").value.trim().toLowerCase();
-    const filter = $("voteStatusFilter").value;
-    const weekFilter = $("voteWeekFilter")?.value || "all";
-
-    const filtered = votesCache.filter(v => {
-      const matchName = !q || (v.nickname || "").toLowerCase().includes(q);
-      const st = v.status || "approved";
-      const week = campaignWeekForVote(v);
-      const matchStatus = filter === "all" || st === filter;
-      const matchWeek = weekFilter === "all" || (weekFilter === "outside" ? !week : week?.key === weekFilter);
-      return matchName && matchStatus && matchWeek;
-    });
+    const filtered = getFilteredVotes();
 
     $("voteRecordCount").textContent = fmtNum(filtered.length);
     const shownVotes = filtered.reduce((sum, v) => sum + voteCount(v), 0);
@@ -757,12 +854,18 @@ tr:last-child td{border-bottom:0}
       return;
     }
 
+    const memberTotals = new Map();
+    votesCache.forEach(x => {
+      const k = String(x.nickname || "").trim().toLocaleLowerCase("vi");
+      memberTotals.set(k, (memberTotals.get(k) || 0) + voteCount(x));
+    });
+
     filtered.forEach(v => {
       const tr = document.createElement("tr");
       const tdName = document.createElement("td");
       const b = document.createElement("b"); b.textContent = v.nickname || "Không rõ"; tdName.appendChild(b);
       const nicknameKey = String(v.nickname || "").trim().toLocaleLowerCase("vi");
-      const memberEnteredTotal = votesCache.filter(x => String(x.nickname || "").trim().toLocaleLowerCase("vi") === nicknameKey).reduce((sum, x) => sum + voteCount(x), 0);
+      const memberEnteredTotal = memberTotals.get(nicknameKey) || 0;
       const tdMemTotal = document.createElement("td"); tdMemTotal.textContent = fmtNum(memberEnteredTotal) + " vote";
       const tdVoteDate = document.createElement("td");
       const week = campaignWeekForVote(v);
@@ -785,10 +888,35 @@ tr:last-child td{border-bottom:0}
       tbody.appendChild(tr);
     });
   }
+
+  $("exportVotesCsv").onclick = () => {
+    const filtered = getFilteredVotes();
+    if (!filtered.length) {
+      showStatus($("votesStatus"), "Không có dữ liệu vote đang hiển thị để xuất.");
+      return;
+    }
+    const headers = ["ID", "Nickname", "Ngày vote", "Tuần chiến dịch", "Số vote lần gửi", "Thời gian gửi", "Trạng thái", "Số ảnh minh chứng"];
+    const rows = filtered.map(v => {
+      const week = campaignWeekForVote(v);
+      const proofs = Array.isArray(v.proofs) && v.proofs.length ? v.proofs : (v.proof_url ? [{ proof_url: v.proof_url }] : []);
+      return [
+        v.id || "",
+        v.nickname || "",
+        v.vote_date || "",
+        week ? `${week.label} (${week.range})` : "Ngoài 5 tuần",
+        voteCount(v),
+        v.created_at || "",
+        statusLabel(v.status || "approved"),
+        proofs.filter(p => p.proof_url).length
+      ];
+    });
+    downloadCsv("khach-iu-danh-sach-vote.csv", headers, rows);
+  };
+
   $("reloadVotes").onclick = loadVotes;
   $("voteSearch").oninput = renderVotes;
   $("voteStatusFilter").onchange = renderVotes;
-  $("voteWeekFilter").onchange = renderVotes;
+  $("voteWeekFilter").onchange = () => { renderVoteWeekSummary(); renderVotes(); };
 
   // ==========================================
   // C. QUẢN LÝ THÀNH VIÊN - XẾP HẠNG TỔNG & TỪNG TUẦN
@@ -907,6 +1035,11 @@ tr:last-child td{border-bottom:0}
         nickname: m.nickname || "",
         joined: m.created_at || "",
         campaign: campaign.total,
+        w1: campaign.weeks.w1 || 0,
+        w2: campaign.weeks.w2 || 0,
+        w3: campaign.weeks.w3 || 0,
+        w4: campaign.weeks.w4 || 0,
+        w5: campaign.weeks.w5 || 0,
         week: selectedWeek === "all" ? "" : campaign.weeks[selectedWeek] || 0,
         hearts: Number(m.hearts_balance ?? m.hearts) || 0
       };
@@ -917,17 +1050,14 @@ tr:last-child td{border-bottom:0}
     rows.sort((a, b) => selectedWeek === "all" ? b.campaign - a.campaign : b.week - a.week);
     const weekName = selectedWeek === "all" ? "Tong_chien_dich" : selectedWeek;
     let rank = 0;
-    const csv = [
-      ["Hang", "Nickname", "Ngay_dang_ky", "Tong_vote_5_tuan", "Vote_tuan_chon", "So_du_tim"],
-      ...rows.map(m => {
+    downloadCsv(
+      `khach-iu-xep-hang-${weekName}.csv`,
+      ["Hạng", "Nickname", "Ngày đăng ký", "Tổng vote 5 tuần", "Tuần 1", "Tuần 2", "Tuần 3", "Tuần 4", "Tuần 5", "Số dư tim"],
+      rows.map(m => {
         const score = selectedWeek === "all" ? m.campaign : m.week;
-        return [score > 0 ? ++rank : "", m.nickname, m.joined, m.campaign, m.week, m.hearts];
+        return [score > 0 ? ++rank : "", m.nickname, m.joined, m.campaign, m.w1, m.w2, m.w3, m.w4, m.w5, m.hearts];
       })
-    ].map(row => row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
-    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = `khach-iu-xep-hang-${weekName}.csv`; a.click();
-    URL.revokeObjectURL(url);
+    );
   }
 
   $("reloadMembers").onclick = loadMembers;
@@ -937,7 +1067,7 @@ tr:last-child td{border-bottom:0}
   $("memberWeekFilter").onchange = renderMembers;
   $("exportMembersCsv").onclick = exportMembersCsv;
 
-  // Modal chi tiết thành viên & bill vote (hỗ trợ cả memberId hoặc tìm qua nickname)
+  // Modal chi tiết thành viên & bill vote
   async function openMemberDetail(memberId, nickname) {
     $("modalMemberTitle").textContent = "Chi tiết lịch sử vote: " + (nickname || "Thành viên");
     $("modalMemberSub").textContent = memberId ? ("ID: " + memberId) : ("Nickname: " + (nickname || "-"));
@@ -992,7 +1122,7 @@ tr:last-child td{border-bottom:0}
       } else {
         votes.forEach(v => {
           const box = document.createElement("div");
-          box.className = "item";
+          box.className = "item single-col";
           const line = document.createElement("div");
           line.className = "row between auto";
           line.innerHTML = `<span><b>+${fmtNum(v.vote_count)} vote</b> (${v.vote_date || "-"}) · Gửi lúc: ${fmtDate(v.created_at)}</span>`;
@@ -1000,6 +1130,7 @@ tr:last-child td{border-bottom:0}
           box.appendChild(line);
 
           const proofItems = Array.isArray(v.proofs) && v.proofs.length ? v.proofs : (v.proof_url ? [{ proof_url: v.proof_url }] : []);
+          const proofWrap = document.createElement("div");
           proofItems.filter(p => p.proof_url).forEach((proof, proofIndex) => {
             const btn = document.createElement("button");
             btn.className = "secondary sm";
@@ -1007,8 +1138,9 @@ tr:last-child td{border-bottom:0}
             btn.style.marginRight = "5px";
             btn.textContent = proofItems.length > 1 ? `Xem ảnh ${proofIndex + 1}` : "Xem ảnh bill";
             btn.onclick = () => openImagePreview(proof.proof_url, `Bill vote (${v.vote_date || ""}) – ${nickname || ""}`);
-            box.appendChild(btn);
+            proofWrap.appendChild(btn);
           });
+          if (proofWrap.childNodes.length) box.appendChild(proofWrap);
           wrap.appendChild(box);
         });
       }
@@ -1025,7 +1157,7 @@ tr:last-child td{border-bottom:0}
       } else {
         orders.forEach(o => {
           const box = document.createElement("div");
-          box.className = "item";
+          box.className = "item single-col";
           box.innerHTML = `<b>${o.gift_title || "Quà tặng"}</b> (${fmtNum(o.hearts_spent)} 💛) – Trạng thái: ${statusLabel(o.status)}<br><span class="muted">${fmtDate(o.created_at)}</span>`;
           wrap.appendChild(box);
         });
@@ -1040,10 +1172,9 @@ tr:last-child td{border-bottom:0}
   $("closeMemberModal").onclick = () => $("memberModal").classList.add("hidden");
   $("memberModal").onclick = e => { if (e.target === $("memberModal")) $("memberModal").classList.add("hidden"); };
 
-    // ==========================================
+  // ==========================================
   // D. QUẢN LÝ QUÀ ĐÓNG GÓP (GA)
   // ==========================================
-
   function extractDonorInfo(obj = {}) {
     const donor = obj.donor || {};
     return {
@@ -1066,6 +1197,7 @@ tr:last-child td{border-bottom:0}
     try {
       const data = await request(FAN_ADMIN, { action: "list_gifts" }, true);
       giftsCache = data.gifts || data.rows || [];
+      updateNavBadge("badgePendingGifts", giftsCache.filter(g => (g.status || "pending") === "pending").length);
       renderGifts();
     } catch (e) {
       list.textContent = "";
@@ -1073,18 +1205,29 @@ tr:last-child td{border-bottom:0}
     }
   }
 
+  function getFilteredGifts() {
+    const filter = $("giftStatusFilter").value;
+    const q = $("giftSearch").value.trim().toLowerCase();
+    return giftsCache.filter(g => {
+      const matchSt = filter === "all" || (g.status || "pending") === filter;
+      if (!matchSt) return false;
+      if (!q) return true;
+      const donor = extractDonorInfo(g);
+      const hay = [g.name, g.title, g.description, donor.name, donor.email, donor.contact]
+        .filter(Boolean).join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
   function renderGifts() {
     const list = $("giftList");
-    const filter = $("giftStatusFilter").value;
-
-    const filtered = giftsCache.filter(g =>
-      filter === "all" || (g.status || "pending") === filter
-    );
+    const filtered = getFilteredGifts();
+    $("giftFilterSummary").textContent = `${fmtNum(filtered.length)} / ${fmtNum(giftsCache.length)} quà`;
 
     list.innerHTML = "";
 
     if (!filtered.length) {
-      list.textContent = "Không có quà đóng góp nào phù hợp.";
+      list.innerHTML = '<div class="muted">Không có quà đóng góp nào phù hợp.</div>';
       return;
     }
 
@@ -1095,6 +1238,9 @@ tr:last-child td{border-bottom:0}
       box.className = "item" + (g.image_url ? " media-card" : "");
 
       const info = document.createElement("div");
+      info.style.display = "flex";
+      info.style.flexDirection = "column";
+      info.style.gap = "8px";
 
       const head = document.createElement("div");
       head.className = "row between auto";
@@ -1105,26 +1251,25 @@ tr:last-child td{border-bottom:0}
 
       head.append(title, makeBadge(g.status || "pending"));
 
-      const meta = document.createElement("p");
-      meta.style.whiteSpace = "pre-line";
-      meta.textContent =
-        `Người tặng: ${donor.name}\n` +
-        `Email: ${donor.email}\n` +
-        `SĐT/Liên hệ: ${donor.contact}\n` +
-        `Số lượng: còn ${fmtNum(g.remaining_qty ?? g.quantity)} / ${fmtNum(g.quantity)}\n` +
-        `Phí ship: ${shipLabel(g.shipping_payer || g.shipping_option)}\n` +
-        `Mô tả: ${g.description || "Không có mô tả"}\n` +
-        `Ngày gửi: ${fmtDate(g.created_at)}`;
+      const kv = createKvGrid([
+        ["Người tặng", donor.name],
+        ["Email", donor.email],
+        ["SĐT / Liên hệ", donor.contact],
+        ["Số lượng", `Còn ${fmtNum(g.remaining_qty ?? g.quantity)} / ${fmtNum(g.quantity)}`],
+        ["Phí ship", shipLabel(g.shipping_payer || g.shipping_option)],
+        ["Mô tả", g.description || "Không có mô tả"],
+        ["Ngày gửi", fmtDate(g.created_at)]
+      ]);
 
       const actions = document.createElement("div");
       actions.className = "row auto";
-      actions.style.marginTop = "8px";
+      actions.style.marginTop = "4px";
 
       const statuses = [
-        { st: "active", label: "Duyệt & Mở đổi", cls: "ok-btn" },
+        { st: "active", label: "✓ Duyệt & Mở đổi", cls: "ok-btn" },
         { st: "hidden", label: "Ẩn quà", cls: "secondary" },
-        { st: "sold_out", label: "Đánh dấu hết quà", cls: "secondary" },
-        { st: "rejected", label: "Từ chối", cls: "danger" }
+        { st: "sold_out", label: "Hết quà", cls: "secondary" },
+        { st: "rejected", label: "✕ Từ chối", cls: "danger" }
       ];
 
       statuses.forEach(s => {
@@ -1138,7 +1283,7 @@ tr:last-child td{border-bottom:0}
         actions.appendChild(btn);
       });
 
-      info.append(head, meta, actions);
+      info.append(head, kv, actions);
       box.appendChild(info);
 
       if (g.image_url) {
@@ -1160,7 +1305,6 @@ tr:last-child td{border-bottom:0}
     clearStatus($("giftsStatus"));
 
     try {
-      // fan-admin hiện hỗ trợ action update_gift
       await request(FAN_ADMIN, {
         action: "update_gift",
         id,
@@ -1185,44 +1329,64 @@ tr:last-child td{border-bottom:0}
     }
   }
 
+  $("exportGiftsCsv").onclick = () => {
+    const filtered = getFilteredGifts();
+    if (!filtered.length) {
+      showStatus($("giftsStatus"), "Không có dữ liệu quà đóng góp để xuất.");
+      return;
+    }
+    const headers = [
+      "ID Quà", "Tên Quà", "Giá Tim", "Số Lượng Ban Đầu", "Số Lượng Còn Lại",
+      "Tên Người Tặng", "Email Người Tặng", "SĐT/Liên Hệ", "Bên Trả Ship",
+      "Mô Tả", "Trạng Thái", "Ngày Gửi"
+    ];
+    const rows = filtered.map(g => {
+      const donor = extractDonorInfo(g);
+      return [
+        g.id || "",
+        g.name || g.title || "",
+        g.hearts_cost ?? g.heart_price ?? 0,
+        g.quantity ?? 0,
+        g.remaining_qty ?? g.quantity ?? 0,
+        donor.name,
+        donor.email,
+        donor.contact,
+        shipLabel(g.shipping_payer || g.shipping_option),
+        g.description || "",
+        statusLabel(g.status || "pending"),
+        g.created_at || ""
+      ];
+    });
+    downloadCsv("khach-iu-qua-dong-gop.csv", headers, rows);
+  };
+
   $("reloadGifts").onclick = loadGifts;
   $("giftStatusFilter").onchange = renderGifts;
+  $("giftSearch").oninput = renderGifts;
 
-    // ==========================================
+  // ==========================================
   // E. DANH SÁCH ĐỔI QUÀ
   // ==========================================
-
   function enrichOrderWithGift(o) {
     const gift = giftsCache.find(g => g.id === o.gift_id) || o.gift || {};
     const donor = extractDonorInfo(gift);
 
     return {
       ...o,
-
-      // Thông tin quà
       _giftTitle:
         o.gift_name || o.gift_title || gift.name || gift.title || "Quà tặng",
-
-      // Người đổi quà
       _redeemerName:
         o.redeemer_nickname || o.member_nickname || o.nickname || "-",
-
-      // Người đóng góp quà
       _donorName:
         o.donor_name || o.donor_nickname ||
         gift.donor_name || gift.donor_nickname || donor.name || "-",
-
-      // Ưu tiên email lưu trực tiếp trên đơn đổi quà
       _donorEmail:
         o.ga_email || o.donor_email ||
         gift.ga_email || gift.donor_email || donor.email || "Chưa có email",
-
       _donorPhone:
         o.donor_phone || gift.donor_phone || donor.contact || "-",
-
       _donorContact:
         o.donor_phone || gift.donor_phone || donor.contact || "-",
-
       _shipPayer:
         o.shipping_choice || o.shipping_payer ||
         gift.shipping_payer || gift.shipping_option || "recipient_pays"
@@ -1279,7 +1443,6 @@ Trân trọng cảm ơn bạn rất nhiều! 💛`;
 
       const results = await Promise.all(promises);
       const ordData = results[0];
-
       const giftData = results[1];
 
       if (giftData) {
@@ -1289,6 +1452,7 @@ Trân trọng cảm ơn bạn rất nhiều! 💛`;
       ordersCache = (ordData.orders || ordData.rows || [])
         .map(enrichOrderWithGift);
 
+      updateNavBadge("badgePendingOrders", ordersCache.filter(o => (o.status || "pending") === "pending").length);
       renderOrders();
     } catch (e) {
       list.textContent = "";
@@ -1299,356 +1463,312 @@ Trân trọng cảm ơn bạn rất nhiều! 💛`;
     }
   }
 
+  function renderOrders() {
+    const list = $("orderList");
+    const q = $("orderSearch").value.trim().toLowerCase();
+    const stFilter = $("orderStatusFilter").value;
 
-  
-function renderOrders() {
-  const list = $("orderList");
-  const q = $("orderSearch").value.trim().toLowerCase();
-  const stFilter = $("orderStatusFilter").value;
+    const filtered = ordersCache.filter(o => {
+      const st = o.status || "pending";
 
-  const filtered = ordersCache.filter(o => {
-    const st = o.status || "pending";
+      const matchSt =
+        stFilter === "all" ||
+        (stFilter === "rejected"
+          ? st === "rejected" || st === "cancelled"
+          : st === stFilter);
 
-    const matchSt =
-      stFilter === "all" ||
-      (stFilter === "rejected"
-        ? st === "rejected" || st === "cancelled"
-        : st === stFilter);
+      if (!matchSt) return false;
+      if (!q) return true;
 
-    if (!matchSt) return false;
-    if (!q) return true;
+      const hay = [
+        o._giftTitle,
+        o._redeemerName,
+        o.recipient_name,
+        o.recipient_phone,
+        o.recipient_address,
+        o._donorName,
+        o._donorEmail,
+        o._donorPhone
+      ].filter(Boolean).join(" ").toLowerCase();
 
-    const hay = [
-      o._giftTitle,
-      o._redeemerName,
-      o.recipient_name,
-      o.recipient_phone,
-      o.recipient_address,
-      o._donorName,
-      o._donorEmail,
-      o._donorPhone
-    ].filter(Boolean).join(" ").toLowerCase();
+      return hay.includes(q);
+    });
 
-    return hay.includes(q);
-  });
+    $("orderFilterSummary").textContent = `${fmtNum(filtered.length)} / ${fmtNum(ordersCache.length)} đơn`;
+    list.innerHTML = "";
 
-  list.innerHTML = "";
+    if (!filtered.length) {
+      list.innerHTML = '<div class="muted">Chưa có đơn đổi quà nào phù hợp.</div>';
+      return;
+    }
 
-  if (!filtered.length) {
-    list.textContent = "Chưa có đơn đổi quà nào phù hợp.";
-    return;
+    filtered.forEach(o => {
+      const box = document.createElement("div");
+      box.className = "item";
+
+      const status = o.status || "pending";
+
+      const head = document.createElement("div");
+      head.className = "row between auto";
+
+      const title = document.createElement("b");
+      title.textContent =
+        `${o._giftTitle} · Người đổi: ${o._redeemerName} (${fmtNum(o.hearts_spent)} 💛)`;
+
+      head.append(title, makeBadge(status));
+
+      const detail = createKvGrid([
+        ["Người nhận", o.recipient_name || "-"],
+        ["SĐT nhận hàng", o.recipient_phone || "-"],
+        ["Địa chỉ nhận", o.recipient_address || "-"],
+        ["Bên tặng quà", o._donorName || "-"],
+        ["Email chủ quà", o._donorEmail || "-"],
+        ["SĐT chủ quà", o._donorPhone || "-"],
+        ["Phí ship", shipLabel(o._shipPayer)],
+        ["Thời gian đổi", fmtDate(o.created_at)]
+      ]);
+
+      const note = document.createElement("textarea");
+      note.rows = 2;
+      note.placeholder = "Ghi chú liên hệ chủ quà...";
+      note.value = o.admin_note || "";
+
+      const actions = document.createElement("div");
+      actions.className = "row auto";
+
+      const inspectBtn = document.createElement("button");
+      inspectBtn.className = "secondary sm";
+      inspectBtn.textContent = "🔍 Xem lịch sử & bill vote";
+
+      inspectBtn.onclick = () => {
+        const memberId = o.fan_id || o.member_id;
+
+        if (!memberId) {
+          showStatus(
+            $("ordersStatus"),
+            "Không tìm thấy mã thành viên của đơn đổi quà."
+          );
+          return;
+        }
+
+        openMemberDetail(memberId, o._redeemerName);
+      };
+
+      actions.appendChild(inspectBtn);
+
+      if (status === "pending") {
+        const approveBtn = document.createElement("button");
+        approveBtn.className = "ok-btn sm";
+        approveBtn.textContent = "✓ Duyệt & mở email";
+        approveBtn.onclick = () =>
+          approveAndEmail(o, note.value, approveBtn);
+
+        const rejectBtn = document.createElement("button");
+        rejectBtn.className = "danger sm";
+        rejectBtn.textContent = "✕ Từ chối & hoàn tim";
+        rejectBtn.onclick = () =>
+          updateOrder(o.id, "rejected", note.value, rejectBtn);
+
+        actions.append(approveBtn, rejectBtn);
+      }
+
+      if (status === "approved") {
+        const approvedLabel = document.createElement("span");
+        approvedLabel.className = "status-badge approved";
+        approvedLabel.textContent = "✓ Đã duyệt";
+        actions.appendChild(approvedLabel);
+      }
+
+      if (status === "rejected") {
+        const rejectedLabel = document.createElement("span");
+        rejectedLabel.className = "status-badge rejected";
+        rejectedLabel.textContent = "✕ Đã từ chối – Đã hoàn tim";
+        actions.appendChild(rejectedLabel);
+      }
+
+      const emailSection = document.createElement("details");
+      emailSection.className = "email-box";
+
+      const email = String(o._donorEmail || "").trim();
+      const hasValidEmail =
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      const emailSummary = document.createElement("summary");
+      emailSummary.textContent =
+        `✉️ Xem trước mẫu email chủ quà (${email || "Chưa có email"})`;
+
+      const { subject, body } = buildDonorEmailText({
+        ...o,
+        admin_note: note.value
+      });
+
+      const emailBody = document.createElement("textarea");
+      emailBody.rows = 6;
+      emailBody.readOnly = true;
+      emailBody.style.background = "#fff";
+      emailBody.style.fontSize = "12px";
+      emailBody.value = body;
+
+      emailSection.append(emailSummary, emailBody);
+
+      if (hasValidEmail) {
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "secondary sm";
+        copyBtn.style.marginTop = "6px";
+        copyBtn.textContent = "Copy nội dung email";
+
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(
+              `Người nhận email: ${email}\n` +
+              `Tiêu đề: ${subject}\n\n${body}`
+            );
+            copyBtn.textContent = "✓ Đã copy!";
+          } catch {
+            showStatus(
+              $("ordersStatus"),
+              "Không tự copy được, bạn có thể bôi đen nội dung để copy."
+            );
+          }
+        };
+
+        emailSection.appendChild(copyBtn);
+      }
+
+      box.append(head, detail, note, actions, emailSection);
+      list.appendChild(box);
+    });
   }
 
-  
-filtered.forEach(o => {
-  const box = document.createElement("div");
-  box.className = "item";
+  async function approveAndEmail(o, admin_note, btnEl) {
+    const email = String(o._donorEmail || "").trim();
 
-  const status = o.status || "pending";
-
-  const head = document.createElement("div");
-  head.className = "row between auto";
-
-  const title = document.createElement("b");
-  title.textContent =
-    `${o._giftTitle} · Người đổi: ${o._redeemerName} (${fmtNum(o.hearts_spent)} 💛)`;
-
-  head.append(title, makeBadge(status));
-
-  const detail = document.createElement("p");
-  detail.style.whiteSpace = "pre-line";
-  detail.textContent =
-    `Người nhận: ${o.recipient_name || "-"}\n` +
-    `SĐT người nhận: ${o.recipient_phone || "-"}\n` +
-    `Địa chỉ: ${o.recipient_address || "-"}\n` +
-    `Bên tặng quà: ${o._donorName || "-"}\n` +
-    `Email người tặng: ${o._donorEmail || "-"}\n` +
-    `SĐT người tặng: ${o._donorPhone || "-"}\n` +
-    `Phí ship: ${shipLabel(o._shipPayer)}\n` +
-    `Thời gian đổi: ${fmtDate(o.created_at)}`;
-
-  const note = document.createElement("textarea");
-  note.rows = 2;
-  note.placeholder = "Ghi chú liên hệ chủ quà...";
-  note.value = o.admin_note || "";
-
-  const actions = document.createElement("div");
-  actions.className = "row auto";
-  actions.style.marginTop = "8px";
-
-  // XEM LỊCH SỬ VOTE VÀ BILL VOTE CỦA NGƯỜI ĐỔI
-  const inspectBtn = document.createElement("button");
-  inspectBtn.className = "secondary sm";
-  inspectBtn.textContent = "🔍 Xem lịch sử & bill vote";
-
-  inspectBtn.onclick = () => {
-    const memberId = o.fan_id || o.member_id;
-
-    if (!memberId) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       showStatus(
         $("ordersStatus"),
-        "Không tìm thấy mã thành viên của đơn đổi quà."
+        "Đơn này chưa có email hợp lệ của người tặng quà."
       );
       return;
     }
 
-    openMemberDetail(memberId, o._redeemerName);
-  };
+    const { subject, body } = buildDonorEmailText({
+      ...o,
+      admin_note
+    });
 
-  actions.appendChild(inspectBtn);
+    const mailLink = document.createElement("a");
+    mailLink.href =
+      `mailto:${email}` +
+      `?subject=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`;
 
-  // ĐƠN ĐANG CHỜ DUYỆT
-  if (status === "pending") {
-    const approveBtn = document.createElement("button");
-    approveBtn.className = "ok-btn sm";
-    approveBtn.textContent = "✓ Duyệt & mở email";
-    approveBtn.onclick = () =>
-      approveAndEmail(o, note.value, approveBtn);
+    document.body.appendChild(mailLink);
+    mailLink.click();
+    mailLink.remove();
 
-    const rejectBtn = document.createElement("button");
-    rejectBtn.className = "danger sm";
-    rejectBtn.textContent = "✕ Từ chối & hoàn tim";
-    rejectBtn.onclick = () =>
-      updateOrder(o.id, "rejected", note.value, rejectBtn);
-
-    actions.append(approveBtn, rejectBtn);
+    await updateOrder(o.id, "approved", admin_note, btnEl);
   }
 
-  // HIỂN THỊ TRẠNG THÁI ĐÃ DUYỆT
-  if (status === "approved") {
-    const approvedLabel = document.createElement("span");
-    approvedLabel.className = "status-badge approved";
-    approvedLabel.textContent = "✓ Đã duyệt";
-    actions.appendChild(approvedLabel);
-  }
+  async function updateOrder(id, status, admin_note, btnEl) {
+    if (btnEl) btnEl.disabled = true;
+    clearStatus($("ordersStatus"));
 
-  // HIỂN THỊ TRẠNG THÁI ĐÃ TỪ CHỐI
-  if (status === "rejected") {
-    const rejectedLabel = document.createElement("span");
-    rejectedLabel.className = "status-badge rejected";
-    rejectedLabel.textContent = "✕ Đã từ chối – Đã hoàn tim";
-    actions.appendChild(rejectedLabel);
-  }
+    try {
+      const result = await request(FAN_ADMIN, {
+        action: "update_order",
+        id,
+        status,
+        admin_note
+      }, true);
 
-  box.append(head, detail, note, actions);
-
-  // KHUNG XEM TRƯỚC EMAIL
-  const emailSection = document.createElement("div");
-  emailSection.className = "email-box";
-
-  const { subject, body } = buildDonorEmailText({
-    ...o,
-    admin_note: note.value
-  });
-
-  const email = String(o._donorEmail || "").trim();
-  const hasValidEmail =
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-  const emailHeading = document.createElement("h4");
-  emailHeading.textContent =
-    `✉️ Email người tặng quà: ${email || "Chưa có email"}`;
-
-  const emailBody = document.createElement("textarea");
-  emailBody.rows = 7;
-  emailBody.readOnly = true;
-  emailBody.style.background = "#fff";
-  emailBody.style.fontSize = "12px";
-  emailBody.value = body;
-
-  emailSection.append(emailHeading, emailBody);
-
-  if (hasValidEmail) {
-    const copyBtn = document.createElement("button");
-    copyBtn.className = "secondary sm";
-    copyBtn.textContent = "Copy nội dung email";
-
-    copyBtn.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(
-          `Người nhận email: ${email}\n` +
-          `Tiêu đề: ${subject}\n\n${body}`
-        );
-        copyBtn.textContent = "✓ Đã copy!";
-      } catch {
+      if (status === "approved") {
         showStatus(
           $("ordersStatus"),
-          "Không tự copy được, bạn có thể bôi đen nội dung để copy."
+          "Đã duyệt đơn và mở ứng dụng email.",
+          true
+        );
+      } else if (status === "rejected") {
+        showStatus(
+          $("ordersStatus"),
+          result?.message || "Đã từ chối đơn và xử lý hoàn kho, hoàn tim.",
+          true
+        );
+      } else {
+        showStatus(
+          $("ordersStatus"),
+          "Đã cập nhật trạng thái đơn đổi quà.",
+          true
         );
       }
-    };
 
-    emailSection.appendChild(copyBtn);
-  }
+      await loadOrders();
 
-  if (status === "approved") {
-    const done = document.createElement("p");
-    done.textContent = "✓ Đơn đã được duyệt. Email đã được mở.";
-    emailSection.appendChild(done);
-  }
-
-  if (status === "rejected") {
-    const done = document.createElement("p");
-    done.textContent = "✕ Đơn đã bị từ chối.";
-    emailSection.appendChild(done);
-  }
-
-  box.appendChild(emailSection);
-  list.appendChild(box);
-});
-} 
-
-
-// MỞ EMAIL TRƯỚC, SAU ĐÓ CẬP NHẬT ĐƠN
-async function approveAndEmail(o, admin_note, btnEl) {
-  const email = String(o._donorEmail || "").trim();
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    showStatus(
-      $("ordersStatus"),
-      "Đơn này chưa có email hợp lệ của người tặng quà."
-    );
-    return;
-  }
-
-  const { subject, body } = buildDonorEmailText({
-    ...o,
-    admin_note
-  });
-
-  // KÍCH HOẠT EMAIL TRONG THAO TÁC CLICK CỦA ADMIN
-  const mailLink = document.createElement("a");
-  mailLink.href =
-    `mailto:${email}` +
-    `?subject=${encodeURIComponent(subject)}` +
-    `&body=${encodeURIComponent(body)}`;
-
-  document.body.appendChild(mailLink);
-  mailLink.click();
-  mailLink.remove();
-
-  // CẬP NHẬT ĐƠN THÀNH ĐÃ DUYỆT
-  await updateOrder(o.id, "approved", admin_note, btnEl);
-}
-
-
-// CẬP NHẬT TRẠNG THÁI ĐƠN
-async function updateOrder(id, status, admin_note, btnEl) {
-  if (btnEl) btnEl.disabled = true;
-  clearStatus($("ordersStatus"));
-
-  try {
-    const result = await request(FAN_ADMIN, {
-      action: "update_order",
-      id,
-      status,
-      admin_note
-    }, true);
-
-    if (status === "approved") {
+    } catch (e) {
       showStatus(
         $("ordersStatus"),
-        "Đã duyệt đơn và mở ứng dụng email.",
-        true
+        "Cập nhật đơn thất bại: " + e.message
       );
-    } else if (status === "rejected") {
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  }
+
+  $("reloadOrders").onclick = loadOrders;
+  $("orderSearch").oninput = renderOrders;
+  $("orderStatusFilter").onchange = renderOrders;
+
+  $("exportOrdersCsv").onclick = () => {
+    if (!ordersCache.length) {
       showStatus(
         $("ordersStatus"),
-        result?.message || "Đã từ chối đơn và xử lý hoàn kho, hoàn tim.",
-        true
+        "Không có dữ liệu đơn đổi quà để xuất."
       );
-    } else {
-      showStatus(
-        $("ordersStatus"),
-        "Đã cập nhật trạng thái đơn đổi quà.",
-        true
-      );
+      return;
     }
 
-    await loadOrders();
+    const headers = [
+      "ID Đơn",
+      "Tên Quà",
+      "Nickname Người Đổi",
+      "Tim Đã Đổi",
+      "Tên Người Nhận",
+      "SĐT Người Nhận",
+      "Địa Chỉ Người Nhận",
+      "Tên Người Tặng Quà",
+      "Email Người Tặng Quà",
+      "Liên Hệ Người Tặng",
+      "Bên Trả Ship",
+      "Trạng Thái Đơn",
+      "Ghi Chú Admin",
+      "Thời Gian Đổi"
+    ];
 
-  } catch (e) {
-    showStatus(
-      $("ordersStatus"),
-      "Cập nhật đơn thất bại: " + e.message
+    const keys = [
+      "id",
+      "_giftTitle",
+      "_redeemerName",
+      "hearts_spent",
+      "recipient_name",
+      "recipient_phone",
+      "recipient_address",
+      "_donorName",
+      "_donorEmail",
+      "_donorContact",
+      "_shipPayer",
+      "status",
+      "admin_note",
+      "created_at"
+    ];
+
+    const rows = ordersCache.map(o =>
+      keys.map(k => {
+        if (k === "_shipPayer") return shipLabel(o[k]);
+        return o[k];
+      })
     );
-  } finally {
-    if (btnEl) btnEl.disabled = false;
-  }
-}
 
-
-$("orderSearch").oninput = renderOrders;
-$("orderStatusFilter").onchange = renderOrders;
-
-$("exportOrdersCsv").onclick = () => {
-  if (!ordersCache.length) {
-    showStatus(
-      $("ordersStatus"),
-      "Không có dữ liệu đơn đổi quà để xuất."
-    );
-    return;
-  }
-
-  const headers = [
-    "ID Đơn",
-    "Tên Quà",
-    "Nickname Người Đổi",
-    "Tim Đã Đổi",
-    "Tên Người Nhận",
-    "SĐT Người Nhận",
-    "Địa Chỉ Người Nhận",
-    "Tên Người Tặng Quà",
-    "Email Người Tặng Quà",
-    "Liên Hệ Người Tặng",
-    "Bên Trả Ship",
-    "Trạng Thái Đơn",
-    "Ghi Chú Admin",
-    "Thời Gian Đổi"
-  ];
-
-  const keys = [
-    "id",
-    "_giftTitle",
-    "_redeemerName",
-    "hearts_spent",
-    "recipient_name",
-    "recipient_phone",
-    "recipient_address",
-    "_donorName",
-    "_donorEmail",
-    "_donorContact",
-    "_shipPayer",
-    "status",
-    "admin_note",
-    "created_at"
-  ];
-
-  const esc = v =>
-    '"' + String(v ?? "").replace(/"/g, '""') + '"';
-
-  const rows = ordersCache.map(o =>
-    keys.map(k => {
-      if (k === "_shipPayer") return esc(shipLabel(o[k]));
-      return esc(o[k]);
-    }).join(",")
-  );
-
-  const csv =
-    "\uFEFF" +
-    [headers.map(esc).join(","), ...rows].join("\r\n");
-
-  const blob = new Blob([csv], {
-    type: "text/csv;charset=utf-8;"
-  });
-
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "khach-iu-danh-sach-doi-qua-va-chu-qua.csv";
-  a.click();
-
-  URL.revokeObjectURL(a.href);
-};
+    downloadCsv("khach-iu-danh-sach-doi-qua-va-chu-qua.csv", headers, rows);
+  };
 
   // ==========================================
   // F. QUẢN LÝ DONATE
@@ -1660,6 +1780,7 @@ $("exportOrdersCsv").onclick = () => {
     try {
       const data = await request(DONATE_API, { action: "admin_list" }, true);
       donationsCache = Array.isArray(data.rows) ? data.rows : (Array.isArray(data.donations) ? data.donations : (Array.isArray(data.data) ? data.data : []));
+      updateNavBadge("badgePendingDonations", donationsCache.filter(d => (d.status || "pending") === "pending").length);
       renderDonations();
     } catch (e) {
       list.textContent = "";
@@ -1667,9 +1788,21 @@ $("exportOrdersCsv").onclick = () => {
     }
   }
 
+  function getFilteredDonations() {
+    const filter = $("donateStatusFilter").value;
+    const q = $("donateSearch").value.trim().toLowerCase();
+    return donationsCache.filter(d => {
+      const matchSt = filter === "all" || (d.status || "pending") === filter;
+      if (!matchSt) return false;
+      if (!q) return true;
+      const hay = [d.nickname, d.email, d.message, d.admin_note]
+        .filter(Boolean).join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
   function renderDonations() {
     const list = $("donationList");
-    const filter = $("donateStatusFilter").value;
 
     let sumApproved = 0, sumPending = 0, sumRejected = 0;
     donationsCache.forEach(d => {
@@ -1682,29 +1815,35 @@ $("exportOrdersCsv").onclick = () => {
     $("donatePendingSum").textContent = fmtMoney(sumPending);
     $("donateRejectedSum").textContent = fmtMoney(sumRejected);
 
-    const filtered = donationsCache.filter(d => filter === "all" || (d.status || "pending") === filter);
+    const filtered = getFilteredDonations();
+    $("donateFilterSummary").textContent = `${fmtNum(filtered.length)} / ${fmtNum(donationsCache.length)} khoản`;
     list.innerHTML = "";
     if (!filtered.length) {
-      list.textContent = "Chưa có khoản Donate nào phù hợp.";
+      list.innerHTML = '<div class="muted">Chưa có khoản Donate nào phù hợp.</div>';
       return;
     }
 
     filtered.forEach(d => {
       const box = document.createElement("div");
-      box.className = "item media-card";
+      box.className = "item" + (d.receipt_url ? " media-card" : "");
 
       const info = document.createElement("div");
+      info.style.display = "flex";
+      info.style.flexDirection = "column";
+      info.style.gap = "8px";
+
       const head = document.createElement("div");
       head.className = "row between auto";
       const title = document.createElement("b");
       title.textContent = `${d.nickname || "Khách iu"} · ${fmtMoney(d.amount)}`;
       head.append(title, makeBadge(d.status || "pending"));
 
-      const detail = document.createElement("p");
-      detail.textContent =
-        `Email: ${d.email || "-"} · ${d.is_anonymous ? "Ẩn danh" : "Hiện tên"}\n` +
-        `Lời nhắn: ${d.message || "Không có"}\n` +
-        `Ngày gửi: ${fmtDate(d.created_at)}`;
+      const kv = createKvGrid([
+        ["Email", d.email || "-"],
+        ["Hiển thị", d.is_anonymous ? "Ẩn danh" : "Hiện tên công khai"],
+        ["Lời nhắn", d.message || "Không có"],
+        ["Ngày gửi", fmtDate(d.created_at)]
+      ]);
 
       const note = document.createElement("textarea");
       note.rows = 2;
@@ -1713,19 +1852,18 @@ $("exportOrdersCsv").onclick = () => {
 
       const actions = document.createElement("div");
       actions.className = "row auto";
-      actions.style.marginTop = "8px";
       const approve = document.createElement("button");
       approve.className = "ok-btn sm";
-      approve.textContent = "Duyệt";
+      approve.textContent = "✓ Duyệt";
       approve.onclick = () => updateDonation(d.id, "approved", note.value);
 
       const reject = document.createElement("button");
       reject.className = "danger sm";
-      reject.textContent = "Từ chối";
+      reject.textContent = "✕ Từ chối";
       reject.onclick = () => updateDonation(d.id, "rejected", note.value);
 
       actions.append(approve, reject);
-      info.append(head, detail, note, actions);
+      info.append(head, kv, note, actions);
       box.appendChild(info);
 
       if (d.receipt_url) {
@@ -1734,11 +1872,6 @@ $("exportOrdersCsv").onclick = () => {
         img.alt = "Ảnh minh chứng chuyển khoản";
         img.onclick = () => openImagePreview(d.receipt_url, "Minh chứng Donate – " + (d.nickname || "Khách iu"));
         box.appendChild(img);
-      } else {
-        const no = document.createElement("div");
-        no.className = "muted";
-        no.textContent = "Không có ảnh minh chứng";
-        box.appendChild(no);
       }
       list.appendChild(box);
     });
@@ -1755,20 +1888,26 @@ $("exportOrdersCsv").onclick = () => {
   }
   $("reloadDonations").onclick = loadDonations;
   $("donateStatusFilter").onchange = renderDonations;
+  $("donateSearch").oninput = renderDonations;
   $("exportCsv").onclick = () => {
-    if (!donationsCache.length) {
+    const filtered = getFilteredDonations();
+    if (!filtered.length) {
       showStatus($("donationsStatus"), "Không có dữ liệu để xuất.");
       return;
     }
-    const cols = ["id", "nickname", "email", "amount", "is_anonymous", "status", "admin_note", "created_at"];
-    const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-    const csv = "\uFEFF" + [cols.join(","), ...donationsCache.map(d => cols.map(k => esc(d[k])).join(","))].join("\r\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "khach-iu-donations.csv";
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const headers = ["ID", "Nickname", "Email", "Số tiền (VND)", "Ẩn danh", "Lời nhắn", "Trạng thái", "Ghi chú Admin", "Ngày gửi"];
+    const rows = filtered.map(d => [
+      d.id || "",
+      d.nickname || "",
+      d.email || "",
+      Number(d.amount) || 0,
+      d.is_anonymous ? "Có" : "Không",
+      d.message || "",
+      statusLabel(d.status || "pending"),
+      d.admin_note || "",
+      d.created_at || ""
+    ]);
+    downloadCsv("khach-iu-donations.csv", headers, rows);
   };
 
   // ==========================================
@@ -1780,68 +1919,96 @@ $("exportOrdersCsv").onclick = () => {
     clearStatus(status);
     try {
       const data = await request(FAN_ADMIN, { action: "list_phrases" }, true);
-      list.innerHTML = "";
-      (data.phrases || []).forEach(p => {
-        const box = document.createElement("div");
-        box.className = "item";
-
-        const text = document.createElement("p");
-        text.textContent = p.phrase;
-
-        const row = document.createElement("div");
-        row.className = "row between auto";
-        const state = document.createElement("span");
-        state.className = "badge " + (p.is_active ? "active" : "hidden");
-        state.textContent = p.is_active ? "Đang bật" : "Đang tắt";
-
-        const actions = document.createElement("div");
-        actions.className = "row auto";
-
-        const edit = document.createElement("button");
-        edit.className = "secondary sm";
-        edit.textContent = "Sửa";
-        edit.onclick = async () => {
-          const value = prompt("Chỉnh sửa câu nói:", p.phrase);
-          if (value === null || !value.trim()) return;
-          try {
-            await request(FAN_ADMIN, { action: "edit_phrase", id: p.id, phrase: value.trim() }, true);
-            loadPhrases();
-          } catch (e) { showStatus(status, e.message); }
-        };
-
-        const toggle = document.createElement("button");
-        toggle.className = "secondary sm";
-        toggle.textContent = p.is_active ? "Tắt" : "Bật";
-        toggle.onclick = async () => {
-          try {
-            await request(FAN_ADMIN, { action: "toggle_phrase", id: p.id, is_active: !p.is_active }, true);
-            loadPhrases();
-          } catch (e) { showStatus(status, e.message); }
-        };
-
-        const del = document.createElement("button");
-        del.className = "danger sm";
-        del.textContent = "Xóa (tắt)";
-        del.onclick = async () => {
-          if (!confirm("Tắt câu nói này?")) return;
-          try {
-            await request(FAN_ADMIN, { action: "delete_phrase", id: p.id }, true);
-            loadPhrases();
-          } catch (e) { showStatus(status, e.message); }
-        };
-
-        actions.append(edit, toggle, del);
-        row.append(state, actions);
-        box.append(text, row);
-        list.appendChild(box);
-      });
-      if (!(data.phrases || []).length) list.textContent = "Chưa có câu nói nào.";
+      phrasesCache = data.phrases || [];
+      renderPhrases();
     } catch (e) {
       list.textContent = "";
       showStatus(status, "Không tải được câu nói: " + e.message);
     }
   }
+
+  function renderPhrases() {
+    const list = $("phraseList"), status = $("phrasesStatus");
+    const q = $("phraseSearch").value.trim().toLowerCase();
+    const filtered = phrasesCache.filter(p => !q || String(p.phrase || "").toLowerCase().includes(q));
+    list.innerHTML = "";
+    if (!filtered.length) {
+      list.innerHTML = '<div class="muted">Chưa có câu nói nào phù hợp.</div>';
+      return;
+    }
+    filtered.forEach(p => {
+      const box = document.createElement("div");
+      box.className = "item";
+
+      const text = document.createElement("p");
+      text.textContent = p.phrase;
+
+      const row = document.createElement("div");
+      row.className = "row between auto";
+      const state = document.createElement("span");
+      state.className = "badge " + (p.is_active ? "active" : "hidden");
+      state.textContent = p.is_active ? "Đang bật" : "Đang tắt";
+
+      const actions = document.createElement("div");
+      actions.className = "row auto";
+
+      const edit = document.createElement("button");
+      edit.className = "secondary sm";
+      edit.textContent = "Sửa";
+      edit.onclick = async () => {
+        const value = prompt("Chỉnh sửa câu nói:", p.phrase);
+        if (value === null || !value.trim()) return;
+        try {
+          await request(FAN_ADMIN, { action: "edit_phrase", id: p.id, phrase: value.trim() }, true);
+          loadPhrases();
+        } catch (e) { showStatus(status, e.message); }
+      };
+
+      const toggle = document.createElement("button");
+      toggle.className = "secondary sm";
+      toggle.textContent = p.is_active ? "Tắt" : "Bật";
+      toggle.onclick = async () => {
+        try {
+          await request(FAN_ADMIN, { action: "toggle_phrase", id: p.id, is_active: !p.is_active }, true);
+          loadPhrases();
+        } catch (e) { showStatus(status, e.message); }
+      };
+
+      const del = document.createElement("button");
+      del.className = "danger sm";
+      del.textContent = "Xóa (tắt)";
+      del.onclick = async () => {
+        if (!confirm("Tắt câu nói này?")) return;
+        try {
+          await request(FAN_ADMIN, { action: "delete_phrase", id: p.id }, true);
+          loadPhrases();
+        } catch (e) { showStatus(status, e.message); }
+      };
+
+      actions.append(edit, toggle, del);
+      row.append(state, actions);
+      box.append(text, row);
+      list.appendChild(box);
+    });
+  }
+
+  $("exportPhrasesCsv").onclick = () => {
+    if (!phrasesCache.length) {
+      showStatus($("phrasesStatus"), "Không có dữ liệu câu nói để xuất.");
+      return;
+    }
+    const headers = ["ID", "Nội dung câu nói", "Trạng thái", "Ngày tạo"];
+    const rows = phrasesCache.map(p => [
+      p.id || "",
+      p.phrase || "",
+      p.is_active ? "Đang bật" : "Đang tắt",
+      p.created_at || ""
+    ]);
+    downloadCsv("khach-iu-hop-thu-may-man.csv", headers, rows);
+  };
+
   $("reloadPhrases").onclick = loadPhrases;
+  $("phraseSearch").oninput = renderPhrases;
   $("addPhrase").onclick = async () => {
     const phrase = $("newPhrase").value.trim();
     if (!phrase) {
@@ -1858,11 +2025,9 @@ $("exportOrdersCsv").onclick = () => {
     }
   };
 
-    
   // ==========================================
   // H. HOẠT ĐỘNG CỘNG ĐỒNG
   // ==========================================
-
   async function loadActivities() {
     const status = $("activitiesStatus");
     const list = $("activityAdminList");
@@ -1878,6 +2043,7 @@ $("exportOrdersCsv").onclick = () => {
       );
 
       activitiesCache = data.activities || data.rows || [];
+      updateNavBadge("badgePendingActs", activitiesCache.filter(a => (a.status || "pending") === "pending").length);
       renderActivities();
     } catch (e) {
       list.textContent = "";
@@ -1888,18 +2054,28 @@ $("exportOrdersCsv").onclick = () => {
     }
   }
 
+  function getFilteredActivities() {
+    const filter = $("activityStatusFilter").value;
+    const q = $("activitySearch").value.trim().toLowerCase();
+    return activitiesCache.filter(a => {
+      const matchSt = filter === "all" || (a.status || "pending") === filter;
+      if (!matchSt) return false;
+      if (!q) return true;
+      const hay = [a.title, a.submitter_nickname, a.organizer_name, a.description]
+        .filter(Boolean).join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
   function renderActivities() {
     const list = $("activityAdminList");
-    const filter = $("activityStatusFilter").value;
-
-    const filtered = activitiesCache.filter(a =>
-      filter === "all" || (a.status || "pending") === filter
-    );
+    const filtered = getFilteredActivities();
+    $("activityFilterSummary").textContent = `${fmtNum(filtered.length)} / ${fmtNum(activitiesCache.length)} hoạt động`;
 
     list.innerHTML = "";
 
     if (!filtered.length) {
-      list.textContent = "Không có hoạt động nào phù hợp.";
+      list.innerHTML = '<div class="muted">Không có hoạt động nào phù hợp.</div>';
       return;
     }
 
@@ -1908,6 +2084,9 @@ $("exportOrdersCsv").onclick = () => {
       box.className = "item" + (a.image_url ? " media-card" : "");
 
       const info = document.createElement("div");
+      info.style.display = "flex";
+      info.style.flexDirection = "column";
+      info.style.gap = "8px";
 
       const head = document.createElement("div");
       head.className = "row between auto";
@@ -1920,46 +2099,31 @@ $("exportOrdersCsv").onclick = () => {
         makeBadge(a.status || "pending")
       );
 
-      const meta = document.createElement("p");
-      meta.style.whiteSpace = "pre-line";
+      const startTime = a.start_time ? fmtDate(a.start_time) : "-";
+      const endTime = a.end_time ? fmtDate(a.end_time) : "-";
 
-      const startTime = a.start_time
-        ? fmtDate(a.start_time)
-        : "-";
+      const kv = createKvGrid([
+        ["Người đăng", a.submitter_nickname || "Không rõ"],
+        ["Bắt đầu", startTime],
+        ["Kết thúc", endTime],
+        ["Ngày gửi", fmtDate(a.created_at)]
+      ]);
 
-      const endTime = a.end_time
-        ? fmtDate(a.end_time)
-        : "";
+      info.append(head, kv);
 
-      meta.textContent =
-        `Người đăng: ${a.submitter_nickname || "Không rõ"}\n` +
-        `Bắt đầu: ${startTime}\n` +
-        `Kết thúc: ${endTime || "-"}\n` +
-        `Ngày gửi: ${fmtDate(a.created_at)}`;
-
-      info.append(head, meta);
-
-      // LINK HOẠT ĐỘNG
       const activityLink = String(a.organizer_name || "").trim();
-
       if (activityLink) {
-        const linkBox = document.createElement("p");
-        linkBox.style.margin = "8px 0";
+        const linkBox = document.createElement("div");
+        linkBox.style.fontSize = "13px";
 
         const linkLabel = document.createElement("strong");
         linkLabel.textContent = "Link hoạt động: ";
 
         const link = document.createElement("a");
-
         let safeUrl = null;
-
         try {
           const parsed = new URL(activityLink);
-
-          if (
-            parsed.protocol === "https:" ||
-            parsed.protocol === "http:"
-          ) {
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
             safeUrl = parsed.href;
           }
         } catch (_) {}
@@ -1979,24 +2143,11 @@ $("exportOrdersCsv").onclick = () => {
 
       const actions = document.createElement("div");
       actions.className = "row auto";
-      actions.style.marginTop = "8px";
 
       const actSteps = [
-        {
-          st: "approved",
-          label: "✓ Duyệt hiển thị",
-          cls: "ok-btn"
-        },
-        {
-          st: "hidden",
-          label: "Ẩn",
-          cls: "secondary"
-        },
-        {
-          st: "rejected",
-          label: "Từ chối",
-          cls: "danger"
-        }
+        { st: "approved", label: "✓ Duyệt hiển thị", cls: "ok-btn" },
+        { st: "hidden", label: "Ẩn", cls: "secondary" },
+        { st: "rejected", label: "✕ Từ chối", cls: "danger" }
       ];
 
       actSteps.forEach(s => {
@@ -2061,9 +2212,68 @@ $("exportOrdersCsv").onclick = () => {
     }
   }
 
+  $("exportActivitiesCsv").onclick = () => {
+    const filtered = getFilteredActivities();
+    if (!filtered.length) {
+      showStatus($("activitiesStatus"), "Không có dữ liệu hoạt động để xuất.");
+      return;
+    }
+    const headers = ["ID", "Tiêu đề", "Người đăng", "Link hoạt động", "Thời gian bắt đầu", "Thời gian kết thúc", "Trạng thái", "Ngày gửi"];
+    const rows = filtered.map(a => [
+      a.id || "",
+      a.title || "",
+      a.submitter_nickname || "",
+      a.organizer_name || "",
+      a.start_time || "",
+      a.end_time || "",
+      statusLabel(a.status || "pending"),
+      a.created_at || ""
+    ]);
+    downloadCsv("khach-iu-hoat-dong-cong-dong.csv", headers, rows);
+  };
+
   $("reloadActivities").onclick = loadActivities;
   $("activityStatusFilter").onchange = renderActivities;
+  $("activitySearch").oninput = renderActivities;
 
+  // Xuất nhanh toàn bộ CSV
+  $("exportAllBackupBtn").onclick = async () => {
+    const btn = $("exportAllBackupBtn");
+    btn.disabled = true;
+    btn.textContent = "Đang tải & xuất...";
+    try {
+      const [vRes, mRes, gRes, oRes, dRes, pRes, aRes] = await Promise.all([
+        request(FAN_ADMIN, { action: "list_votes" }, true).catch(() => ({ votes: votesCache })),
+        request(FAN_ADMIN, { action: "list_members" }, true).catch(() => ({ members: membersCache })),
+        request(FAN_ADMIN, { action: "list_gifts" }, true).catch(() => ({ gifts: giftsCache })),
+        request(FAN_ADMIN, { action: "list_orders" }, true).catch(() => ({ orders: ordersCache })),
+        request(DONATE_API, { action: "admin_list" }, true).catch(() => ({ rows: donationsCache })),
+        request(FAN_ADMIN, { action: "list_phrases" }, true).catch(() => ({ phrases: phrasesCache })),
+        request(FAN_ADMIN, { action: "list_activities" }, true).catch(() => ({ activities: activitiesCache }))
+      ]);
+
+      votesCache = vRes.votes || votesCache;
+      membersCache = mRes.members || membersCache;
+      giftsCache = gRes.gifts || gRes.rows || giftsCache;
+      ordersCache = (oRes.orders || oRes.rows || ordersCache).map(enrichOrderWithGift);
+      donationsCache = dRes.rows || dRes.donations || donationsCache;
+      phrasesCache = pRes.phrases || phrasesCache;
+      activitiesCache = aRes.activities || aRes.rows || activitiesCache;
+
+      $("exportVotesCsv").click();
+      setTimeout(() => $("exportMembersCsv").click(), 200);
+      setTimeout(() => $("exportGiftsCsv").click(), 400);
+      setTimeout(() => $("exportOrdersCsv").click(), 600);
+      setTimeout(() => $("exportCsv").click(), 800);
+      setTimeout(() => $("exportPhrasesCsv").click(), 1000);
+      setTimeout(() => $("exportActivitiesCsv").click(), 1200);
+    } finally {
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = "📥 Xuất toàn bộ CSV";
+      }, 1400);
+    }
+  };
 
   // ==========================================
   // CHUYỂN TAB & KHÔI PHỤC PHIÊN ĐĂNG NHẬP
