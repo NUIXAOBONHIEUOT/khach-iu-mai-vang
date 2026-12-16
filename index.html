@@ -620,14 +620,36 @@ label{display:block;font-size:13.5px;font-weight:700;color:#5c4622;margin:14px 0
   border-radius:50%;
   font-size:20px;
 }
-/* TỐI ƯU HIỂN THỊ ẢNH GIAN HÀNG */
-.gift-card .gift-img{
-  width:100%;
-  height:190px;
-  object-fit:cover;
+/* TỐI ƯU ẢNH GIAN HÀNG QUÀ */
+.gift-image-link{
   display:block;
-  background:#fff8e5;
-  content-visibility:auto;
+  width:100%;
+  height:175px;
+  overflow:hidden;
+  border-radius:12px;
+  background:#fffaf0;
+  cursor:zoom-in;
+}
+
+.gift-card .gift-img{
+  display:block;
+  width:100%;
+  height:175px;
+  object-fit:contain;
+  background:#fffaf0;
+  border:1px solid #efe0b4;
+  border-radius:12px;
+}
+
+.gift-image-link:hover .gift-img{
+  transform:scale(1.025);
+  transition:transform .2s ease;
+}
+
+.gift-no-image{
+  display:grid;
+  place-items:center;
+  font-size:36px;
 }
 /* ACTIVITIES GRID */
 .activity-grid{
@@ -2315,7 +2337,31 @@ function scrollGiftList(direction){
     behavior:"smooth"
   });
 }
+function giftThumbnailUrl(url){
+  if(!url) return "";
 
+  try{
+    const image = new URL(url);
+
+    if(image.pathname.includes("/storage/v1/object/sign/")){
+      image.pathname = image.pathname.replace(
+        "/storage/v1/object/sign/",
+        "/storage/v1/render/image/sign/"
+      );
+
+      image.searchParams.set("width", "480");
+      image.searchParams.set("height", "360");
+      image.searchParams.set("resize", "contain");
+      image.searchParams.set("quality", "70");
+      image.searchParams.set("format", "webp");
+    }
+
+    return image.toString();
+  }catch(err){
+    console.warn("Không tạo được ảnh thu nhỏ:", err);
+    return url;
+  }
+}
 function renderGifts(){
   const box=$("giftList");
   box.replaceChildren();
@@ -2337,17 +2383,25 @@ function renderGifts(){
     div.className="card gift-card" + (isSoldOut ? " sold-out" : "");
 
         const img = gift.image_url
-      ? `<img
-          class="gift-img"
-          src="${escapeHTML(gift.image_url)}"
-          alt="Ảnh ${escapeHTML(gift.name)}"
-          loading="lazy"
-          decoding="async"
-          width="300"
-          height="190"
-          style="object-fit:cover"
-        >`
-      : `<div class="gift-img" style="display:grid;place-items:center;font-size:36px">🎁</div>`;
+  ? `<a
+       class="gift-image-link"
+       href="${escapeHTML(gift.image_url)}"
+       target="_blank"
+       rel="noopener noreferrer"
+       title="Bấm để xem ảnh gốc"
+     >
+       <img
+         class="gift-img"
+         src="${escapeHTML(giftThumbnailUrl(gift.image_url))}"
+         alt="Ảnh ${escapeHTML(gift.name)}"
+         loading="lazy"
+         decoding="async"
+         fetchpriority="low"
+         width="480"
+         height="360"
+       >
+     </a>`
+  : `<div class="gift-img gift-no-image">🎁</div>`;
 
     div.innerHTML=`
       ${isSoldOut ? '<div class="sold-out-ribbon">Đã đổi hết</div>' : ''}
