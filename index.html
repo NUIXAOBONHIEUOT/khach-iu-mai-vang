@@ -1088,10 +1088,29 @@ footer::before{
   color: #24743a;
 }
 
+
 .order-status-rejected {
   background: #fdeaea;
   color: #a52b2b;
 }
+.order-admin-msg{
+  margin-top:10px;
+  padding:10px 13px;
+  border-radius:11px;
+  background:#fff7f6;
+  border:1px solid #f3c6c0;
+  border-left:4px solid #c0483e;
+  color:#7c241c;
+  font-size:13px;
+  line-height:1.6;
+}
+.order-admin-msg.info{
+  background:#fff9e6;
+  border-color:#ebd79c;
+  border-left-color:#d49e17;
+  color:#5e4924;
+}
+
   .gift-donate-shortcut{
   display:block;
   margin:14px 0 18px;
@@ -1764,12 +1783,20 @@ nav button[data-page="vote"].active{
       Hệ thống sẽ tự động cộng dồn vào tổng vote trong ngày và cộng tim theo mốc đạt được.
     </p>
 
+    <div class="vote-proof-reminder" style="margin-top:8px">
+      <span class="reminder-icon">💡</span>
+      <div>
+        <strong>Quy đổi điểm Mai Vàng sang số vote:</strong><br>
+        <strong>3 điểm bên Mai Vàng = 1 vote</strong> → Khách iu vui lòng nhập đúng <strong>1</strong> vào ô số vote nhé! (Ví dụ: 3 điểm = nhập <strong>1</strong>, 6 điểm = nhập <strong>2</strong>, 30 điểm = nhập <strong>10</strong>).
+      </div>
+    </div>
+
     <form id="voteForm">
-      <label>Số vote mới phát sinh trong lần này</label>
+      <label>Số vote mới phát sinh trong lần này (3 điểm Mai Vàng = 1 vote)</label>
       <input id="voteCount" type="number" min="1" max="10000"
-        placeholder="Ví dụ: 10" required>
+        placeholder="Ví dụ: 3 điểm Mai Vàng thì nhập 1" required>
       <p class="small" style="margin-top:4px">
-        Mỗi lần gửi chỉ nhập số vote mới phát sinh, không nhập lại tổng cũ đã gửi trước đó.
+        Quy đổi <strong>3 điểm Mai Vàng = 1 vote</strong> (nhập <strong>1</strong> cho mỗi 3 điểm). Mỗi lần gửi chỉ nhập số vote mới phát sinh, không nhập lại tổng cũ đã gửi trước đó.
       </p>
 
       <label>Ảnh minh chứng (có thể chọn nhiều ảnh, JPG, PNG hoặc WEBP – tối đa 8MB/ảnh)</label>
@@ -1783,7 +1810,7 @@ nav button[data-page="vote"].active{
 <p class="small">Khách iu có thể chọn nhiều ảnh trong cùng một lần gửi.</p>
 <div class="vote-proof-reminder">
   <span class="reminder-icon">📌</span>
-  <span>Lưu ý: Khách iu cần cung cấp đầy đủ hình ảnh proof tương ứng với số vote đã ghi nhận. Chỉ khi có đủ hình proof hợp lệ, quà mới được duyệt nhé!</span>
+  <span>Lưu ý: Khách iu cần cung cấp đầy đủ hình ảnh proof tương ứng với số vote đã ghi nhận (<strong>3 điểm Mai Vàng = 1 vote</strong>). Chỉ khi có đủ hình proof hợp lệ, quà mới được duyệt nhé!</span>
 </div>
 
       <div class="actions">
@@ -2076,8 +2103,7 @@ nav button[data-page="vote"].active{
     <div class="card">
       <h3>2. Ghi nhận bình chọn trên web Khách iu</h3>
       <p class="small">
-        Sau khi vote, khách iu nhập số lượt vote mới phát sinh và tải ảnh minh chứng.
-        Các lần gửi sẽ được hệ thống tự động cộng dồn.
+        Sau khi vote, khách iu quy đổi <strong>3 điểm bên Mai Vàng = 1 vote</strong> (3 điểm thì nhập <strong>1</strong> vào ô số vote), nhập số lượt vote mới phát sinh và tải ảnh minh chứng. Các lần gửi sẽ được hệ thống tự động cộng dồn.
       </p>
     </div>
 
@@ -2418,10 +2444,37 @@ async function loadDashboard(){
       }
     }
 
+    let enrichedOrders = Array.isArray(data.orders) ? [...data.orders] : [];
+    const needsNoteFetch = enrichedOrders.some(o => o.admin_note === undefined);
+    if (needsNoteFetch && enrichedOrders.length) {
+      const ids = enrichedOrders.map(o => o.id).filter(Boolean);
+      if (ids.length) {
+        for (const tbl of ["gift_orders", "redemptions", "orders"]) {
+          try {
+            const res = await fetch(
+              `${SUPABASE_URL}/rest/v1/${tbl}?select=id,admin_note&id=in.(${ids.map(encodeURIComponent).join(",")})`,
+              { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token } }
+            );
+            if (res.ok) {
+              const noteRows = await res.json();
+              if (Array.isArray(noteRows)) {
+                const noteMap = new Map(noteRows.map(r => [r.id, r.admin_note]));
+                enrichedOrders = enrichedOrders.map(o => ({
+                  ...o,
+                  admin_note: o.admin_note ?? noteMap.get(o.id) ?? ""
+                }));
+                break;
+              }
+            }
+          } catch (_) {}
+        }
+      }
+    }
+
     updateMemberUI();
     renderVoteHistory(data.votes || []);
     renderHeartHistory(data.transactions || []);
-    renderOrders(data.orders || []);
+    renderOrders(enrichedOrders);
     renderMailboxHistory();
 
   }catch(err){
@@ -3109,10 +3162,23 @@ function renderOrders(rows) {
     if (status === "approved") {
       statusText = "Đã được Admin duyệt";
       statusClass = "approved";
-    } else if (status === "rejected") {
+    } else if (status === "rejected" || status === "cancelled") {
       statusText = "Đã bị từ chối – Tim đã được hoàn lại";
       statusClass = "rejected";
     }
+
+    const rawAdminNote = String(order.admin_note || "").trim();
+    const displayAdminMsg = rawAdminNote || (
+      statusClass === "rejected"
+        ? "Proof bình chọn chưa hợp lệ hoặc chưa đủ số lượng theo quy đổi (3 điểm Mai Vàng = 1 vote). Tim đã được hoàn lại vào tài khoản của bạn nhé 💛"
+        : ""
+    );
+
+    const adminMsgHtml = displayAdminMsg
+      ? `<div class="order-admin-msg ${statusClass === "rejected" ? "" : "info"}">
+           <strong>💬 Tin nhắn từ Admin:</strong> ${escapeHTML(displayAdminMsg)}
+         </div>`
+      : "";
 
     div.innerHTML = `
       <strong>${escapeHTML(order.gift_name || "Đơn đổi quà")}</strong>
@@ -3128,6 +3194,8 @@ function renderOrders(rows) {
       <span class="pill order-status-${statusClass}">
         ${statusText}
       </span>
+
+      ${adminMsgHtml}
     `;
 
     box.appendChild(div);
