@@ -177,7 +177,7 @@ tr:last-child td{border-bottom:0}
       <div id="overviewStatus"></div>
       <div class="stats-grid" id="overviewGrid">
         <div class="stat-card"><div class="lbl">Tổng số thành viên</div><div class="val" id="statMembers">-</div></div>
-        <div class="stat-card"><div class="lbl">Tổng số vote hợp lệ</div><div class="val" id="statVotes">-</div></div>
+        <div class="stat-card"><div class="lbl">Tổng vote khách iu đã nhập (tạm tính)</div><div class="val" id="statVotes">-</div></div>
         <div class="stat-card"><div class="lbl">Tổng số tim đang lưu hành</div><div class="val" id="statHearts">-</div></div>
         <div class="stat-card"><div class="lbl">Tổng đơn đổi quà</div><div class="val" id="statPendingOrders">-</div></div>
         <div class="stat-card"><div class="lbl">Quà đóng góp chờ duyệt</div><div class="val" id="statPendingGifts">-</div></div>
@@ -193,13 +193,13 @@ tr:last-child td{border-bottom:0}
         <button class="secondary" id="reloadVotes">Tải lại</button>
       </div>
       <div class="stats-grid" style="margin-bottom:12px">
-        <div class="stat-card"><div class="lbl">Tổng vote hợp lệ toàn hệ thống</div><div class="val" id="voteSystemTotal">0</div></div>
-        <div class="stat-card green"><div class="lbl">Vote lẻ hợp lệ trong 5 tuần</div><div class="val" id="campaignVoteTotal">0</div></div>
-        <div class="stat-card"><div class="lbl">Số bill hợp lệ trong 5 tuần</div><div class="val" id="campaignBillCount">0</div></div>
+        <div class="stat-card"><div class="lbl">Tổng vote khách iu đã nhập</div><div class="val" id="voteSystemTotal">0</div></div>
+        <div class="stat-card green"><div class="lbl">Vote khách iu đã nhập trong 5 tuần</div><div class="val" id="campaignVoteTotal">0</div></div>
+        <div class="stat-card"><div class="lbl">Số lượt gửi vote trong 5 tuần</div><div class="val" id="campaignBillCount">0</div></div>
         <div class="stat-card"><div class="lbl">Bill đang hiển thị</div><div class="val" id="voteRecordCount">0</div></div>
       </div>
       <h3 style="margin-top:8px">Tổng hợp vote lẻ theo 5 tuần Mai Vàng</h3>
-      <p class="muted">Chỉ cộng các bill đã duyệt, theo ngày vote trên minh chứng. Mỗi tuần tính trọn 7 ngày, tuần cuối 01–07/01/2027.</p>
+      <p class="muted">Tạm tính toàn bộ số vote khách iu đã nhập, không cần duyệt bill. Phân tuần theo ngày vote được ghi nhận; tuần cuối 01–07/01/2027.</p>
       <div id="voteWeekSummary" class="week-grid"></div>
       <div class="filter-row">
         <input id="voteSearch" placeholder="Tìm theo nickname thành viên...">
@@ -212,10 +212,10 @@ tr:last-child td{border-bottom:0}
           <option value="w5">Tuần 5 · 01–07/01</option>
           <option value="outside">Ngoài 5 tuần</option>
         </select>
-        <select id="voteStatusFilter" aria-label="Lọc trạng thái bill">
+        <select id="voteStatusFilter" aria-label="Lọc trạng thái hồ sơ vote">
           <option value="all">Tất cả trạng thái</option>
-          <option value="approved">Đã duyệt / Hợp lệ</option>
-          <option value="pending">Chờ duyệt</option>
+          <option value="approved">Đã duyệt</option>
+          <option value="pending">Chờ xử lý</option>
           <option value="rejected">Từ chối</option>
         </select>
       </div>
@@ -589,13 +589,15 @@ tr:last-child td{border-bottom:0}
     const status = $("overviewStatus");
     clearStatus(status);
     try {
-      const [adminData, donateData] = await Promise.all([
+      const [adminData, donateData, voteData] = await Promise.all([
         request(FAN_ADMIN, { action: "overview" }, true),
-        request(DONATE_API, { action: "admin_list" }, true).catch(() => ({ rows: [] }))
+        request(DONATE_API, { action: "admin_list" }, true).catch(() => ({ rows: [] })),
+        request(FAN_ADMIN, { action: "list_votes" }, true).catch(() => ({ votes: [] }))
       ]);
       const st = adminData.stats || {};
       $("statMembers").textContent = fmtNum(st.total_members);
-      $("statVotes").textContent = fmtNum(st.total_votes);
+      const overviewVotes = Array.isArray(voteData.votes) ? voteData.votes : [];
+      $("statVotes").textContent = fmtNum(overviewVotes.reduce((sum, v) => sum + Math.max(0, Number(v.vote_count) || 0), 0));
       $("statHearts").textContent = fmtNum(st.total_hearts) + " 💛";
       $("statPendingOrders").textContent = fmtNum(st.pending_orders);
       $("statPendingGifts").textContent = fmtNum(st.pending_gifts);
@@ -645,16 +647,13 @@ tr:last-child td{border-bottom:0}
     return CAMPAIGN_WEEKS.find(w => date >= w.start && date <= w.end) || null;
   }
 
-  function isApprovedVote(v) {
-    return (v.status || "approved") === "approved";
-  }
-
   function voteCount(v) {
     return Math.max(0, Number(v.vote_count) || 0);
   }
 
   function campaignVoteRows() {
-    return votesCache.filter(v => isApprovedVote(v) && campaignWeekForVote(v));
+    // Tạm tính tất cả lượt vote người dùng đã nhập, không phụ thuộc trạng thái duyệt bill.
+    return votesCache.filter(v => campaignWeekForVote(v));
   }
 
   function campaignTotalsByWeek() {
@@ -678,7 +677,7 @@ tr:last-child td{border-bottom:0}
       card.className = "week-card";
       const name = document.createElement("div"); name.className = "week-name"; name.textContent = `${w.label} · ${w.range}`;
       const total = document.createElement("div"); total.className = "week-total"; total.textContent = fmtNum(w.votes);
-      const meta = document.createElement("div"); meta.className = "week-meta"; meta.textContent = `${fmtNum(w.bills)} bill hợp lệ`;
+      const meta = document.createElement("div"); meta.className = "week-meta"; meta.textContent = `${fmtNum(w.bills)} lượt gửi vote`;
       card.append(name, total, meta);
       host.appendChild(card);
     });
@@ -691,7 +690,7 @@ tr:last-child td{border-bottom:0}
     try {
       const data = await request(FAN_ADMIN, { action: "list_votes" }, true);
       votesCache = Array.isArray(data.votes) ? data.votes : [];
-      $("voteSystemTotal").textContent = fmtNum(data.system_total_votes);
+      $("voteSystemTotal").textContent = fmtNum(votesCache.reduce((sum, v) => sum + voteCount(v), 0));
       renderVoteWeekSummary();
       renderVotes();
       if (membersCache.length) renderMembers();
@@ -717,8 +716,8 @@ tr:last-child td{border-bottom:0}
     });
 
     $("voteRecordCount").textContent = fmtNum(filtered.length);
-    const shownVotes = filtered.filter(isApprovedVote).reduce((sum, v) => sum + voteCount(v), 0);
-    $("voteFilterSummary").textContent = `${fmtNum(filtered.length)} bill · ${fmtNum(shownVotes)} vote hợp lệ trong kết quả lọc`;
+    const shownVotes = filtered.reduce((sum, v) => sum + voteCount(v), 0);
+    $("voteFilterSummary").textContent = `${fmtNum(filtered.length)} lượt gửi · ${fmtNum(shownVotes)} vote đã nhập (tạm tính)`;
     tbody.innerHTML = "";
 
     if (!filtered.length) {
@@ -730,7 +729,9 @@ tr:last-child td{border-bottom:0}
       const tr = document.createElement("tr");
       const tdName = document.createElement("td");
       const b = document.createElement("b"); b.textContent = v.nickname || "Không rõ"; tdName.appendChild(b);
-      const tdMemTotal = document.createElement("td"); tdMemTotal.textContent = fmtNum(v.member_total_votes) + " vote";
+      const nicknameKey = String(v.nickname || "").trim().toLocaleLowerCase("vi");
+      const memberEnteredTotal = votesCache.filter(x => String(x.nickname || "").trim().toLocaleLowerCase("vi") === nicknameKey).reduce((sum, x) => sum + voteCount(x), 0);
+      const tdMemTotal = document.createElement("td"); tdMemTotal.textContent = fmtNum(memberEnteredTotal) + " vote";
       const tdVoteDate = document.createElement("td");
       const week = campaignWeekForVote(v);
       tdVoteDate.textContent = v.vote_date || "-";
@@ -783,7 +784,7 @@ tr:last-child td{border-bottom:0}
     if (votesCache.length) return;
     const data = await request(FAN_ADMIN, { action: "list_votes" }, true);
     votesCache = Array.isArray(data.votes) ? data.votes : [];
-    if (data.system_total_votes != null) $("voteSystemTotal").textContent = fmtNum(data.system_total_votes);
+    $("voteSystemTotal").textContent = fmtNum(votesCache.reduce((sum, v) => sum + voteCount(v), 0));
     renderVoteWeekSummary();
   }
 
@@ -932,17 +933,17 @@ tr:last-child td{border-bottom:0}
       const wrap = document.createElement("div");
 
       const summary = document.createElement("p");
-      summary.innerHTML = `<b>Tổng vote:</b> ${fmtNum(m.total_votes)} · <b>Số dư tim:</b> ${fmtNum(m.hearts_balance ?? m.hearts)} 💛 · <b>Ngày tham gia:</b> ${fmtDate(m.created_at)}`;
+      summary.innerHTML = `<b>Tổng vote đã nhập (tạm tính):</b> ${fmtNum(votes.reduce((sum, v) => sum + voteCount(v), 0))} · <b>Số dư tim:</b> ${fmtNum(m.hearts_balance ?? m.hearts)} 💛 · <b>Ngày tham gia:</b> ${fmtDate(m.created_at)}`;
       wrap.appendChild(summary);
 
       const weekBreakdown = CAMPAIGN_WEEKS.map(w => {
-        const rows = votes.filter(v => isApprovedVote(v) && campaignWeekForVote(v)?.key === w.key);
+        const rows = votes.filter(v => campaignWeekForVote(v)?.key === w.key);
         return { ...w, votes: rows.reduce((sum, v) => sum + voteCount(v), 0), bills: rows.length };
       });
-      const hCampaign = document.createElement("h3"); hCampaign.textContent = "Tổng hợp vote Mai Vàng theo 5 tuần"; wrap.appendChild(hCampaign);
+      const hCampaign = document.createElement("h3"); hCampaign.textContent = "Tổng hợp vote Mai Vàng đã nhập theo 5 tuần"; wrap.appendChild(hCampaign);
       const campaignTable = document.createElement("div"); campaignTable.className = "table-wrap";
-      const campaignRows = weekBreakdown.map(w => `<tr><td>${w.label} · ${w.range}</td><td><b>${fmtNum(w.votes)} vote</b></td><td>${fmtNum(w.bills)} bill hợp lệ</td></tr>`).join("");
-      campaignTable.innerHTML = `<table><thead><tr><th>Thời gian</th><th>Vote lẻ</th><th>Số bill</th></tr></thead><tbody>${campaignRows}</tbody></table>`;
+      const campaignRows = weekBreakdown.map(w => `<tr><td>${w.label} · ${w.range}</td><td><b>${fmtNum(w.votes)} vote</b></td><td>${fmtNum(w.bills)} lượt gửi</td></tr>`).join("");
+      campaignTable.innerHTML = `<table><thead><tr><th>Thời gian</th><th>Vote đã nhập (tạm tính)</th><th>Số lượt gửi</th></tr></thead><tbody>${campaignRows}</tbody></table>`;
       wrap.appendChild(campaignTable);
 
       const hVotes = document.createElement("h3");
