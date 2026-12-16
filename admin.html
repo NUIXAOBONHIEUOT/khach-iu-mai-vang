@@ -1208,8 +1208,13 @@ tr:last-child td{border-bottom:0}
       );
       votesCache = freshVotes.map(row => {
         const edited = prevEditedMap.get(String(row.id));
-        if (edited && Number(row.vote_count) !== Number(edited.vote_count)) {
-          return { ...row, vote_count: edited.vote_count, status: edited.status, admin_note: edited.admin_note || row.admin_note };
+        if (edited) {
+          return {
+            ...row,
+            vote_count: edited.vote_count,
+            status: edited.status,
+            admin_note: edited.admin_note || row.admin_note
+          };
         }
         return row;
       });
@@ -1375,6 +1380,7 @@ tr:last-child td{border-bottom:0}
 
     try {
       let updated = false;
+      let edgeErrMsg = "";
 
       // 1. Thử gọi Edge Function fan-admin nếu đã hỗ trợ action sửa vote
       try {
@@ -1383,7 +1389,9 @@ tr:last-child td{border-bottom:0}
           { action: "adjust_vote", id: v.id, vote_id: v.id, vote_count: nextCount, status: nextStatus, admin_note: finalReason }
         ], true);
         updated = true;
-      } catch (_) {}
+      } catch (errEdge) {
+        edgeErrMsg = errEdge?.message || "";
+      }
 
       // 2. Cập nhật trực tiếp bảng vote_submissions qua REST API (nếu Edge Function chưa tự sửa)
       if (!updated) {
@@ -1406,11 +1414,11 @@ tr:last-child td{border-bottom:0}
         );
         if (!res.ok) {
           const errTxt = await res.text().catch(() => "");
-          throw new Error(errTxt || `HTTP ${res.status}`);
+          throw new Error(errTxt || edgeErrMsg || `HTTP ${res.status}`);
         }
         const patchedRows = await res.json().catch(() => []);
         if (!Array.isArray(patchedRows) || patchedRows.length === 0) {
-          throw new Error("Không có bản ghi nào được cập nhật trên Supabase (có thể do RLS hoặc sai ID).");
+          throw new Error("Không có bản ghi nào được cập nhật trên Supabase (0 rows matched - kiểm tra RLS UPDATE của vote_submissions).");
         }
         updated = true;
       } else {
@@ -1432,17 +1440,6 @@ tr:last-child td{border-bottom:0}
         } catch (_) {}
       }
 
-      // Cập nhật ngay vào votesCache để giao diện phản ánh số vote mới tức thì
-      votesCache = votesCache.map(item =>
-        String(item.id) === String(v.id)
-          ? { ...item, vote_count: nextCount, status: nextStatus, admin_note: finalReason }
-          : item
-      );
-      $("voteSystemTotal").textContent = fmtNum(votesCache.reduce((sum, x) => sum + voteCount(x), 0));
-      renderVoteWeekSummary();
-      renderVotes();
-      if (membersCache.length) renderMembers();
-
       // 3. Gọi hàm RPC đồng bộ lại tổng vote ngày, tim ví & lịch sử biến động tim
       try {
         await fetch(`${SUPABASE_URL}/rest/v1/rpc/recalc_vote_submission_rewards`, {
@@ -1456,14 +1453,24 @@ tr:last-child td{border-bottom:0}
         });
       } catch (_) {}
 
+      // Cập nhật cache & giao diện sau khi đã ghi thành công lên DB
+      votesCache = votesCache.map(item =>
+        String(item.id) === String(v.id)
+          ? { ...item, vote_count: nextCount, status: nextStatus, admin_note: finalReason }
+          : item
+      );
+      $("voteSystemTotal").textContent = fmtNum(votesCache.reduce((sum, x) => sum + voteCount(x), 0));
+      renderVoteWeekSummary();
+      renderVotes();
+      renderOverviewWeeks();
+      if (membersCache.length) renderMembers();
+
       closeEditVoteModal();
       showStatus(
         $("votesStatus"),
-        `Đã cập nhật số vote của ${v.nickname || "thành viên"} từ ${fmtNum(currentVal)} → ${fmtNum(nextCount)} vote (${nextCount === 0 ? "Không ghi nhận" : "Đã điều chỉnh"}).`,
+        `✓ Đã lưu số vote của ${v.nickname || "thành viên"} từ ${fmtNum(currentVal)} → ${fmtNum(nextCount)} vote (${nextCount === 0 ? "Không ghi nhận" : "Đã điều chỉnh"}).`,
         true
       );
-      await loadVotes();
-      renderOverviewWeeks();
       window.scrollTo(0, savedScrollY);
       if (typeof onSavedCb === "function") onSavedCb();
     } catch (e) {
