@@ -1278,6 +1278,153 @@ footer::before{
   letter-spacing:.3px;
 }
 
+
+/* THANH TRẠNG THÁI TÀI KHOẢN TRÊN CÙNG */
+.top-account-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:7px 14px;
+  margin:10px auto 0;
+  max-width:1100px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#fffdf4 0%,#fff2c2 100%);
+  border:1px solid #e7ca78;
+  box-shadow:0 4px 12px rgba(154,107,19,.08);
+  font-size:12px;
+  font-weight:700;
+  color:#4f380f;
+}
+.top-account-strip .strip-left{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.top-account-strip .strip-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:0 0 auto;
+}
+.top-account-strip .strip-btn{
+  border:1px solid #dca82a;
+  background:linear-gradient(135deg,#f9dc78 0%,#f1c343 100%);
+  color:#3e2b0a;
+  font-size:11px;
+  font-weight:800;
+  padding:4px 10px;
+  border-radius:999px;
+  line-height:1.25;
+}
+.top-account-strip .strip-btn.ghost{
+  background:#ffffff;
+  border-color:#e5d8b8;
+  color:#635030;
+}
+@media(max-width:640px){
+  .top-account-strip{
+    margin:8px 0 0;
+    padding:6px 10px;
+    font-size:11px;
+    border-radius:14px;
+  }
+  .top-account-strip .strip-btn{
+    padding:4px 8px;
+    font-size:10.5px;
+  }
+}
+
+@media(max-width:640px){
+  /* Thu gọn khung Xin chào khách iu + Streak trên điện thoại nhưng vẫn nổi bật */
+  .vip-member-card{
+    padding:12px 13px;
+    border-radius:16px;
+    margin:0 0 14px;
+  }
+  .vip-member-card::before{
+    font-size:48px;
+    right:-6px;
+    top:-8px;
+  }
+  .vip-name{font-size:14.5px}
+  .vip-greeting{font-size:10.5px}
+  .streak-rank-badge{
+    font-size:10px;
+    padding:3px 8px;
+  }
+  .vip-stats-row{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;
+    margin-top:9px;
+  }
+  .vip-stat-box{
+    padding:7px 8px;
+    border-radius:11px;
+  }
+  .vip-stat-box .k{font-size:10px}
+  .vip-stat-box .v{font-size:14.5px;margin-top:1px}
+  .vip-stat-box .hint{display:none}
+
+  .streak-box{
+    margin-top:9px;
+    padding:9px 10px;
+    border-radius:12px;
+  }
+  .streak-title{font-size:12px}
+  .streak-best{font-size:10px;padding:2px 7px}
+  .streak-milestone-msg{
+    font-size:11px;
+    margin:3px 0 6px;
+    line-height:1.35;
+  }
+  .streak-bar-bg{height:6px;margin-bottom:7px}
+  .streak-days-grid{gap:3px}
+  .streak-day-cell{padding:4px 2px;border-radius:8px;font-size:9.5px}
+  .streak-day-cell .d-icon{font-size:12px;margin-top:1px}
+
+  /* Đơn giản hóa Tiến độ Hái Mai trên điện thoại */
+  .kpi-progress-panel{
+    padding:13px 13px;
+    border-radius:16px;
+    margin:0 0 14px;
+  }
+  .kpi-progress-panel h2{font-size:15.5px;margin:0}
+  .kpi-progress-panel .kpi-sub-desc{display:none}
+  .kpi-week-tabs{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    gap:5px;
+    margin:8px 0 10px;
+    padding-bottom:4px;
+    scrollbar-width:none;
+  }
+  .kpi-week-tabs::-webkit-scrollbar{display:none}
+  .kpi-week-tab{
+    flex:0 0 auto;
+    padding:5px 10px;
+    font-size:11px;
+  }
+  .kpi-main-card{padding:11px 12px;border-radius:13px}
+  .kpi-main-top{margin-bottom:7px;gap:6px}
+  .kpi-week-badge{font-size:11px;padding:3px 9px}
+  .kpi-status-label{font-size:13px}
+  .kpi-track{height:11px}
+  .kpi-mini-grid{
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:4px;
+    margin-top:8px;
+  }
+  .kpi-mini-item{padding:5px 4px;border-radius:8px;text-align:center}
+  .kpi-mini-name{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi-mini-pct{font-size:10.5px;margin:2px 0 3px}
+  .kpi-mini-bar{height:4px}
+}
+
 /* KHUNG THÀNH VIÊN VIP & THANH STREAK CHẤM CÔNG */
 .vip-member-card{
   position:relative;
@@ -1673,6 +1820,18 @@ nav button[data-page="vote"].active{
 <body>
 <div class="wrap">
 
+<div class="wrap" style="padding-bottom:0">
+  <div id="topAccountStrip" class="top-account-strip">
+    <div class="strip-left">
+      <span id="topStripStatusText">🌼 Chưa đăng nhập tài khoản Khách iu</span>
+    </div>
+    <div id="topStripActions" class="strip-actions">
+      <button type="button" class="strip-btn" onclick="showAuth('login')">Đăng nhập</button>
+      <button type="button" class="strip-btn ghost" onclick="showAuth('register')">Đăng ký</button>
+    </div>
+  </div>
+</div>
+
 <header>
   <div class="logo">💛🌼</div>
   <h1>KHÁCH IU – HÁI MAI CHO BÙI CÔNG NAM</h1>
@@ -1821,7 +1980,7 @@ nav button[data-page="vote"].active{
       <h2 style="margin:0">🌼 Tiến độ Hái Mai theo tuần</h2>
       <span class="pill" style="margin:0">Cập nhật theo mục tiêu từng tuần</span>
     </div>
-    <p class="small" style="margin:0">
+    <p class="small kpi-sub-desc" style="margin:0">
       Cùng theo dõi mức độ hoàn thành mục tiêu của cộng đồng Khách iu qua 5 tuần bình chọn nhé! 💛
     </p>
 
@@ -2700,6 +2859,23 @@ function updateMemberUI(){
 
   $("loggedOutHome").classList.toggle("hidden",loggedIn);
   $("memberSummary").classList.toggle("hidden",!loggedIn);
+
+  const stripText = $("topStripStatusText");
+  const stripActions = $("topStripActions");
+  if(stripText && stripActions){
+    if(loggedIn){
+      const nick = profile?.nickname || "Khách iu";
+      const hearts = dashboardData?.hearts ?? 0;
+      stripText.innerHTML = `💛 Xin chào <strong>${escapeHTML(nick)}</strong> · <span>${escapeHTML(String(hearts))} 💛</span>`;
+      stripActions.innerHTML = `<button type="button" class="strip-btn ghost" onclick="logout()">Đăng xuất</button>`;
+    } else {
+      stripText.textContent = "🌼 Chưa đăng nhập tài khoản Khách iu";
+      stripActions.innerHTML = `
+        <button type="button" class="strip-btn" onclick="showAuth('login')">Đăng nhập</button>
+        <button type="button" class="strip-btn ghost" onclick="showAuth('register')">Đăng ký</button>
+      `;
+    }
+  }
 
   if(!loggedIn) return;
 
