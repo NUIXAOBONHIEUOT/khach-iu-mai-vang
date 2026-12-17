@@ -1683,6 +1683,46 @@ footer::before{
   font-size:11px;
   line-height:1;
 }
+.vip-wish-box{
+  margin-top:11px;
+  padding:11px 13px;
+  border-radius:14px;
+  background:rgba(255, 255, 255, 0.88);
+  border:1px dashed #dfb646;
+  border-left:4px solid #eab308;
+}
+.vip-wish-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:4px;
+}
+.vip-wish-lbl{
+  font-size:10.5px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.35px;
+  color:#8f6514;
+}
+.vip-wish-link{
+  font-size:11px;
+  font-weight:700;
+  color:#7a530b;
+  background:#fff4cc;
+  border:1px solid #e7ce85;
+  border-radius:999px;
+  padding:2px 9px;
+  cursor:pointer;
+}
+.vip-wish-text{
+  font-size:13px;
+  font-weight:700;
+  color:#3e2b0a;
+  line-height:1.55;
+  margin:0;
+}
 .vip-cta-row{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
@@ -2128,6 +2168,14 @@ nav button[data-page="vote"].active{
           <div class="streak-days-grid" id="streakDaysGrid"></div>
         </div>
 
+        <div class="vip-wish-box" id="profileWishBox">
+          <div class="vip-wish-head">
+            <span class="vip-wish-lbl">💌 Lời chúc mới nhất (FREE 0 Tim)</span>
+            <button type="button" class="vip-wish-link" onclick="goPage('mailbox')">Mở hộp thư 0 Tim ↗</button>
+          </div>
+          <p class="vip-wish-text" id="memberProfileWishText">Chưa có lời chúc nào – vào Hộp thư may mắn mở miễn phí 0 Tim nhé! 💛</p>
+        </div>
+
         <div class="vip-cta-row">
           <button class="btn" type="button" onclick="goPage('vote')">+ Góp thêm vote</button>
           <a class="btn secondary" href="#homeDonateSection">💸 Donate thêm</a>
@@ -2446,26 +2494,25 @@ nav button[data-page="vote"].active{
 <!-- HỘP THƯ MAY MẮN -->
 <section id="page-mailbox" class="page hidden">
   <div class="panel">
-    <h2>💌 Hộp thư may mắn</h2>
-    <p>Nhận một lời nhắn ngẫu nhiên gửi đến khách iu từ hộp thư nhỏ xinh này nhé!</p>
+    <h2>💌 Hộp thư may mắn · <span class="pill" style="margin:0">FREE 0 Tim</span></h2>
+    <p>Nhận một lời nhắn ngẫu nhiên hoàn toàn <strong>FREE 0 Tim</strong> – lời chúc mới nhất sẽ hiện ngay trên khung hồ sơ của bạn nhé!</p>
 
     <div class="phrase-box" id="mailboxResult">
       💛 Một lời nhắn yêu thương đang chờ khách iu...
     </div>
 
     <p class="small" style="text-align:center;margin:14px 0 16px">
-      Mỗi lượt mở hộp tốn 1 tim. Câu nói được chọn ngẫu nhiên
-      và có thể trùng với lần mở trước.
+      Mở hộp thư miễn phí <strong>0 Tim</strong>. Câu nói được chọn ngẫu nhiên, có thể trùng với lần mở trước và sẽ cập nhật lời chúc mới nhất ở khung hồ sơ.
     </p>
 
     <button class="btn block" id="openMailboxBtn" onclick="openMailbox()">
-      Mở hộp thư – 1 💛
+      Mở hộp thư – FREE 0 Tim 💌
     </button>
     <div id="mailboxMessage" class="msg"></div>
   </div>
 
   <div class="panel">
-    <h2>📜 Những lời chúc khách iu đã đổi</h2>
+    <h2>📜 Những lời chúc khách iu đã mở</h2>
     <p class="small">Tất cả lời nhắn khách iu đã mở từ hộp thư may mắn đều được lưu tại đây để đọc lại bất cứ lúc nào.</p>
     <div id="mailboxHistoryList" class="list">
       <div class="empty">Đăng nhập để xem lại các lời chúc khách iu đã mở nhé! 💛</div>
@@ -2716,7 +2763,7 @@ nav button[data-page="vote"].active{
     <div class="card">
       <h3>4. Sử dụng tim</h3>
       <p class="small">
-        Khách iu chỉ cần 1 tim để mở Hộp thư may mắn
+        Khách iu được mở Hộp thư may mắn miễn phí (0 Tim) và cập nhật lời chúc mới nhất trên hồ sơ
         hoặc dùng tim để đổi các món quà đang có trong gian hàng.
       </p>
     </div>
@@ -3030,34 +3077,79 @@ const PROFILE_TIERS = [
 ];
 
 function getMemberDonatedTotal(){
-  const fromApi = Number(
+  const rawApi =
     dashboardData?.donated_total ??
     dashboardData?.total_donated ??
     dashboardData?.donate_amount ??
-    profile?.donated_total ??
-    0
-  );
-  if(fromApi > 0) return fromApi;
+    profile?.donated_total;
 
   const nickKey = String(profile?.nickname || "").trim().toLowerCase();
-  if(!nickKey) return 0;
-  try{
-    const map = JSON.parse(localStorage.getItem("khachiu_user_donates_v1") || "{}");
-    return Number(map[nickKey] || 0);
-  }catch(_){
-    return 0;
+  let localAmt = 0;
+  if(nickKey){
+    try{
+      const map = JSON.parse(localStorage.getItem("khachiu_user_donates_v1") || "{}");
+      localAmt = Math.max(0, Number(map[nickKey] || 0));
+    }catch(_){
+      localAmt = 0;
+    }
   }
+
+  if(rawApi !== undefined && rawApi !== null && rawApi !== ""){
+    const parsedApi = Number(rawApi);
+    if(!Number.isNaN(parsedApi) && parsedApi >= 0){
+      return Math.max(parsedApi, localAmt);
+    }
+  }
+  return localAmt;
 }
 
 function recordLocalUserDonate(nickname, amount){
-  const nickKey = String(nickname || "").trim().toLowerCase();
-  const amt = Number(amount) || 0;
-  if(!nickKey || amt <= 0) return;
+  const activeNick = String(profile?.nickname || "").trim().toLowerCase();
+  const formNick = String(nickname || "").trim().toLowerCase();
+  const targetKey = activeNick || formNick;
+  const amt = Math.round(Number(amount) || 0);
+  if(!targetKey || amt <= 0) return;
   try{
     const map = JSON.parse(localStorage.getItem("khachiu_user_donates_v1") || "{}");
-    map[nickKey] = (Number(map[nickKey]) || 0) + amt;
+    map[targetKey] = (Number(map[targetKey]) || 0) + amt;
     localStorage.setItem("khachiu_user_donates_v1", JSON.stringify(map));
   }catch(_){}
+}
+
+function getProfileWishKey(){
+  const u = String(profile?.id || profile?.nickname || "guest").trim().toLowerCase();
+  return `khachiu_latest_wish_v1_${u}`;
+}
+
+function saveLatestProfileWish(phrase){
+  if(!phrase) return;
+  try{
+    localStorage.setItem(getProfileWishKey(), String(phrase));
+  }catch(_){}
+}
+
+function getLatestProfileWish(){
+  if(Array.isArray(mailboxHistory) && mailboxHistory.length > 0 && mailboxHistory[0]?.phrase){
+    return String(mailboxHistory[0].phrase);
+  }
+  try{
+    return localStorage.getItem(getProfileWishKey()) || "";
+  }catch(_){
+    return "";
+  }
+}
+
+function renderProfileWish(){
+  const el = $("memberProfileWishText");
+  if(!el) return;
+  if(!token || !profile){
+    el.textContent = "Chưa có lời chúc nào – vào Hộp thư may mắn mở miễn phí 0 Tim nhé! 💛";
+    return;
+  }
+  const latest = getLatestProfileWish();
+  el.textContent = latest
+    ? `“${latest}”`
+    : "Chưa có lời chúc nào – bấm vào Hộp thư may mắn để nhận lời chúc FREE 0 Tim nhé! 💛";
 }
 
 function copyProfileSummary(){
@@ -3067,7 +3159,9 @@ function copyProfileSummary(){
   const hearts = Number(dashboardData?.hearts ?? 0);
   const donated = getMemberDonatedTotal();
   const tier = [...PROFILE_TIERS].reverse().find(t => votes >= t.minVotes) || PROFILE_TIERS[0];
-  const text = `🍳 Hành trình Ươm Mai – Khách iu cùng Nam | ${nick} (LV.${tier.lv} · ${tier.label}) | Tổng vote: ${votes.toLocaleString("vi-VN")} 🌼 | Tim: ${hearts.toLocaleString("vi-VN")} 💛 | Donate: ${donated.toLocaleString("vi-VN")} đ`;
+  const latestWish = getLatestProfileWish();
+  const wishPart = latestWish ? ` | Lời chúc: “${latestWish}”` : "";
+  const text = `🍳 Hành trình Ươm Mai – Khách iu cùng Nam | ${nick} (LV.${tier.lv} · ${tier.label}) | Tổng vote: ${votes.toLocaleString("vi-VN")} 🌼 | Tim: ${hearts.toLocaleString("vi-VN")} 💛 | Donate: ${donated.toLocaleString("vi-VN")} đ${wishPart}`;
   navigator.clipboard?.writeText(text).then(() => {
     const btn = $("copyProfileBragBtn");
     if(btn){
@@ -3158,6 +3252,7 @@ function updateMemberUI(){
     else dailyHintEl.textContent = `Còn ${Math.max(0, 5 - todayVotesNum)} vote để đạt mốc 1 💛`;
   }
   updateStreakAttendance();
+  renderProfileWish();
 }
 
 /* ================= STREAK CHẤM CÔNG HÀNG NGÀY ================= */
@@ -3722,7 +3817,25 @@ function renderTopHaiMai(){
   });
 }
 
-/* ================= HỘP THƯ MAY MẮN ================= */
+/* ================= HỘP THƯ MAY MẮN (FREE 0 TIM) ================= */
+function pickRandomMailboxPhrase(){
+  const list = Array.isArray(publicData?.mailbox_phrases)
+    ? publicData.mailbox_phrases
+        .filter(p => p && p.phrase && p.is_active !== false)
+        .map(p => String(p.phrase))
+    : [];
+  if(list.length > 0){
+    const idx = Math.floor(Math.random() * list.length);
+    return list[idx];
+  }
+  const defaults = [
+    "Chúc khách iu hôm nay hái thật nhiều hoa mai vàng cho Bùi Công Nam nhé! 💛",
+    "Cảm ơn khách iu vì những lượt bình chọn đầy yêu thương dành cho ca khúc I Love You! 🌼",
+    "Mỗi chiếc vote nhỏ của khách iu là một đóa mai rực rỡ gửi tới Nam! ✨"
+  ];
+  return defaults[Math.floor(Math.random() * defaults.length)];
+}
+
 function renderMailboxHistory(){
   const box=$("mailboxHistoryList");
   if(!box) return;
@@ -3730,11 +3843,13 @@ function renderMailboxHistory(){
 
   if(!token){
     box.innerHTML='<div class="empty">Đăng nhập để xem lại các lời chúc khách iu đã mở nhé! 💛</div>';
+    renderProfileWish();
     return;
   }
 
   if(!mailboxHistory.length){
-    box.innerHTML='<div class="empty">Khách iu chưa mở lời chúc nào. Nhấn nút bên trên để nhận lời nhắn đầu tiên nhé! 💌</div>';
+    box.innerHTML='<div class="empty">Khách iu chưa mở lời chúc nào. Nhấn nút bên trên để nhận lời nhắn FREE 0 Tim đầu tiên nhé! 💌</div>';
+    renderProfileWish();
     return;
   }
 
@@ -3750,6 +3865,7 @@ function renderMailboxHistory(){
     `;
     box.appendChild(div);
   });
+  renderProfileWish();
 }
 
 async function openMailbox(){
@@ -3761,24 +3877,35 @@ async function openMailbox(){
   const btn=$("openMailboxBtn");
   btn.disabled=true;
 
-  message("mailboxMessage","Nui đang mở hộp thư cho khách iu...");
+  message("mailboxMessage","Nui đang mở hộp thư FREE 0 Tim cho khách iu...");
 
   try{
-    const data=await apiJSON(
-      API.mailbox,
-      {token},
-      false
-    );
-
-    if(!data.success){
-      throw new Error(data.error || "Chưa mở được hộp thư.");
+    let openedPhrase = "";
+    try{
+      const data=await apiJSON(
+        API.mailbox,
+        {token, free: true, cost: 0},
+        false
+      );
+      if(data && data.success && data.phrase){
+        openedPhrase = String(data.phrase);
+      }
+    }catch(_){
+      openedPhrase = "";
     }
 
-    const openedPhrase=data.phrase || "Một lời nhắn yêu thương gửi đến khách iu!";
+    if(!openedPhrase){
+      if(!Array.isArray(publicData.mailbox_phrases) || !publicData.mailbox_phrases.length){
+        await loadPublic();
+      }
+      openedPhrase = pickRandomMailboxPhrase();
+    }
+
     $("mailboxResult").textContent="💌 "+openedPhrase;
+    saveLatestProfileWish(openedPhrase);
 
     mailboxHistory.unshift({
-      id:data.opening_id || String(Date.now()),
+      id:String(Date.now()),
       phrase:openedPhrase,
       created_at:new Date().toISOString()
     });
@@ -3786,11 +3913,9 @@ async function openMailbox(){
 
     message(
       "mailboxMessage",
-      `Đã dùng 1 tim. Khách iu còn ${data.remaining_hearts} tim nhé!`,
+      "Đã mở hộp thư FREE 0 Tim! Lời chúc mới nhất đã cập nhật ở khung hồ sơ của khách iu nhé 💛",
       "success"
     );
-
-    await loadDashboard();
 
   }catch(err){
     message("mailboxMessage",err.message,"error");
