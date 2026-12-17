@@ -2150,7 +2150,7 @@ nav button[data-page="vote"].active{
               <span class="vip-stat-ico" aria-hidden="true">💸</span>
             </div>
             <div id="memberDonatedAmount" class="v">0 đ</div>
-            <div class="hint">Góp quỹ tiếp sức Nam</div>
+            <div class="hint">Chỉ tính khoản đã duyệt</div>
           </div>
         </div>
 
@@ -2170,7 +2170,7 @@ nav button[data-page="vote"].active{
 
         <div class="vip-wish-box" id="profileWishBox">
           <div class="vip-wish-head">
-            <span class="vip-wish-lbl">💌 Nam nhắn: </span>
+            <span class="vip-wish-lbl">💌 Lời chúc mới nhất (FREE 0 Tim)</span>
             <button type="button" class="vip-wish-link" onclick="goPage('mailbox')">Mở hộp thư 0 Tim ↗</button>
           </div>
           <p class="vip-wish-text" id="memberProfileWishText">Chưa có lời chúc nào – vào Hộp thư may mắn mở miễn phí 0 Tim nhé! 💛</p>
@@ -3058,6 +3058,8 @@ async function logout(){
   saveCachedProfile(null);
   dashboardData=null;
   mailboxHistory=[];
+  fetchedApprovedDonatedTotal=null;
+  fetchedApprovedDonateKey="";
 
   updateMemberUI();
   renderMailboxHistory();
@@ -3076,44 +3078,95 @@ const PROFILE_TIERS = [
   { lv: 8, minVotes: 350, icon: "👑", label: "Đại Sứ Khách Iu" }
 ];
 
-function getMemberDonatedTotal(){
-  const rawApi =
+let fetchedApprovedDonatedTotal = null;
+let fetchedApprovedDonateKey = "";
+
+async function syncApprovedDonatedTotal(){
+  if(!token || !profile) return;
+  const nick = String(profile?.nickname || "").trim();
+  const fanId = String(profile?.id || "").trim();
+  const key = `${fanId}|${nick.toLowerCase()}`;
+  if(!nick && !fanId) return;
+
+  const directApi =
+    dashboardData?.approved_donated_total ??
     dashboardData?.donated_total ??
     dashboardData?.total_donated ??
     dashboardData?.donate_amount ??
+    profile?.approved_donated_total ??
     profile?.donated_total;
 
-  const nickKey = String(profile?.nickname || "").trim().toLowerCase();
-  let localAmt = 0;
-  if(nickKey){
-    try{
-      const map = JSON.parse(localStorage.getItem("khachiu_user_donates_v1") || "{}");
-      localAmt = Math.max(0, Number(map[nickKey] || 0));
-    }catch(_){
-      localAmt = 0;
+  if(directApi !== undefined && directApi !== null && directApi !== ""){
+    const n = Number(directApi);
+    if(!Number.isNaN(n) && n >= 0){
+      fetchedApprovedDonatedTotal = n;
+      fetchedApprovedDonateKey = key;
+      return;
     }
   }
+
+  const listCandidates = [
+    dashboardData?.donations,
+    dashboardData?.approved_donations,
+    profile?.donations
+  ].find(Array.isArray);
+
+  if(listCandidates){
+    fetchedApprovedDonatedTotal = listCandidates
+      .filter(row => String(row?.status || "").toLowerCase() === "approved")
+      .reduce((sum, row) => sum + Math.max(0, Number(row?.amount) || 0), 0);
+    fetchedApprovedDonateKey = key;
+    return;
+  }
+
+  // Gọi action member_approved_total từ donate-api (chỉ tính các bản ghi status = 'approved')
+  try{
+    const res = await apiJSON(API.donate, {
+      action: "member_approved_total",
+      nickname: nick
+    }, false);
+    if(res && res.success && res.approved_donated_total !== undefined){
+      fetchedApprovedDonatedTotal = Math.max(0, Number(res.approved_donated_total) || 0);
+      fetchedApprovedDonateKey = key;
+      return;
+    }
+  }catch(_){}
+}
+
+function getMemberDonatedTotal(){
+  const rawApi =
+    dashboardData?.approved_donated_total ??
+    dashboardData?.donated_total ??
+    dashboardData?.total_donated ??
+    dashboardData?.donate_amount ??
+    profile?.approved_donated_total ??
+    profile?.donated_total;
 
   if(rawApi !== undefined && rawApi !== null && rawApi !== ""){
     const parsedApi = Number(rawApi);
     if(!Number.isNaN(parsedApi) && parsedApi >= 0){
-      return Math.max(parsedApi, localAmt);
+      return parsedApi;
     }
   }
-  return localAmt;
-}
 
-function recordLocalUserDonate(nickname, amount){
-  const activeNick = String(profile?.nickname || "").trim().toLowerCase();
-  const formNick = String(nickname || "").trim().toLowerCase();
-  const targetKey = activeNick || formNick;
-  const amt = Math.round(Number(amount) || 0);
-  if(!targetKey || amt <= 0) return;
-  try{
-    const map = JSON.parse(localStorage.getItem("khachiu_user_donates_v1") || "{}");
-    map[targetKey] = (Number(map[targetKey]) || 0) + amt;
-    localStorage.setItem("khachiu_user_donates_v1", JSON.stringify(map));
-  }catch(_){}
+  const listCandidates = [
+    dashboardData?.donations,
+    dashboardData?.approved_donations,
+    profile?.donations
+  ].find(Array.isArray);
+
+  if(listCandidates){
+    return listCandidates
+      .filter(row => String(row?.status || "").toLowerCase() === "approved")
+      .reduce((sum, row) => sum + Math.max(0, Number(row?.amount) || 0), 0);
+  }
+
+  const currentKey = `${String(profile?.id || "").trim()}|${String(profile?.nickname || "").trim().toLowerCase()}`;
+  if(fetchedApprovedDonatedTotal !== null && fetchedApprovedDonateKey === currentKey){
+    return Math.max(0, Number(fetchedApprovedDonatedTotal) || 0);
+  }
+
+  return 0;
 }
 
 function getProfileWishKey(){
@@ -3455,6 +3508,7 @@ async function loadDashboard(){
       }
     }
 
+    await syncApprovedDonatedTotal();
     updateMemberUI();
     renderVoteHistory(enrichedVotes);
     renderHeartHistory(data.transactions || []);
@@ -4644,7 +4698,6 @@ $("donateForm").addEventListener("submit",async e=>{
       throw new Error(data.error || "Chưa gửi được xác nhận Donate.");
     }
 
-    recordLocalUserDonate(nickname, amount);
     $("donateForm").reset();
     updateDonateQR();
     updateMemberUI();
