@@ -4718,7 +4718,21 @@ function openSupplementProofModal(target){
     <strong>Mục bổ sung:</strong> ${escapeHTML(supplementTarget.sourceLabel || "Bổ sung minh chứng bình chọn")}<br>
     <span>Chọn thêm các ảnh chụp màn hình Mai Vàng còn thiếu để Admin đối chiếu lại nhé!</span>
   `;
- $("supplementProofForm").addEventListener("submit", async e => {
+  $("supplementProofForm").reset();
+  message("supplementProofMsg", "");
+  $("supplementProofModal").classList.remove("hidden");
+}
+
+function closeSupplementProofModal(){
+  supplementTarget = null;
+  $("supplementProofModal").classList.add("hidden");
+}
+
+$("supplementProofModal").addEventListener("click", e => {
+  if(e.target === $("supplementProofModal")) closeSupplementProofModal();
+});
+
+$("supplementProofForm").addEventListener("submit", async e => {
   e.preventDefault();
   if(!token || !supplementTarget) return;
 
@@ -4728,18 +4742,13 @@ function openSupplementProofModal(target){
     return;
   }
 
-  if(files.length > 5){
-    message("supplementProofMsg", "Mỗi lượt gửi tối đa 5 ảnh proof bổ sung nhé khách iu.", "error");
-    return;
-  }
-
   for(const file of files){
     if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
       message("supplementProofMsg", "Tất cả ảnh phải là JPG, PNG hoặc WEBP.", "error");
       return;
     }
-    if(file.size < 1 || file.size > 8 * 1024 * 1024){
-      message("supplementProofMsg", `Ảnh "${file.name}" phải có dung lượng lớn hơn 0 và tối đa 8MB.`, "error");
+    if(file.size > 8 * 1024 * 1024){
+      message("supplementProofMsg", `Ảnh "${file.name}" vượt quá 8MB.`, "error");
       return;
     }
   }
@@ -4751,7 +4760,6 @@ function openSupplementProofModal(target){
   try{
     const form = new FormData();
     form.append("action", "supplement_proof");
-    form.append("vote_count", "0");
     if(supplementTarget.submissionId){
       form.append("submission_id", String(supplementTarget.submissionId));
     }
@@ -4790,7 +4798,6 @@ function openSupplementProofModal(target){
     btn.disabled = false;
   }
 });
-
 
 /* ================= TIẾN ĐỘ KPI 5 TUẦN (CHỈ HIỆN %) ================= */
 const CAMPAIGN_WEEKS_PUBLIC = [
