@@ -364,8 +364,9 @@ tr:last-child td{border-bottom:0}
         </select>
         <select id="memberSort" aria-label="Sắp xếp thành viên">
           <option value="votes">Vote cao nhất</option>
-          <option value="newest">Mới đăng ký nhất</option>
+          <option value="donate">Donate đã duyệt cao nhất</option>
           <option value="hearts">Số dư tim nhiều nhất</option>
+          <option value="newest">Mới đăng ký nhất</option>
           <option value="weekly">Vote tuần đang chọn</option>
         </select>
       </div>
@@ -388,7 +389,7 @@ tr:last-child td{border-bottom:0}
               <th>Vote tuần đang chọn</th>
               <th>Số dư tim</th>
               <th>Đã donate (duyệt)</th>
-              <th>Chi tiết hoạt động</th>
+              <th>Bill donate &amp; lịch sử</th>
             </tr>
           </thead>
           <tbody id="memberTableBody"></tbody>
@@ -1607,7 +1608,9 @@ tr:last-child td{border-bottom:0}
       return activityFilter === "all" || (activityFilter === "voted" ? hasVote : !hasVote);
     });
 
-    if (sortBy === "hearts") {
+    if (sortBy === "donate") {
+      filtered.sort((a, b) => b._approvedDonated - a._approvedDonated || b._campaignVotes - a._campaignVotes || String(a.nickname || "").localeCompare(String(b.nickname || ""), "vi"));
+    } else if (sortBy === "hearts") {
       filtered.sort((a, b) => (Number(b.hearts_balance ?? b.hearts) || 0) - (Number(a.hearts_balance ?? a.hearts) || 0));
     } else if (sortBy === "newest") {
       filtered.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
@@ -1622,7 +1625,9 @@ tr:last-child td{border-bottom:0}
     $("memberCountTotal").textContent = fmtNum(membersCache.length);
     $("memberCountVoted").textContent = fmtNum(votedCount);
     $("memberCampaignVotes").textContent = fmtNum(campaignTotal);
-    $("memberRankingTitle").textContent = `Xếp hạng ${weekLabel}`;
+    $("memberRankingTitle").textContent = sortBy === "donate"
+      ? `Xếp hạng theo Donate đã duyệt · ${weekLabel}`
+      : `Xếp hạng ${weekLabel}`;
     $("memberResultCount").textContent = `${fmtNum(filtered.length)} thành viên`;
 
     tbody.innerHTML = "";
@@ -1633,7 +1638,9 @@ tr:last-child td{border-bottom:0}
 
     filtered.forEach((m, index) => {
       const tr = document.createElement("tr");
-      const isRanked = (selectedWeek === "all" ? m._campaignVotes > 0 : m._weekVotes > 0) && (sortBy === "votes" || sortBy === "weekly");
+      const isRanked = sortBy === "donate"
+        ? m._approvedDonated > 0
+        : ((selectedWeek === "all" ? m._campaignVotes > 0 : m._weekVotes > 0) && (sortBy === "votes" || sortBy === "weekly"));
       if (isRanked && index < 3) tr.classList.add("rank-top");
       const tdRank = document.createElement("td"); tdRank.className = "rank-cell"; tdRank.textContent = isRanked ? `#${index + 1}` : "—";
       const tdName = document.createElement("td"); const b = document.createElement("b"); b.textContent = m.nickname || "Ẩn danh"; tdName.appendChild(b);
@@ -1642,7 +1649,7 @@ tr:last-child td{border-bottom:0}
       const tdWeek = document.createElement("td"); tdWeek.className = "member-week-total"; tdWeek.textContent = selectedWeek === "all" ? "—" : fmtNum(m._weekVotes);
       const tdHearts = document.createElement("td"); tdHearts.textContent = fmtNum(m.hearts_balance ?? m.hearts) + " 💛";
       const tdDonated = document.createElement("td"); tdDonated.className = "member-week-total"; tdDonated.textContent = fmtMoney(m._approvedDonated);
-      const tdAction = document.createElement("td"); const btn = document.createElement("button"); btn.className = "secondary sm"; btn.textContent = "Xem lịch sử & bill"; btn.onclick = () => openMemberDetail(m.id, m.nickname); tdAction.appendChild(btn);
+      const tdAction = document.createElement("td"); const btn = document.createElement("button"); btn.className = "secondary sm"; btn.textContent = "Xem bill donate"; btn.onclick = () => openMemberDetail(m.id, m.nickname); tdAction.appendChild(btn);
       tr.append(tdRank, tdName, tdDate, tdCampaign, tdWeek, tdHearts, tdDonated, tdAction);
       tbody.appendChild(tr);
     });
@@ -1718,33 +1725,100 @@ tr:last-child td{border-bottom:0}
       const votes = data.votes || [];
       const orders = data.orders || [];
 
+      await ensureDonateDataForMembers();
+      const nickTarget = String(m.nickname || nickname || "").trim().toLowerCase();
+      const memberDonates = (donationsCache || []).filter(d => String(d.nickname || "").trim().toLowerCase() === nickTarget);
+      const memberApprovedSum = memberDonates
+        .filter(d => d.status === "approved")
+        .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+
       const wrap = document.createElement("div");
 
-      const memberApprovedSum = (donationsCache || [])
-        .filter(d => d.status === "approved" && String(d.nickname || "").trim().toLowerCase() === String(m.nickname || nickname || "").trim().toLowerCase())
-        .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
       const summary = document.createElement("p");
-      summary.innerHTML = `<b>Tổng vote đã nhập (tạm tính):</b> ${fmtNum(votes.reduce((sum, v) => sum + voteCount(v), 0))} · <b>Số dư tim:</b> ${fmtNum(m.hearts_balance ?? m.hearts)} 💛 · <b>Đã donate (duyệt):</b> ${fmtMoney(memberApprovedSum)} · <b>Ngày tham gia:</b> ${fmtDate(m.created_at)}`;
+      summary.innerHTML = `<b>Đã donate (đã duyệt):</b> ${fmtMoney(memberApprovedSum)} (${fmtNum(memberDonates.length)} bill donate) · <b>Số dư tim:</b> ${fmtNum(m.hearts_balance ?? m.hearts)} 💛 · <b>Ngày tham gia:</b> ${fmtDate(m.created_at)}`;
       wrap.appendChild(summary);
 
-      const weekBreakdown = CAMPAIGN_WEEKS.map(w => {
-        const rows = votes.filter(v => campaignWeekForVote(v)?.key === w.key);
-        return { ...w, votes: rows.reduce((sum, v) => sum + voteCount(v), 0), bills: rows.length };
-      });
-      const hCampaign = document.createElement("h3"); hCampaign.textContent = "Tổng hợp vote Mai Vàng đã nhập theo 5 tuần"; wrap.appendChild(hCampaign);
-      const campaignTable = document.createElement("div"); campaignTable.className = "table-wrap";
-      const campaignRows = weekBreakdown.map(w => `<tr><td>${w.label} · ${w.range}</td><td><b>${fmtNum(w.votes)} vote</b></td><td>${fmtNum(w.bills)} lượt gửi</td></tr>`).join("");
-      campaignTable.innerHTML = `<table><thead><tr><th>Thời gian</th><th>Vote đã nhập (tạm tính)</th><th>Số lượt gửi</th></tr></thead><tbody>${campaignRows}</tbody></table>`;
-      wrap.appendChild(campaignTable);
+      const hDonates = document.createElement("h3");
+      hDonates.textContent = `Bill donate của thành viên (${memberDonates.length})`;
+      wrap.appendChild(hDonates);
+
+      if (!memberDonates.length) {
+        const pDon = document.createElement("p");
+        pDon.className = "muted";
+        pDon.textContent = "Thành viên này chưa có bill donate nào.";
+        wrap.appendChild(pDon);
+      } else {
+        memberDonates.forEach(d => {
+          const box = document.createElement("div");
+          box.className = "item single-col";
+          const line = document.createElement("div");
+          line.className = "row between auto";
+          line.innerHTML = `<span><b>${fmtMoney(d.amount)}</b> · Gửi lúc: ${fmtDate(d.created_at)}</span>`;
+          line.appendChild(makeBadge(d.status || "pending"));
+          box.appendChild(line);
+
+          const metaLine = document.createElement("div");
+          metaLine.className = "muted";
+          metaLine.style.marginTop = "4px";
+          metaLine.textContent = `Email: ${d.email || "-"} · Hiển thị: ${d.is_anonymous ? "Ẩn danh" : "Công khai"}` + (d.admin_note ? ` · Ghi chú: ${d.admin_note}` : "");
+          box.appendChild(metaLine);
+
+          const editDonRow = document.createElement("div");
+          editDonRow.className = "row auto";
+          editDonRow.style.marginTop = "8px";
+          editDonRow.style.gap = "6px";
+
+          const dAmtInp = document.createElement("input");
+          dAmtInp.type = "number";
+          dAmtInp.min = "1000";
+          dAmtInp.max = "500000000";
+          dAmtInp.step = "1";
+          dAmtInp.value = Number(d.amount) || 0;
+          dAmtInp.style.width = "140px";
+          dAmtInp.style.fontWeight = "700";
+
+          const saveDonBtn = document.createElement("button");
+          saveDonBtn.type = "button";
+          saveDonBtn.className = "secondary sm";
+          saveDonBtn.textContent = "💾 Lưu tiền";
+          saveDonBtn.onclick = async () => {
+            await updateDonation(d.id, d.status || "pending", d.admin_note || "", Number(dAmtInp.value), saveDonBtn);
+            openMemberDetail(resolvedId, nickname);
+          };
+
+          const approveDonBtn = document.createElement("button");
+          approveDonBtn.type = "button";
+          approveDonBtn.className = "ok-btn sm";
+          approveDonBtn.textContent = "✓ Duyệt bill";
+          approveDonBtn.onclick = async () => {
+            await updateDonation(d.id, "approved", d.admin_note || "", Number(dAmtInp.value), approveDonBtn);
+            openMemberDetail(resolvedId, nickname);
+          };
+
+          editDonRow.append(dAmtInp, saveDonBtn, approveDonBtn);
+
+          if (d.receipt_url) {
+            const viewBillBtn = document.createElement("button");
+            viewBillBtn.type = "button";
+            viewBillBtn.className = "secondary sm";
+            viewBillBtn.textContent = "🖼️ Xem bill donate";
+            viewBillBtn.onclick = () => openImagePreview(d.receipt_url, `Bill donate – ${nickname || "Khách iu"}`);
+            editDonRow.appendChild(viewBillBtn);
+          }
+
+          box.appendChild(editDonRow);
+          wrap.appendChild(box);
+        });
+      }
 
       const hVotes = document.createElement("h3");
-      hVotes.textContent = `Lịch sử gửi bill vote (${votes.length})`;
+      hVotes.textContent = `Lịch sử ghi nhận vote (${votes.length})`;
       wrap.appendChild(hVotes);
 
       if (!votes.length) {
         const p = document.createElement("p");
         p.className = "muted";
-        p.textContent = "Chưa có bill vote nào.";
+        p.textContent = "Chưa có lượt ghi nhận vote nào.";
         wrap.appendChild(p);
       } else {
         votes.forEach(v => {
@@ -1759,31 +1833,9 @@ tr:last-child td{border-bottom:0}
             const reasonLine = document.createElement("div");
             reasonLine.className = "muted";
             reasonLine.style.marginTop = "4px";
-            reasonLine.textContent = "💬 Lý do điều chỉnh: " + v.admin_note;
+            reasonLine.textContent = "💬 Ghi chú: " + v.admin_note;
             box.appendChild(reasonLine);
           }
-
-          const proofItems = Array.isArray(v.proofs) && v.proofs.length ? v.proofs : (v.proof_url ? [{ proof_url: v.proof_url }] : []);
-          const proofWrap = document.createElement("div");
-          proofItems.filter(p => p.proof_url).forEach((proof, proofIndex) => {
-            const btn = document.createElement("button");
-            btn.className = "secondary sm";
-            btn.style.marginTop = "6px";
-            btn.style.marginRight = "5px";
-            btn.textContent = proofItems.length > 1 ? `Xem ảnh ${proofIndex + 1}` : "Xem ảnh bill";
-            btn.onclick = () => openImagePreview(proof.proof_url, `Bill vote (${v.vote_date || ""}) – ${nickname || ""}`);
-            proofWrap.appendChild(btn);
-          });
-          if (proofWrap.childNodes.length) box.appendChild(proofWrap);
-          const editModalBtn = document.createElement("button");
-          editModalBtn.type = "button";
-          editModalBtn.className = "secondary sm";
-          editModalBtn.style.marginTop = "6px";
-          editModalBtn.textContent = "✏️ Sửa số vote lần này";
-          editModalBtn.onclick = () => {
-            editVoteSubmission(v, editModalBtn, () => openMemberDetail(resolvedId, nickname));
-          };
-          box.appendChild(editModalBtn);
           wrap.appendChild(box);
         });
       }
