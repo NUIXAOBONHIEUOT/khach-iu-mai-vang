@@ -1517,10 +1517,19 @@ tr:last-child td{border-bottom:0}
   // ==========================================
   // C. QUẢN LÝ THÀNH VIÊN - XẾP HẠNG TỔNG & TỪNG TUẦN
   // ==========================================
+  function normNickKey(val) {
+    return String(val || "").trim().replace(/\s+/g, " ").toLowerCase();
+  }
+
+  function isApprovedDonateStatus(st) {
+    const s = String(st || "").trim().toLowerCase();
+    return s === "approved" || s === "duyet" || s === "đã duyệt";
+  }
+
   function memberVoteMap() {
     const map = new Map();
     campaignVoteRows().forEach(v => {
-      const key = String(v.nickname || "").trim().toLocaleLowerCase("vi");
+      const key = normNickKey(v.nickname);
       if (!key) return;
       const item = map.get(key) || { total: 0, weeks: { w1: 0, w2: 0, w3: 0, w4: 0, w5: 0 } };
       const week = campaignWeekForVote(v);
@@ -1535,8 +1544,8 @@ tr:last-child td{border-bottom:0}
   function memberApprovedDonateMap() {
     const map = new Map();
     (donationsCache || []).forEach(d => {
-      if (d.status !== "approved") return;
-      const key = String(d.nickname || "").trim().toLowerCase();
+      if (!isApprovedDonateStatus(d.status)) return;
+      const key = normNickKey(d.nickname);
       if (!key) return;
       map.set(key, (map.get(key) || 0) + (Number(d.amount) || 0));
     });
@@ -1548,15 +1557,15 @@ tr:last-child td{border-bottom:0}
     const list = [];
 
     (membersCache || []).forEach(m => {
-      const key = String(m.nickname || "").trim().toLowerCase();
+      const key = normNickKey(m.nickname);
       if (key) seen.add(key);
       list.push(m);
     });
 
-    // Bổ sung các nickname có gửi donate (dù chưa có vote hoặc chưa xuất hiện trong list_members)
+    // Bổ sung các nickname có trong danh sách donate (ví dụ 107B, Baby_elisa1) nếu chưa có trong list_members
     (donationsCache || []).forEach(d => {
-      const rawNick = String(d.nickname || "").trim();
-      const key = rawNick.toLowerCase();
+      const rawNick = String(d.nickname || "").trim().replace(/\s+/g, " ");
+      const key = normNickKey(rawNick);
       if (!rawNick || seen.has(key)) return;
       seen.add(key);
       list.push({
@@ -1568,11 +1577,25 @@ tr:last-child td{border-bottom:0}
       });
     });
 
+    // Bổ sung các nickname có trong vote nếu thiếu trong list_members
+    (votesCache || []).forEach(v => {
+      const rawNick = String(v.nickname || "").trim().replace(/\s+/g, " ");
+      const key = normNickKey(rawNick);
+      if (!rawNick || seen.has(key)) return;
+      seen.add(key);
+      list.push({
+        id: v.fan_id || v.member_id || null,
+        nickname: rawNick,
+        created_at: v.created_at || null,
+        hearts: 0
+      });
+    });
+
     return list;
   }
 
   function getMemberCampaignVotes(m, map) {
-    return map.get(String(m.nickname || "").trim().toLocaleLowerCase("vi")) || { total: 0, weeks: { w1: 0, w2: 0, w3: 0, w4: 0, w5: 0 } };
+    return map.get(normNickKey(m.nickname)) || { total: 0, weeks: { w1: 0, w2: 0, w3: 0, w4: 0, w5: 0 } };
   }
 
   async function ensureVoteDataForMembers() {
@@ -1622,7 +1645,7 @@ tr:last-child td{border-bottom:0}
 
     let filtered = mergedMembers.map(m => {
       const campaign = getMemberCampaignVotes(m, voteMap);
-      const nickLower = String(m.nickname || "").trim().toLowerCase();
+      const nickLower = normNickKey(m.nickname);
       const approvedDonated = donateMap.get(nickLower) || 0;
       return {
         ...m,
@@ -1630,7 +1653,7 @@ tr:last-child td{border-bottom:0}
         _weekVotes: selectedWeek === "all" ? campaign.total : campaign.weeks[selectedWeek] || 0,
         _approvedDonated: approvedDonated
       };
-    }).filter(m => !q || (m.nickname || "").toLowerCase().includes(q));
+    }).filter(m => !q || normNickKey(m.nickname).includes(q));
 
     filtered = filtered.filter(m => {
       const hasVote = selectedWeek === "all" ? m._campaignVotes > 0 : m._weekVotes > 0;
@@ -1748,7 +1771,7 @@ tr:last-child td{border-bottom:0}
           const mData = await request(FAN_ADMIN, { action: "list_members" }, true).catch(() => ({}));
           membersCache = mData.members || [];
         }
-        const found = membersCache.find(x => (x.nickname || "").toLowerCase() === nickname.toLowerCase());
+        const found = membersCache.find(x => normNickKey(x.nickname) === normNickKey(nickname));
         if (found) resolvedId = found.id;
       }
 
@@ -1763,10 +1786,10 @@ tr:last-child td{border-bottom:0}
         orders = data.orders || [];
       }
 
-      const nickTarget = String(m.nickname || nickname || "").trim().toLowerCase();
-      const memberDonates = (donationsCache || []).filter(d => String(d.nickname || "").trim().toLowerCase() === nickTarget);
+      const nickTarget = normNickKey(m.nickname || nickname);
+      const memberDonates = (donationsCache || []).filter(d => normNickKey(d.nickname) === nickTarget);
       const memberApprovedSum = memberDonates
-        .filter(d => d.status === "approved")
+        .filter(d => isApprovedDonateStatus(d.status))
         .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
 
       const wrap = document.createElement("div");
