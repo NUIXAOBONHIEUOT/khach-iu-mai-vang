@@ -2035,7 +2035,7 @@ nav button[data-page="vote"].active{
   <div id="memberSummary" class="hidden">
     <div class="vip-member-card" id="playerProfileCard">
       <div class="vip-header-bar">
-        <span class="vip-header-title">Hồ sơ Khách iu · Hái Mai</span>
+        <span class="vip-header-title">Hành trình Ươm Mai – Khách iu cùng Nam</span>
         <span id="streakRankBadge" class="vip-header-rank">🌱 Gieo Hạt Yêu Thương</span>
       </div>
 
@@ -2054,7 +2054,7 @@ nav button[data-page="vote"].active{
                 <span id="memberNickname" class="vip-name">Khách iu</span>
               </div>
               <div class="vip-badges-row">
-                <span id="memberLevelBadge" class="vip-lv-chip">LV.1 · Mầm Mai Khởi Đầu</span>
+                <span id="memberLevelBadge" class="vip-lv-chip">LV.1 · Mầm Mai Đầu Mùa</span>
                 <span id="memberStreakChip" class="vip-streak-chip">🔥 Chuỗi 1 ngày</span>
               </div>
             </div>
@@ -2071,7 +2071,7 @@ nav button[data-page="vote"].active{
 
         <div class="vip-xp-strip">
           <div class="vip-xp-head">
-            <span id="memberNextRankText">Còn 15 vote để lên LV.2</span>
+            <span id="memberNextRankText">Còn 8 vote để lên LV.2</span>
             <span id="memberNextRankPct">0%</span>
           </div>
           <div class="streak-bar-bg" style="margin:0;height:7px">
@@ -3019,11 +3019,14 @@ async function logout(){
 
 /* ================= THÔNG TIN THÀNH VIÊN ================= */
 const PROFILE_TIERS = [
-  { lv: 1, minVotes: 0,   icon: "🌱", label: "Mầm Mai Khởi Đầu" },
-  { lv: 2, minVotes: 15,  icon: "🌼", label: "Nụ Mai Chăm Chỉ" },
-  { lv: 3, minVotes: 40,  icon: "🌼", label: "Hoa Mai Vàng Rực" },
-  { lv: 4, minVotes: 80,  icon: "✨", label: "Chiến Binh Hái Mai" },
-  { lv: 5, minVotes: 150, icon: "👑", label: "Đại Sứ Khách Iu" }
+  { lv: 1, minVotes: 0,   icon: "🌱", label: "Mầm Mai Đầu Mùa" },
+  { lv: 2, minVotes: 8,   icon: "🌿", label: "Lộc Mai Xanh Non" },
+  { lv: 3, minVotes: 20,  icon: "🌼", label: "Nụ Mai Đón Nắng" },
+  { lv: 4, minVotes: 40,  icon: "🌼", label: "Sắc Mai Vàng Rực" },
+  { lv: 5, minVotes: 75,  icon: "💛", label: "Cánh Mai Tiếp Sức" },
+  { lv: 6, minVotes: 120, icon: "✨", label: "Vườn Mai Đồng Hành" },
+  { lv: 7, minVotes: 200, icon: "🌟", label: "Chiến Binh Mai Vàng" },
+  { lv: 8, minVotes: 350, icon: "👑", label: "Đại Sứ Khách Iu" }
 ];
 
 function getMemberDonatedTotal(){
@@ -3064,7 +3067,7 @@ function copyProfileSummary(){
   const hearts = Number(dashboardData?.hearts ?? 0);
   const donated = getMemberDonatedTotal();
   const tier = [...PROFILE_TIERS].reverse().find(t => votes >= t.minVotes) || PROFILE_TIERS[0];
-  const text = `🍳 Hồ sơ Khách iu: ${nick} (LV.${tier.lv} · ${tier.label}) | Tổng vote: ${votes.toLocaleString("vi-VN")} 🌼 | Tim: ${hearts.toLocaleString("vi-VN")} 💛 | Donate: ${donated.toLocaleString("vi-VN")} đ — Hái Mai cho Bùi Công Nam!`;
+  const text = `🍳 Hành trình Ươm Mai – Khách iu cùng Nam | ${nick} (LV.${tier.lv} · ${tier.label}) | Tổng vote: ${votes.toLocaleString("vi-VN")} 🌼 | Tim: ${hearts.toLocaleString("vi-VN")} 💛 | Donate: ${donated.toLocaleString("vi-VN")} đ`;
   navigator.clipboard?.writeText(text).then(() => {
     const btn = $("copyProfileBragBtn");
     if(btn){
