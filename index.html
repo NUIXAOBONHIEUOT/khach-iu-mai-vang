@@ -1432,21 +1432,42 @@ footer::before{
 .vip-member-card{
   position:relative;
   overflow:hidden;
-  margin:0 0 18px;
-  padding:18px 20px;
+  margin:0 0 16px;
   border-radius:20px;
-  border:1.5px solid #e6c567;
-  background:linear-gradient(135deg,#fffef8 0%,#fff6d2 52%,#ffebb0 100%);
-  box-shadow:0 12px 28px -6px rgba(176,126,20,.16),inset 0 1px 0 rgba(255,255,255,.9);
+  border:1.5px solid #e5c667;
+  background:#fffdf4;
+  box-shadow:0 10px 26px -8px rgba(138, 102, 22, 0.14);
 }
-.vip-member-card::before{
-  content:"🌼";
-  position:absolute;
-  right:-10px;
-  top:-12px;
-  font-size:74px;
-  opacity:.12;
-  pointer-events:none;
+.vip-header-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:11px 16px;
+  background:linear-gradient(90deg, #3e2b0a 0%, #52390e 100%);
+  color:#fff8dc;
+}
+.vip-header-title{
+  font-size:12.5px;
+  font-weight:800;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  color:#fef3c7;
+}
+.vip-header-rank{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 10px;
+  border-radius:999px;
+  background:#fef3c7;
+  color:#3e2b0a;
+  font-size:11px;
+  font-weight:800;
+}
+.vip-body{
+  padding:15px 16px 14px;
+  background:linear-gradient(180deg, #fffdf6 0%, #fff7db 100%);
 }
 .vip-top-bar{
   display:flex;
@@ -1454,78 +1475,137 @@ footer::before{
   justify-content:space-between;
   gap:10px;
   flex-wrap:wrap;
-  position:relative;
-  z-index:1;
 }
 .vip-hello-wrap{
   display:flex;
   align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
+  gap:11px;
+  min-width:0;
 }
-.vip-greeting{
-  font-size:12px;
-  font-weight:700;
-  color:#856218;
+.vip-egg-avatar{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  background:#fff7d6;
+  border:1.5px solid #ebd186;
+  display:grid;
+  place-items:center;
+  flex:0 0 46px;
+  box-shadow:0 3px 10px rgba(154,107,19,.1);
+}
+.vip-egg-avatar svg{
+  width:34px;
+  height:34px;
+  display:block;
+}
+.vip-name-row{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
 }
 .vip-name{
   font-size:17px;
   font-weight:800;
-  color:#3f2c0b;
+  color:#3b2808;
+  line-height:1.25;
 }
-.streak-rank-badge{
-  display:inline-flex;
+.vip-badges-row{
+  display:flex;
   align-items:center;
-  gap:5px;
-  padding:4px 11px;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-top:4px;
+}
+.vip-lv-chip{
+  padding:3px 9px;
   border-radius:999px;
-  background:linear-gradient(135deg,#3e2b0a 0%,#63440d 100%);
-  color:#fde047;
-  font-size:11.5px;
+  background:#fde68a;
+  border:1px solid #eab308;
+  color:#3e2b0a;
+  font-size:10.5px;
   font-weight:800;
-  letter-spacing:.2px;
-  box-shadow:0 3px 10px rgba(62,43,10,.18);
+}
+.vip-streak-chip{
+  padding:3px 9px;
+  border-radius:999px;
+  background:#fff4d6;
+  border:1px solid #ebd082;
+  color:#7c530b;
+  font-size:10.5px;
+  font-weight:700;
+}
+.vip-xp-strip{
+  margin-top:12px;
+  padding:9px 12px;
+  border-radius:12px;
+  background:rgba(255,255,255,.82);
+  border:1px solid #edd99e;
+}
+.vip-xp-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  font-size:11.5px;
+  font-weight:700;
+  color:#5d4416;
+  margin-bottom:6px;
 }
 .vip-stats-row{
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:10px;
-  margin-top:14px;
-  position:relative;
-  z-index:1;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;
+  margin-top:11px;
 }
 .vip-stat-box{
-  background:rgba(255,255,255,.84);
-  border:1px solid #ebd186;
-  border-radius:14px;
-  padding:11px 13px;
-  backdrop-filter:blur(6px);
+  background:rgba(255,255,255,.92);
+  border:1px solid #ebd492;
+  border-radius:13px;
+  padding:10px 11px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.vip-stat-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
 }
 .vip-stat-box .k{
-  font-size:11.5px;
-  font-weight:700;
-  color:#7c6742;
+  font-size:10.5px;
+  font-weight:800;
+  color:#7b6642;
+  text-transform:uppercase;
+  letter-spacing:.2px;
+}
+.vip-stat-ico{
+  font-size:15px;
+  line-height:1;
 }
 .vip-stat-box .v{
-  font-size:19px;
+  font-size:17px;
   font-weight:800;
-  color:#986811;
+  color:#3e2b0a;
   margin-top:2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
 }
 .vip-stat-box .hint{
-  font-size:11px;
-  color:#8c7752;
-  margin-top:2px;
+  font-size:10.5px;
+  color:#85704a;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
 }
-
 .streak-box{
-  margin-top:14px;
-  padding:13px 15px;
-  border-radius:15px;
-  background:rgba(255,255,255,.78);
-  border:1px solid #e7ca78;
-  position:relative;
-  z-index:1;
+  margin-top:11px;
+  padding:11px 13px;
+  border-radius:14px;
+  background:rgba(255,255,255,.8);
+  border:1px solid #ebd492;
 }
 .streak-head{
   display:flex;
@@ -1535,7 +1615,7 @@ footer::before{
   flex-wrap:wrap;
 }
 .streak-title{
-  font-size:13.5px;
+  font-size:12.5px;
   font-weight:800;
   color:#4b340c;
   display:flex;
@@ -1543,30 +1623,30 @@ footer::before{
   gap:6px;
 }
 .streak-best{
-  font-size:11.5px;
+  font-size:11px;
   font-weight:700;
   color:#876114;
   background:#fff4cc;
   border:1px solid #e7ce85;
-  padding:3px 9px;
+  padding:2px 8px;
   border-radius:999px;
 }
 .streak-milestone-msg{
-  font-size:12px;
+  font-size:11.5px;
   color:#6b5223;
-  margin:5px 0 9px;
+  margin:4px 0 8px;
   line-height:1.45;
 }
 .streak-bar-bg{
-  height:8px;
+  height:7px;
   background:#f3e6be;
   border-radius:999px;
   overflow:hidden;
-  margin-bottom:10px;
+  margin-bottom:8px;
 }
 .streak-bar-fill{
   height:100%;
-  background:linear-gradient(90deg,#facc15 0%,#eab308 60%,#d97706 100%);
+  background:linear-gradient(90deg,#facc15 0%,#eab308 100%);
   border-radius:999px;
   transition:width .35s ease;
 }
@@ -1578,37 +1658,66 @@ footer::before{
 .streak-day-cell{
   border:1px solid #ebd69a;
   background:#fffdf7;
-  border-radius:10px;
-  padding:6px 4px;
+  border-radius:999px;
+  padding:5px 4px;
   text-align:center;
-  font-size:11px;
+  font-size:10.5px;
   font-weight:700;
   color:#7c6844;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
   transition:all .15s ease;
 }
 .streak-day-cell.checked{
   background:linear-gradient(135deg,#fff3be 0%,#f8d45b 100%);
   border-color:#d49e17;
   color:#3e2b0a;
-  box-shadow:0 2px 6px rgba(218,165,32,.18);
 }
 .streak-day-cell.today-ring{
   outline:2px solid #9a6b13;
   outline-offset:-1px;
 }
 .streak-day-cell .d-icon{
-  display:block;
-  font-size:14px;
-  line-height:1.25;
-  margin-top:2px;
+  font-size:11px;
+  line-height:1;
+}
+.vip-cta-row{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin-top:12px;
+}
+.vip-cta-row .btn{
+  padding:9px 10px;
+  min-height:0;
+  font-size:12px;
+  border-radius:10px;
+  width:100%;
+}
+@media(max-width:760px){
+  .vip-stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vip-cta-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:640px){
-  .vip-stats-row{grid-template-columns:1fr}
+  .vip-header-bar{padding:9px 12px}
+  .vip-body{padding:11px 12px}
+  .vip-egg-avatar{width:40px;height:40px;flex:0 0 40px}
+  .vip-egg-avatar svg{width:30px;height:30px}
+  .vip-name{font-size:15px}
+  .vip-stat-box{padding:8px 9px;border-radius:11px}
+  .vip-stat-box .v{font-size:14.5px}
+  .vip-stat-box .hint{display:none}
   .streak-days-grid{gap:4px}
-  .streak-day-cell{padding:6px 2px;font-size:10px}
+  .streak-day-cell{
+    flex-direction:column;
+    border-radius:9px;
+    padding:4px 2px;
+    gap:2px;
+    font-size:9px;
+  }
 }
-
-
 
 /* NHẤN MẠNH TAB GHI NHẬN BÌNH CHỌN */
 nav button[data-page="vote"]{
@@ -1924,55 +2033,107 @@ nav button[data-page="vote"].active{
 
   <!-- THÔNG TIN THÀNH VIÊN VIP & THANH STREAK CHẤM CÔNG (NGAY SAU ĐỒNG HỒ) -->
   <div id="memberSummary" class="hidden">
-    <div class="vip-member-card">
-      <div class="vip-top-bar">
-        <div class="vip-hello-wrap">
-          <div>
-            <div class="vip-greeting">Xin chào khách iu 💛</div>
-            <div id="memberNickname" class="vip-name">Khách iu</div>
+    <div class="vip-member-card" id="playerProfileCard">
+      <div class="vip-header-bar">
+        <span class="vip-header-title">Hồ sơ Khách iu · Hái Mai</span>
+        <span id="streakRankBadge" class="vip-header-rank">🌱 Gieo Hạt Yêu Thương</span>
+      </div>
+
+      <div class="vip-body">
+        <div class="vip-top-bar">
+          <div class="vip-hello-wrap">
+            <div class="vip-egg-avatar" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M31.5 7C21.2 7 15.8 14.4 13.6 22.8C11.7 30 6.5 34.4 8.1 43.2C9.8 52.3 20.1 57 31.2 57C43.1 57 55.9 51.6 56.2 40.3C56.4 31.6 49.8 27.6 47.4 20.5C44.9 13.1 40.1 7 31.5 7Z" fill="#FFFFFF" stroke="#E5D5B0" stroke-width="2.5"/>
+                <circle cx="32.5" cy="34.5" r="11.5" fill="#FACC15"/>
+                <circle cx="29" cy="30.8" r="3" fill="#FEF08A" opacity="0.85"/>
+              </svg>
+            </div>
+            <div>
+              <div class="vip-name-row">
+                <span id="memberNickname" class="vip-name">Khách iu</span>
+              </div>
+              <div class="vip-badges-row">
+                <span id="memberLevelBadge" class="vip-lv-chip">LV.1 · Mầm Mai Khởi Đầu</span>
+                <span id="memberStreakChip" class="vip-streak-chip">🔥 Chuỗi 1 ngày</span>
+              </div>
+            </div>
           </div>
-          <span id="streakRankBadge" class="streak-rank-badge">🌱 Gieo Hạt Yêu Thương</span>
+          <button
+            class="btn secondary sm"
+            type="button"
+            onclick="logout()"
+            style="padding:6px 12px;font-size:12px;min-height:0;border-radius:10px"
+          >
+            Đăng xuất
+          </button>
         </div>
-        <button
-          class="btn secondary sm"
-          type="button"
-          onclick="logout()"
-          style="padding:6px 12px;font-size:12px"
-        >
-          Đăng xuất
-        </button>
-      </div>
 
-      <div class="vip-stats-row">
-        <div class="vip-stat-box">
-          <div class="k">Số dư tim hiện có</div>
-          <div id="memberHearts" class="v">0 💛</div>
-          <div class="hint">Dùng mở hộp thư hoặc đổi quà</div>
+        <div class="vip-xp-strip">
+          <div class="vip-xp-head">
+            <span id="memberNextRankText">Còn 15 vote để lên LV.2</span>
+            <span id="memberNextRankPct">0%</span>
+          </div>
+          <div class="streak-bar-bg" style="margin:0;height:7px">
+            <div class="streak-bar-fill" id="memberRankProgressBar" style="width:0%"></div>
+          </div>
         </div>
-        <div class="vip-stat-box">
-          <div class="k">Tổng vote đã ghi nhận</div>
-          <div id="memberTotalVotes" class="v">0</div>
-          <div class="hint">Tích lũy suốt mùa Mai Vàng</div>
-        </div>
-        <div class="vip-stat-box">
-          <div class="k">Vote hôm nay</div>
-          <div id="memberTodayVotes" class="v">0</div>
-          <div id="memberDailyTargetHint" class="hint">Mốc thưởng: 5 · 10 · 20 vote/ngày</div>
-        </div>
-      </div>
 
-      <div class="streak-box">
-        <div class="streak-head">
-          <div class="streak-title" id="streakTitleText">🔥 Chuỗi 1 ngày liên tiếp</div>
-          <div class="streak-best" id="streakBestText">Kỷ lục: 1 ngày</div>
+        <div class="vip-stats-row">
+          <div class="vip-stat-box">
+            <div class="vip-stat-head">
+              <span class="k">Tổng vote</span>
+              <span class="vip-stat-ico" aria-hidden="true">🌼</span>
+            </div>
+            <div id="memberTotalVotes" class="v">0</div>
+            <div class="hint">Tích lũy mùa Mai Vàng</div>
+          </div>
+          <div class="vip-stat-box">
+            <div class="vip-stat-head">
+              <span class="k">Vote hôm nay</span>
+              <span class="vip-stat-ico" aria-hidden="true">🌼</span>
+            </div>
+            <div id="memberTodayVotes" class="v">0</div>
+            <div id="memberDailyTargetHint" class="hint">Mốc thưởng: 5 · 10 · 20 vote/ngày</div>
+          </div>
+          <div class="vip-stat-box">
+            <div class="vip-stat-head">
+              <span class="k">Số dư tim</span>
+              <span class="vip-stat-ico" aria-hidden="true">💛</span>
+            </div>
+            <div id="memberHearts" class="v">0 💛</div>
+            <div class="hint">Đổi quà &amp; hộp thư</div>
+          </div>
+          <div class="vip-stat-box">
+            <div class="vip-stat-head">
+              <span class="k">Đã donate</span>
+              <span class="vip-stat-ico" aria-hidden="true">💸</span>
+            </div>
+            <div id="memberDonatedAmount" class="v">0 đ</div>
+            <div class="hint">Góp quỹ tiếp sức Nam</div>
+          </div>
         </div>
-        <div class="streak-milestone-msg" id="streakMilestoneMsg">
-          Đang tính hành trình gieo mai cùng Nam...
+
+        <div class="streak-box">
+          <div class="streak-head">
+            <div class="streak-title" id="streakTitleText">🔥 Chuỗi 1 ngày liên tiếp</div>
+            <div class="streak-best" id="streakBestText">Kỷ lục: 1 ngày</div>
+          </div>
+          <div class="streak-milestone-msg" id="streakMilestoneMsg">
+            Đang tính hành trình gieo mai cùng Nam...
+          </div>
+          <div class="streak-bar-bg">
+            <div class="streak-bar-fill" id="streakProgressBar" style="width:14%"></div>
+          </div>
+          <div class="streak-days-grid" id="streakDaysGrid"></div>
         </div>
-        <div class="streak-bar-bg">
-          <div class="streak-bar-fill" id="streakProgressBar" style="width:14%"></div>
+
+        <div class="vip-cta-row">
+          <button class="btn" type="button" onclick="goPage('vote')">+ Góp thêm vote</button>
+          <a class="btn secondary" href="#homeDonateSection">💸 Donate thêm</a>
+          <button class="btn secondary" type="button" onclick="goPage('gifts')">🎁 Gian hàng quà</button>
+          <button class="btn secondary" type="button" id="copyProfileBragBtn" onclick="copyProfileSummary()">📋 Copy thẻ khoe</button>
         </div>
-        <div class="streak-days-grid" id="streakDaysGrid"></div>
       </div>
     </div>
   </div>
@@ -2857,6 +3018,63 @@ async function logout(){
 }
 
 /* ================= THÔNG TIN THÀNH VIÊN ================= */
+const PROFILE_TIERS = [
+  { lv: 1, minVotes: 0,   icon: "🌱", label: "Mầm Mai Khởi Đầu" },
+  { lv: 2, minVotes: 15,  icon: "🌼", label: "Nụ Mai Chăm Chỉ" },
+  { lv: 3, minVotes: 40,  icon: "🌼", label: "Hoa Mai Vàng Rực" },
+  { lv: 4, minVotes: 80,  icon: "✨", label: "Chiến Binh Hái Mai" },
+  { lv: 5, minVotes: 150, icon: "👑", label: "Đại Sứ Khách Iu" }
+];
+
+function getMemberDonatedTotal(){
+  const fromApi = Number(
+    dashboardData?.donated_total ??
+    dashboardData?.total_donated ??
+    dashboardData?.donate_amount ??
+    profile?.donated_total ??
+    0
+  );
+  if(fromApi > 0) return fromApi;
+
+  const nickKey = String(profile?.nickname || "").trim().toLowerCase();
+  if(!nickKey) return 0;
+  try{
+    const map = JSON.parse(localStorage.getItem("khachiu_user_donates_v1") || "{}");
+    return Number(map[nickKey] || 0);
+  }catch(_){
+    return 0;
+  }
+}
+
+function recordLocalUserDonate(nickname, amount){
+  const nickKey = String(nickname || "").trim().toLowerCase();
+  const amt = Number(amount) || 0;
+  if(!nickKey || amt <= 0) return;
+  try{
+    const map = JSON.parse(localStorage.getItem("khachiu_user_donates_v1") || "{}");
+    map[nickKey] = (Number(map[nickKey]) || 0) + amt;
+    localStorage.setItem("khachiu_user_donates_v1", JSON.stringify(map));
+  }catch(_){}
+}
+
+function copyProfileSummary(){
+  if(!profile) return;
+  const nick = profile.nickname || "Khách iu";
+  const votes = Number(dashboardData?.total_votes ?? 0);
+  const hearts = Number(dashboardData?.hearts ?? 0);
+  const donated = getMemberDonatedTotal();
+  const tier = [...PROFILE_TIERS].reverse().find(t => votes >= t.minVotes) || PROFILE_TIERS[0];
+  const text = `🍳 Hồ sơ Khách iu: ${nick} (LV.${tier.lv} · ${tier.label}) | Tổng vote: ${votes.toLocaleString("vi-VN")} 🌼 | Tim: ${hearts.toLocaleString("vi-VN")} 💛 | Donate: ${donated.toLocaleString("vi-VN")} đ — Hái Mai cho Bùi Công Nam!`;
+  navigator.clipboard?.writeText(text).then(() => {
+    const btn = $("copyProfileBragBtn");
+    if(btn){
+      const old = btn.textContent;
+      btn.textContent = "✓ Đã copy thẻ khoe!";
+      setTimeout(() => { btn.textContent = old; }, 1800);
+    }
+  }).catch(() => {});
+}
+
 function updateMemberUI(){
   const loggedIn=!!token && !!profile;
 
@@ -2882,9 +3100,36 @@ function updateMemberUI(){
 
   if(!loggedIn) return;
 
+  const totalVotesNum = Number(dashboardData?.total_votes ?? 0);
+  const currentTier = [...PROFILE_TIERS].reverse().find(t => totalVotesNum >= t.minVotes) || PROFILE_TIERS[0];
+  const nextTier = PROFILE_TIERS.find(t => t.minVotes > totalVotesNum) || null;
+
   $("memberNickname").textContent=profile.nickname || "Khách iu";
   $("memberHearts").textContent=(dashboardData?.hearts ?? 0)+" 💛";
-  $("memberTotalVotes").textContent=dashboardData?.total_votes ?? 0;
+  $("memberTotalVotes").textContent=totalVotesNum.toLocaleString("vi-VN") + " vote";
+
+  if($("memberLevelBadge")) $("memberLevelBadge").textContent = `LV.${currentTier.lv} · ${currentTier.label}`;
+
+  if($("memberNextRankText") && $("memberNextRankPct") && $("memberRankProgressBar")){
+    if(nextTier){
+      const span = Math.max(1, nextTier.minVotes - currentTier.minVotes);
+      const done = Math.max(0, totalVotesNum - currentTier.minVotes);
+      const pct = Math.min(100, Math.round((done / span) * 100));
+      const left = Math.max(0, nextTier.minVotes - totalVotesNum);
+      $("memberNextRankText").textContent = `Còn ${left.toLocaleString("vi-VN")} vote để lên LV.${nextTier.lv} (${nextTier.label})`;
+      $("memberNextRankPct").textContent = `${pct}%`;
+      $("memberRankProgressBar").style.width = `${pct}%`;
+    } else {
+      $("memberNextRankText").textContent = "Đã đạt cấp tối đa mùa Mai Vàng!";
+      $("memberNextRankPct").textContent = "MAX";
+      $("memberRankProgressBar").style.width = "100%";
+    }
+  }
+
+  const donatedTotal = getMemberDonatedTotal();
+  if($("memberDonatedAmount")){
+    $("memberDonatedAmount").textContent = donatedTotal.toLocaleString("vi-VN") + " đ";
+  }
 
   if(profile.nickname && !$("donateNickname").value){
     $("donateNickname").value=profile.nickname;
@@ -2901,7 +3146,7 @@ function updateMemberUI(){
   );
 
   const todayVotesNum = Number(todayRow?.vote_total ?? 0);
-  $("memberTodayVotes").textContent=todayVotesNum;
+  $("memberTodayVotes").textContent=todayVotesNum.toLocaleString("vi-VN") + " vote";
   const dailyHintEl = $("memberDailyTargetHint");
   if(dailyHintEl){
     if(todayVotesNum >= 20) dailyHintEl.textContent = "Đã đạt mốc tối đa 7 💛 hôm nay!";
@@ -2999,6 +3244,7 @@ function updateStreakAttendance(){
 
   if(badgeEl) badgeEl.textContent = milestone.badge;
   if(titleEl) titleEl.textContent = `🔥 Chuỗi ${state.current} ngày liên tiếp`;
+  if($("memberStreakChip")) $("memberStreakChip").textContent = `🔥 Chuỗi ${state.current} ngày`;
   if(bestEl) bestEl.textContent = `Kỷ lục: ${state.best} ngày`;
 
   const remainingToNext = Math.max(0, milestone.nextTarget - state.current);
@@ -4270,8 +4516,10 @@ $("donateForm").addEventListener("submit",async e=>{
       throw new Error(data.error || "Chưa gửi được xác nhận Donate.");
     }
 
+    recordLocalUserDonate(nickname, amount);
     $("donateForm").reset();
     updateDonateQR();
+    updateMemberUI();
     message(
       "donateMessage",
       "Đã ghi nhận thông tin Donate! Admin sẽ kiểm tra và duyệt trong thời gian sớm nhất. Cảm ơn khách iu rất nhiều 💛",
