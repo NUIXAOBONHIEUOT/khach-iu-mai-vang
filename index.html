@@ -3174,22 +3174,77 @@ function getProfileWishKey(){
   return `khachiu_latest_wish_v1_${u}`;
 }
 
-function saveLatestProfileWish(phrase){
+function getProfileWishHistoryKey(){
+  const u = String(profile?.id || profile?.nickname || "guest").trim().toLowerCase();
+  return `khachiu_wish_history_v1_${u}`;
+}
+
+function loadLocalWishHistory(){
+  try{
+    const raw = localStorage.getItem(getProfileWishHistoryKey());
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  }catch(_){
+    return [];
+  }
+}
+
+function saveLocalWishHistory(list){
+  try{
+    localStorage.setItem(getProfileWishHistoryKey(), JSON.stringify((list || []).slice(0, 50)));
+  }catch(_){}
+}
+
+function mergeMailboxHistories(serverList, localList){
+  const seen = new Set();
+  const merged = [];
+  for(const item of [...(localList || []), ...(serverList || [])]){
+    if(!item || !item.phrase) continue;
+    const key = `${item.created_at || ""}|${String(item.phrase).trim()}`;
+    if(seen.has(key)) continue;
+    seen.add(key);
+    merged.push(item);
+  }
+  merged.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+  return merged.slice(0, 50);
+}
+
+function saveLatestProfileWish(phrase, createdAt){
   if(!phrase) return;
   try{
-    localStorage.setItem(getProfileWishKey(), String(phrase));
+    localStorage.setItem(getProfileWishKey(), JSON.stringify({
+      phrase: String(phrase),
+      ts: createdAt ? new Date(createdAt).getTime() : Date.now()
+    }));
   }catch(_){}
 }
 
 function getLatestProfileWish(){
-  if(Array.isArray(mailboxHistory) && mailboxHistory.length > 0 && mailboxHistory[0]?.phrase){
-    return String(mailboxHistory[0].phrase);
-  }
+  let localObj = null;
   try{
-    return localStorage.getItem(getProfileWishKey()) || "";
-  }catch(_){
-    return "";
+    const raw = localStorage.getItem(getProfileWishKey());
+    if(raw){
+      if(raw.trim().startsWith("{")){
+        localObj = JSON.parse(raw);
+      } else {
+        localObj = { phrase: raw, ts: 0 };
+      }
+    }
+  }catch(_){}
+
+  const histTop = (Array.isArray(mailboxHistory) && mailboxHistory.length > 0 && mailboxHistory[0]?.phrase)
+    ? mailboxHistory[0]
+    : null;
+  const histTs = histTop ? (new Date(histTop.created_at || 0).getTime() || 0) : -1;
+  const localTs = localObj ? (Number(localObj.ts) || 0) : -1;
+
+  if(localObj?.phrase && localTs >= histTs){
+    return String(localObj.phrase);
   }
+  if(histTop?.phrase){
+    return String(histTop.phrase);
+  }
+  return localObj?.phrase ? String(localObj.phrase) : "";
 }
 
 function renderProfileWish(){
@@ -3443,19 +3498,22 @@ async function loadDashboard(){
     dashboardData=data;
     profile=data.profile || profile;
 
+    let serverMailboxHistory = [];
     if(Array.isArray(data.mailbox_history) && data.mailbox_history.length > 0){
-      mailboxHistory=data.mailbox_history;
+      serverMailboxHistory = data.mailbox_history;
     }else{
       const phraseMap=new Map((publicData.mailbox_phrases || []).map(p=>[p.id, p.phrase]));
       const txOpenings=(data.transactions || []).filter(t=>t.transaction_type==="mailbox_open");
       if(txOpenings.length > 0){
-        mailboxHistory=txOpenings.map(t=>({
+        serverMailboxHistory=txOpenings.map(t=>({
           id:t.id,
           phrase:phraseMap.get(t.reference_id) || "Lời chúc may mắn từ hộp thư 💛",
           created_at:t.created_at
         }));
       }
     }
+    const localWishHistory = loadLocalWishHistory();
+    mailboxHistory = mergeMailboxHistories(serverMailboxHistory, localWishHistory);
 
     let enrichedOrders = Array.isArray(data.orders) ? [...data.orders] : [];
     const needsNoteFetch = enrichedOrders.some(o => o.admin_note === undefined);
@@ -3955,15 +4013,19 @@ async function openMailbox(){
       openedPhrase = pickRandomMailboxPhrase();
     }
 
+    const nowIso = new Date().toISOString();
     $("mailboxResult").textContent="💌 "+openedPhrase;
-    saveLatestProfileWish(openedPhrase);
+    saveLatestProfileWish(openedPhrase, nowIso);
 
-    mailboxHistory.unshift({
+    const newEntry = {
       id:String(Date.now()),
       phrase:openedPhrase,
-      created_at:new Date().toISOString()
-    });
+      created_at:nowIso
+    };
+    mailboxHistory = mergeMailboxHistories([newEntry], mailboxHistory);
+    saveLocalWishHistory(mailboxHistory);
     renderMailboxHistory();
+    updateMemberUI();
 
     message(
       "mailboxMessage",
