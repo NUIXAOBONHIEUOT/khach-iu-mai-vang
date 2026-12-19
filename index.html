@@ -5272,9 +5272,31 @@ async function openProfileHistory(type){
 
   if(type === "votes"){
     titleEl.textContent = "🌼 Lịch sử vote & ảnh proof";
-    const rows = Array.isArray(window.__enrichedVotes)
+    let rows = Array.isArray(window.__enrichedVotes)
       ? window.__enrichedVotes
       : (Array.isArray(dashboardData?.votes) ? dashboardData.votes : []);
+
+    const hasExpiredProof = rows.some(item => {
+      const ps = Array.isArray(item.proofs) && item.proofs.length
+        ? item.proofs
+        : (item.proof_url ? [{ proof_url: item.proof_url }] : []);
+      return ps.some(p => p?.proof_url && isSignedProofExpired(p.proof_url));
+    });
+
+    if(hasExpiredProof && !window.__proofRefreshInFlight){
+      window.__proofRefreshInFlight = true;
+      subEl.textContent = "Link ảnh proof đã hết hạn, đang làm mới...";
+      bodyEl.innerHTML = '<div class="empty">Đang tải lại link ảnh proof mới...</div>';
+      try{
+        await loadDashboard();
+        rows = Array.isArray(window.__enrichedVotes)
+          ? window.__enrichedVotes
+          : (Array.isArray(dashboardData?.votes) ? dashboardData.votes : []);
+      }finally{
+        window.__proofRefreshInFlight = false;
+      }
+    }
+
     subEl.textContent = `Tổng cộng: ${Number(dashboardData?.total_votes ?? 0).toLocaleString("vi-VN")} vote · ${rows.length} lượt gửi`;
     if(!rows.length){
       bodyEl.innerHTML = '<div class="empty">Bạn chưa gửi minh chứng vote nào.</div>';
@@ -5298,9 +5320,9 @@ async function openProfileHistory(type){
         : (item.proof_url ? [{ proof_url: item.proof_url }] : []);
       const validProofs = proofs.filter(p => p.proof_url);
       const proofHTML = validProofs.map((p, i) => `
-        <a href="${escapeHTML(p.proof_url)}" target="_blank" rel="noopener" class="btn sm secondary">
+        <button type="button" class="btn sm secondary" data-open-proof-url="${escapeHTML(p.proof_url)}" data-proof-index="${i}">
           🖼️ Xem ảnh ${i + 1} ↗
-        </a>
+        </button>
       `).join(" ");
       const noteHtml = item.admin_note
         ? `<div class="order-admin-msg ${item.status === "rejected" ? "" : "info"}" style="margin:8px 0"><strong>💬 Lý do từ Admin:</strong> ${escapeHTML(item.admin_note)}</div>`
@@ -5314,6 +5336,11 @@ async function openProfileHistory(type){
         <div class="row" style="gap:6px;flex-wrap:wrap">${proofHTML || '<span class="small">Chưa có ảnh</span>'}</div>
         ${noteHtml}
       `;
+      div.querySelectorAll("[data-open-proof-url]").forEach(btnEl => {
+        btnEl.addEventListener("click", () => {
+          openProofUrlSafely(btnEl.getAttribute("data-open-proof-url") || "", item.id, Number(btnEl.getAttribute("data-proof-index") || 0), btnEl);
+        });
+      });
       bodyEl.appendChild(div);
     });
     return;
@@ -5358,6 +5385,61 @@ async function openProfileHistory(type){
       bodyEl.appendChild(div);
     });
   }
+}
+
+
+function isSignedProofExpired(url){
+  try{
+    const u = new URL(url);
+    const jwt = u.searchParams.get("token");
+    if(!jwt) return false;
+    const parts = jwt.split(".");
+    if(parts.length !== 3) return false;
+    const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    if(!payload || typeof payload.exp !== "number") return false;
+    return (payload.exp * 1000) <= (Date.now() + 10000);
+  }catch(_){
+    return false;
+  }
+}
+
+async function openProofUrlSafely(url, submissionId, proofIndex = 0, btnEl = null){
+  let targetUrl = String(url || "").trim();
+  if(!targetUrl) return;
+
+  if(isSignedProofExpired(targetUrl)){
+    if(btnEl){
+      btnEl.disabled = true;
+      btnEl.textContent = "⏳ Đang làm mới ảnh...";
+    }
+    try{
+      await loadDashboard();
+      const rows = Array.isArray(window.__enrichedVotes)
+        ? window.__enrichedVotes
+        : (Array.isArray(dashboardData?.votes) ? dashboardData.votes : []);
+      const found = rows.find(r => String(r.id) === String(submissionId));
+      const ps = found
+        ? (Array.isArray(found.proofs) && found.proofs.length
+            ? found.proofs
+            : (found.proof_url ? [{ proof_url: found.proof_url }] : []))
+        : [];
+      const fresh = ps[proofIndex]?.proof_url || ps[0]?.proof_url;
+      if(fresh && !isSignedProofExpired(fresh)){
+        targetUrl = fresh;
+        if($("profileHistoryModal") && !$("profileHistoryModal").classList.contains("hidden")){
+          openProfileHistory("votes");
+        }
+      }
+    }catch(_){}
+    if(btnEl){
+      btnEl.disabled = false;
+      btnEl.textContent = `🖼️ Xem ảnh ${proofIndex + 1} ↗`;
+    }
+  }
+
+  window.open(targetUrl, "_blank", "noopener,noreferrer");
 }
 
 startApp();
