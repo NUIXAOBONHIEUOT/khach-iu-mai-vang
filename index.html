@@ -4779,109 +4779,40 @@ $("supplementProofForm").addEventListener("submit", async e => {
   message("supplementProofMsg", `Đang tải lên ${files.length} ảnh proof bổ sung...`);
 
   try{
-    const fanId = profile?.id || dashboardData?.profile?.id;
-    let submissionId = supplementTarget.submissionId;
-
-    // Nếu chưa có submissionId (ví dụ user chưa có lượt vote nào hoặc bấm từ đơn hàng), tạo bản ghi bổ sung 0 vote
-    if(!submissionId){
-      const todayVn = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
-      const createSubRes = await fetch(`${SUPABASE_URL}/rest/v1/vote_submissions`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + token,
-          "Prefer": "return=representation"
-        },
-        body: JSON.stringify({
-          fan_id: fanId,
-          vote_date: todayVn,
-          vote_count: 0,
-          status: "adjusted"
-        })
-      });
-      if(!createSubRes.ok){
-        const t = await createSubRes.text().catch(() => "");
-        throw new Error(t || "Chưa tạo được hồ sơ đính kèm proof bổ sung.");
-      }
-      const createdRows = await createSubRes.json();
-      submissionId = createdRows?.[0]?.id;
+    const form = new FormData();
+    form.append("action", "supplement_proof");
+    if(supplementTarget.submissionId){
+      form.append("submission_id", String(supplementTarget.submissionId));
     }
-
-    if(!submissionId){
-      throw new Error("Không xác định được mã hồ sơ vote để gắn ảnh.");
+    if(supplementTarget.orderId){
+      form.append("order_id", String(supplementTarget.orderId));
     }
+    files.forEach(file => {
+      form.append("proof", file, file.name);
+    });
 
-    // Tải từng ảnh lên bucket vote-proofs và ghi vào bảng vote_submission_proofs
-    const bucketsToTry = ["vote-proofs", "proofs", "assets"];
-    let uploadedCount = 0;
+    const response = await fetch(API.vote, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + token
+      },
+      body: form
+    });
 
-    for(const file of files){
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-      const safeFolder = fanId || "supplement";
-      const objectPath = `${safeFolder}/supp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const proofHash = await computeFileSha256(file);
-
-      let storedPath = "";
-      let lastUploadErr = "";
-
-      for(const bucket of bucketsToTry){
-        const upRes = await fetch(
-          `${SUPABASE_URL}/storage/v1/object/${bucket}/${objectPath}`,
-          {
-            method: "POST",
-            headers: {
-              "apikey": SUPABASE_KEY,
-              "Authorization": "Bearer " + token,
-              "Content-Type": file.type,
-              "x-upsert": "true"
-            },
-            body: file
-          }
-        );
-        if(upRes.ok){
-          storedPath = objectPath;
-          break;
-        }else{
-          lastUploadErr = await upRes.text().catch(() => `HTTP ${upRes.status}`);
-        }
-      }
-
-      if(!storedPath){
-        throw new Error("Không tải được ảnh lên Storage: " + lastUploadErr);
-      }
-
-      const insRes = await fetch(`${SUPABASE_URL}/rest/v1/vote_submission_proofs`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + token,
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
-          submission_id: submissionId,
-          proof_path: storedPath,
-          proof_hash: proofHash
-        })
-      });
-
-      if(!insRes.ok){
-        const errTxt = await insRes.text().catch(() => "");
-        throw new Error("Đã tải ảnh nhưng chưa lưu được vào danh sách proof: " + errTxt);
-      }
-
-      uploadedCount++;
+    const data = await response.json().catch(() => ({}));
+    if(!response.ok || !data.success){
+      throw new Error(data.error || "Chưa nộp bổ sung được ảnh proof.");
     }
 
     message(
       "supplementProofMsg",
-      `Đã nộp bổ sung thành công ${uploadedCount} ảnh proof! 💛 Bạn có thể bấm đổi quà lại trên gian hàng hoặc báo Admin kiểm tra nhé.`,
+      data.message || `Đã nộp bổ sung thành công ${files.length} ảnh proof! 💛 Bạn có thể bấm đổi quà lại trên gian hàng hoặc báo Admin kiểm tra nhé.`,
       "success"
     );
 
     await loadDashboard();
-    setTimeout(() => closeSupplementProofModal(), 1500);
+    setTimeout(() => closeSupplementProofModal(), 1200);
   }catch(err){
     message("supplementProofMsg", err.message, "error");
   }finally{
