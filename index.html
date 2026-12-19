@@ -2494,8 +2494,8 @@ nav button[data-page="vote"].active{
 <!-- HỘP THƯ MAY MẮN -->
 <section id="page-mailbox" class="page hidden">
   <div class="panel">
-    <h2>💌 Hộp thư may mắn · <span class="pill" style="margin:0">1 Tim</span></h2>
-    <p>Nhận một lời nhắn ngẫu nhiên hoàn toàn <strong>1 Tim</strong> – lời chúc mới nhất sẽ hiện ngay trên khung hồ sơ của bạn nhé!</p>
+    <h2>💌 Hộp thư may mắn · <span class="pill" style="margin:0">Free</span></h2>
+    <p>Nhận một lời nhắn ngẫu nhiên hoàn toàn <strong>Free</strong> – lời chúc mới nhất sẽ hiện ngay trên khung hồ sơ của bạn nhé!</p>
 
     <div class="phrase-box" id="mailboxResult">
       💛 Một lời nhắn yêu thương đang chờ khách iu...
@@ -2506,7 +2506,7 @@ nav button[data-page="vote"].active{
     </p>
 
     <button class="btn block" id="openMailboxBtn" onclick="openMailbox()">
-      Mở hộp thư – 1 Tim 💌
+      Mở hộp thư – Free 💌
     </button>
     <div id="mailboxMessage" class="msg"></div>
   </div>
@@ -3196,13 +3196,13 @@ function renderProfileWish(){
   const el = $("memberProfileWishText");
   if(!el) return;
   if(!token || !profile){
-    el.textContent = "Chưa có lời chúc nào – vào Hộp thư may mắn mở miễn phí 1 nhé! 💛";
+    el.textContent = "Chưa có lời chúc nào – vào Hộp thư may mắn mở miễn phí nhé! 💛";
     return;
   }
   const latest = getLatestProfileWish();
   el.textContent = latest
     ? `“${latest}”`
-    : "Chưa có lời chúc nào – bấm vào Hộp thư may mắn để nhận lời chúc 1 Tim nhé! 💛";
+    : "Chưa có lời chúc nào – bấm vào Hộp thư may mắn để nhận lời chúc nhé! 💛";
 }
 
 function copyProfileSummary(){
@@ -3871,7 +3871,7 @@ function renderTopHaiMai(){
   });
 }
 
-/* ================= HỘP THƯ MAY MẮN (1 TIM) ================= */
+/* ================= HỘP THƯ MAY MẮN (0 TIM) ================= */
 function pickRandomMailboxPhrase(){
   const list = Array.isArray(publicData?.mailbox_phrases)
     ? publicData.mailbox_phrases
@@ -3931,7 +3931,7 @@ async function openMailbox(){
   const btn=$("openMailboxBtn");
   btn.disabled=true;
 
-  message("mailboxMessage","Nui đang mở hộp thư 1 Tim cho khách iu...");
+  message("mailboxMessage","Nui đang mở hộp thư cho khách iu...");
 
   try{
     let openedPhrase = "";
@@ -3967,7 +3967,7 @@ async function openMailbox(){
 
     message(
       "mailboxMessage",
-      "Đã mở hộp thư 1 Tim! Lời chúc mới nhất đã cập nhật ở khung hồ sơ của khách iu nhé 💛",
+      "Đã mở hộp thư! Lời chúc mới nhất đã cập nhật ở khung hồ sơ của khách iu nhé 💛",
       "success"
     );
 
