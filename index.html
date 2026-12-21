@@ -3441,51 +3441,13 @@ function formatShortDmFromIso(iso){
 
 function updateStreakAttendance(){
   if(!token || !profile) return;
-  const userKey = String(profile.id || profile.nickname || "guest").toLowerCase();
-  const storageKey = `khachiu_streak_v1_${userKey}`;
-  const today = getTodayIsoVietnam();
-  const yesterday = isoDateOffsetVn(-1);
 
-  let state = { current: 1, best: 1, dates: [today] };
-  try{
-    const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-    if(saved && Array.isArray(saved.dates)){
-      state = {
-        current: Math.max(1, Number(saved.current) || 1),
-        best: Math.max(1, Number(saved.best) || 1),
-        dates: saved.dates
-      };
-    }
-  }catch(_){}
+  const s = dashboardData?.streak || {};
+  const current = Math.max(0, Number(s.current_streak ?? 0));
+  const best = Math.max(current, Number(s.best_streak ?? 0));
+  const serverDates = new Set(Array.isArray(s.recent_days) ? s.recent_days : []);
 
-  const voteDates = new Set((dashboardData?.votes || []).map(v => String(v.vote_date || "").slice(0, 10)).filter(Boolean));
-  const mergedDates = new Set([...state.dates, ...voteDates]);
-
-  if(!mergedDates.has(today)){
-    if(mergedDates.has(yesterday)){
-      state.current = Math.max(1, Number(state.current) || 0) + 1;
-    } else {
-      state.current = 1;
-    }
-    mergedDates.add(today);
-  } else {
-    let streak = 0;
-    for(let i = 0; i < 60; i++){
-      const dStr = isoDateOffsetVn(-i);
-      if(mergedDates.has(dStr)) streak++;
-      else break;
-    }
-    state.current = Math.max(1, streak, Number(state.current) || 1);
-  }
-
-  state.best = Math.max(Number(state.best) || 1, state.current);
-  state.dates = Array.from(mergedDates).sort();
-
-  try{
-    localStorage.setItem(storageKey, JSON.stringify(state));
-  }catch(_){}
-
-  const milestone = getStreakMilestone(state.current);
+  const milestone = getStreakMilestone(Math.max(1, current));
   const badgeEl = $("streakRankBadge");
   const titleEl = $("streakTitleText");
   const bestEl = $("streakBestText");
@@ -3494,11 +3456,11 @@ function updateStreakAttendance(){
   const gridEl = $("streakDaysGrid");
 
   if(badgeEl) badgeEl.textContent = milestone.badge;
-  if(titleEl) titleEl.textContent = `🔥 Chuỗi ${state.current} ngày liên tiếp`;
-  if($("memberStreakChip")) $("memberStreakChip").textContent = `🔥 Chuỗi ${state.current} ngày`;
-  if(bestEl) bestEl.textContent = `Kỷ lục: ${state.best} ngày`;
+  if(titleEl) titleEl.textContent = `🔥 Chuỗi ${current} ngày liên tiếp`;
+  if($("memberStreakChip")) $("memberStreakChip").textContent = `🔥 Chuỗi ${current} ngày`;
+  if(bestEl) bestEl.textContent = `Kỷ lục: ${best} ngày`;
 
-  const remainingToNext = Math.max(0, milestone.nextTarget - state.current);
+  const remainingToNext = Math.max(0, milestone.nextTarget - current);
   const nextMilestoneObj = STREAK_MILESTONES.find(m => m.min === milestone.nextTarget) || STREAK_MILESTONES[0];
   if(msgEl){
     if(remainingToNext > 0){
@@ -3510,14 +3472,14 @@ function updateStreakAttendance(){
 
   const prevMin = milestone.min;
   const span = Math.max(1, milestone.nextTarget - prevMin);
-  const pct = Math.min(100, Math.max(10, Math.round(((state.current - prevMin) / span) * 100)));
+  const pct = Math.min(100, Math.max(10, Math.round(((current - prevMin) / span) * 100)));
   if(barEl) barEl.style.width = pct + "%";
 
   if(gridEl){
     gridEl.replaceChildren();
     for(let offset = -6; offset <= 0; offset++){
       const dIso = isoDateOffsetVn(offset);
-      const isChecked = mergedDates.has(dIso);
+      const isChecked = serverDates.has(dIso);
       const isToday = offset === 0;
       const cell = document.createElement("div");
       cell.className = "streak-day-cell"
