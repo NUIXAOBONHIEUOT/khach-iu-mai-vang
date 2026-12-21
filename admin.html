@@ -167,6 +167,14 @@ tr:last-child td{border-bottom:0}
 .gift-check-inline input{width:auto;margin:0}
 @media(max-width:760px){.gift-promo-grid{grid-template-columns:1fr}}
 
+
+.gift-edit-box{background:#fcfaf2;border:1px solid #e6d8b0;border-radius:11px;padding:10px 11px;display:flex;flex-direction:column;gap:8px}
+.gift-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gift-edit-grid label{margin:0 0 3px;font-size:11.5px}
+.gift-edit-grid input,.gift-edit-grid textarea{padding:7px 9px;font-size:12px;border-radius:9px}
+.gift-edit-grid .full{grid-column:1/-1}
+@media(max-width:760px){.gift-edit-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -2201,7 +2209,92 @@ tr:last-child td{border-bottom:0}
         actions.appendChild(btn);
       });
 
-      info.append(head, kv, promoBox, actions);
+      // Khối chỉnh sửa thông tin quà: tên, mô tả, email GA, SĐT, số lượng
+      const editBox = document.createElement("details");
+      editBox.className = "email-box";
+      editBox.style.background = "#fcfaf2";
+      editBox.style.borderColor = "#e2cf98";
+
+      const editSummary = document.createElement("summary");
+      editSummary.textContent = "✏️ Đổi tên / mô tả / email GA / SĐT / số lượng";
+
+      const editInner = document.createElement("div");
+      editInner.className = "gift-edit-box";
+      editInner.style.border = "0";
+      editInner.style.padding = "2px 0 0";
+
+      const editGrid = document.createElement("div");
+      editGrid.className = "gift-edit-grid";
+
+      const nameCol = document.createElement("div");
+      const nameLab = document.createElement("label");
+      nameLab.textContent = "Tên món quà";
+      const nameInp = document.createElement("input");
+      nameInp.type = "text";
+      nameInp.maxLength = "120";
+      nameInp.value = g.name || g.title || "";
+      nameCol.append(nameLab, nameInp);
+
+      const emailCol = document.createElement("div");
+      const emailLab = document.createElement("label");
+      emailLab.textContent = "Email GA chủ quà";
+      const emailInp = document.createElement("input");
+      emailInp.type = "email";
+      emailInp.maxLength = "254";
+      emailInp.value = (donor.email && donor.email !== "Chưa có email") ? donor.email : "";
+      emailCol.append(emailLab, emailInp);
+
+      const phoneCol = document.createElement("div");
+      const phoneLab = document.createElement("label");
+      phoneLab.textContent = "SĐT / Liên hệ chủ quà";
+      const phoneInp = document.createElement("input");
+      phoneInp.type = "text";
+      phoneInp.maxLength = "40";
+      phoneInp.value = (donor.contact && donor.contact !== "-") ? donor.contact : "";
+      phoneCol.append(phoneLab, phoneInp);
+
+      const qtyCol = document.createElement("div");
+      const qtyLab = document.createElement("label");
+      qtyLab.textContent = "Số lượng còn lại";
+      const qtyInp = document.createElement("input");
+      qtyInp.type = "number";
+      qtyInp.min = "0";
+      qtyInp.step = "1";
+      qtyInp.value = String(Math.max(0, Number(g.remaining_qty ?? g.quantity ?? 0)));
+      qtyCol.append(qtyLab, qtyInp);
+
+      const descCol = document.createElement("div");
+      descCol.className = "full";
+      const descLab = document.createElement("label");
+      descLab.textContent = "Nội dung / Mô tả quà";
+      const descInp = document.createElement("textarea");
+      descInp.rows = 2;
+      descInp.maxLength = "1500";
+      descInp.value = g.description || "";
+      descCol.append(descLab, descInp);
+
+      editGrid.append(nameCol, emailCol, phoneCol, qtyCol, descCol);
+
+      const editBtnRow = document.createElement("div");
+      editBtnRow.className = "row auto";
+      editBtnRow.style.justifyContent = "flex-end";
+      const saveInfoBtn = document.createElement("button");
+      saveInfoBtn.type = "button";
+      saveInfoBtn.className = "ok-btn sm";
+      saveInfoBtn.textContent = "💾 Lưu thông tin quà";
+      saveInfoBtn.onclick = () => updateGiftDetails(g, {
+        name: nameInp.value.trim(),
+        description: descInp.value.trim(),
+        ga_email: emailInp.value.trim(),
+        donor_phone: phoneInp.value.trim(),
+        quantity: Math.max(0, Math.round(Number(qtyInp.value) || 0))
+      }, saveInfoBtn);
+      editBtnRow.appendChild(saveInfoBtn);
+
+      editInner.append(editGrid, editBtnRow);
+      editBox.append(editSummary, editInner);
+
+      info.append(head, kv, promoBox, editBox, actions);
       box.appendChild(info);
 
       if (g.image_url) {
@@ -2281,6 +2374,104 @@ tr:last-child td{border-bottom:0}
       window.scrollTo(0, savedScrollY);
     } catch (e) {
       showStatus($("giftsStatus"), "Lưu Hot/Sale/Ship thất bại: " + e.message);
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  }
+
+  async function updateGiftDetails(gift, patch, btnEl) {
+    const cleanName = String(patch.name || "").trim();
+    if (!cleanName) {
+      showStatus($("giftsStatus"), "Tên món quà không được để trống.");
+      return;
+    }
+    const cleanEmail = String(patch.ga_email || "").trim();
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      showStatus($("giftsStatus"), "Email GA không hợp lệ.");
+      return;
+    }
+
+    if (btnEl) btnEl.disabled = true;
+    clearStatus($("giftsStatus"));
+    const savedScrollY = window.scrollY;
+    const id = gift.id;
+
+    const payload = {
+      name: cleanName,
+      title: cleanName,
+      description: patch.description,
+      ga_email: cleanEmail || null,
+      donor_email: cleanEmail || null,
+      donor_phone: patch.donor_phone || null,
+      quantity: patch.quantity,
+      remaining_qty: patch.quantity
+    };
+
+    try {
+      let saved = false;
+      try {
+        await requestFallback(FAN_ADMIN, [
+          { action: "update_gift", id, gift_id: id, ...payload },
+          { action: "update_gift_details", id, gift_id: id, ...payload },
+          { action: "edit_gift", id, gift_id: id, ...payload }
+        ], true);
+        saved = true;
+      } catch (_) {}
+
+      if (!saved) {
+        for (const tbl of ["gift_listings", "gifts"]) {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/${tbl}?id=eq.${encodeURIComponent(id)}`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": API_KEY,
+              "Authorization": "Bearer " + token,
+              "Prefer": "return=representation"
+            },
+            body: JSON.stringify({
+              name: cleanName,
+              description: patch.description,
+              ga_email: cleanEmail || null,
+              donor_phone: patch.donor_phone || null,
+              quantity: patch.quantity
+            })
+          });
+          if (res.ok) {
+            const rows = await res.json().catch(() => []);
+            if (Array.isArray(rows) && rows.length) { saved = true; break; }
+          }
+        }
+      }
+
+      if (!saved) {
+        throw new Error("Chưa lưu được lên DB. Hãy kiểm tra quyền cập nhật trên fan-admin hoặc bảng gift_listings.");
+      }
+
+      giftsCache = giftsCache.map(item => {
+        if (String(item.id) !== String(id)) return item;
+        return {
+          ...item,
+          name: cleanName,
+          title: cleanName,
+          description: patch.description,
+          ga_email: cleanEmail || null,
+          donor_email: cleanEmail || null,
+          donor_phone: patch.donor_phone || null,
+          quantity: patch.quantity,
+          remaining_qty: patch.quantity,
+          donor: {
+            ...(item.donor || {}),
+            email: cleanEmail || (item.donor?.email || ""),
+            phone: patch.donor_phone || (item.donor?.phone || "")
+          }
+        };
+      });
+
+      showStatus($("giftsStatus"), `✓ Đã cập nhật thông tin quà "${cleanName}".`, true);
+      renderGifts();
+      window.scrollTo(0, savedScrollY);
+    } catch (e) {
+      showStatus($("giftsStatus"), "Lưu thông tin quà thất bại: " + e.message);
     } finally {
       if (btnEl) btnEl.disabled = false;
     }
