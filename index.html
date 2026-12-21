@@ -3886,6 +3886,9 @@ async function loadPublic(){
 
     // Bổ sung riêng các cột khuyến mãi (is_hot, is_sale, sale_badge, original_heart_price, shipping_option, heart_price)
     if(Array.isArray(publicData.gifts) && publicData.gifts.length){
+      // Đối chiếu theo ID quà: chỉ dừng khi đã tìm được bản ghi khớp,
+      // không dừng chỉ vì bảng đang kiểm tra có dữ liệu của quà khác.
+      const promoMatchedIds = new Set();
       for(const tbl of ["gift_listings", "gifts"]){
         try{
           const pRes = await fetch(
@@ -3897,19 +3900,26 @@ async function loadPublic(){
             if(Array.isArray(pRows) && pRows.length){
               const pMap = new Map(pRows.map(r => [String(r.id), r]));
               publicData.gifts = publicData.gifts.map(g => {
-                const extra = pMap.get(String(g.id));
+                const giftId = String(g.id);
+                if(promoMatchedIds.has(giftId)) return g;
+                const extra = pMap.get(giftId);
                 if(!extra) return g;
+                const hasPromoData = [
+                  "is_hot", "is_sale", "sale_badge",
+                  "original_heart_price", "shipping_option", "heart_price"
+                ].some(key => extra[key] !== null && extra[key] !== undefined);
+                if(!hasPromoData) return g;
+                promoMatchedIds.add(giftId);
                 return {
                   ...g,
                   is_hot: extra.is_hot ?? g.is_hot,
                   is_sale: extra.is_sale ?? g.is_sale,
                   sale_badge: extra.sale_badge ?? g.sale_badge,
                   original_heart_price: extra.original_heart_price ?? g.original_heart_price,
-                  shipping_option: extra.shipping_option || g.shipping_option,
+                  shipping_option: extra.shipping_option ?? g.shipping_option,
                   heart_price: extra.heart_price ?? g.heart_price
                 };
               });
-              break;
             }
           }
         }catch(_){}
@@ -4255,13 +4265,10 @@ function renderGifts(){
         : ''
       }
 
-      ${(() => {
-        const currentPrice = Number(gift.heart_price) || 0;
-        const origPrice = Number(gift.original_heart_price) || 0;
-        const isSale = Boolean(gift.is_sale === true || gift.is_sale === "true" || gift.sale_badge || (origPrice > currentPrice));
-        const badgeTxt = escapeHTML(gift.sale_badge || "SALE");
-        return isSale ? `<div class="gift-sale-badge">🏷️ ${badgeTxt}</div>` : "";
-      })()}
+      ${isSale
+        ? `<div class="gift-sale-badge">🏷️ ${escapeHTML(gift.sale_badge || "SALE")}</div>`
+        : ""
+      }
 
       ${img}
 
