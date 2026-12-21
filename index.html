@@ -1999,6 +1999,30 @@ nav button[data-page="vote"].active{
   display:block;
 }
 
+
+.gift-sale-badge{
+  position:absolute;
+  top:18px;
+  right:18px;
+  z-index:3;
+  padding:5px 10px;
+  border-radius:999px;
+  background:#ffe8e6;
+  color:#b42318;
+  border:1px solid #f5b5ae;
+  font-size:11px;
+  font-weight:800;
+  box-shadow:0 2px 7px rgba(0,0,0,.08);
+}
+.gift-card.sold-out .gift-sale-badge{top:46px}
+.gift-orig-price{
+  color:#8f7f63;
+  text-decoration:line-through;
+  font-size:12.5px;
+  font-weight:600;
+  margin-left:4px;
+}
+
 </style>
 </head>
 
@@ -3863,23 +3887,32 @@ async function loadPublic(){
       }));
     }catch(_){}
 
-    // Bổ sung thumb_url từ bảng quà nếu fan-public chưa trả về cột này
-    if(Array.isArray(publicData.gifts) && publicData.gifts.length && publicData.gifts.some(g => g.thumb_url === undefined)){
-      for(const tbl of ["gifts", "gift_listings"]){
+    // Bổ sung thumb_url & các cột khuyến mãi (is_hot, is_sale, sale_badge, original_heart_price) nếu fan-public chưa trả về
+    if(Array.isArray(publicData.gifts) && publicData.gifts.length && publicData.gifts.some(g => g.thumb_url === undefined || g.is_sale === undefined)){
+      for(const tbl of ["gift_listings", "gifts"]){
         try{
           const tRes = await fetch(
-            `${SUPABASE_URL}/rest/v1/${tbl}?select=id,thumb_url`,
+            `${SUPABASE_URL}/rest/v1/${tbl}?select=id,thumb_url,is_hot,is_sale,sale_badge,original_heart_price,shipping_option,heart_price`,
             { headers: { apikey: SUPABASE_KEY } }
           );
           if(tRes.ok){
             const tRows = await tRes.json();
             if(Array.isArray(tRows)){
-              const tMap = new Map(tRows.filter(r => r.thumb_url).map(r => [r.id, r.thumb_url]));
+              const tMap = new Map(tRows.map(r => [r.id, r]));
               if(tMap.size){
-                publicData.gifts = publicData.gifts.map(g => ({
-                  ...g,
-                  thumb_url: g.thumb_url || tMap.get(g.id) || ""
-                }));
+                publicData.gifts = publicData.gifts.map(g => {
+                  const extra = tMap.get(g.id) || {};
+                  return {
+                    ...g,
+                    thumb_url: g.thumb_url || extra.thumb_url || "",
+                    is_hot: g.is_hot ?? extra.is_hot,
+                    is_sale: g.is_sale ?? extra.is_sale,
+                    sale_badge: g.sale_badge ?? extra.sale_badge,
+                    original_heart_price: g.original_heart_price ?? extra.original_heart_price,
+                    shipping_option: extra.shipping_option || g.shipping_option,
+                    heart_price: extra.heart_price ?? g.heart_price
+                  };
+                });
               }
               break;
             }
@@ -4102,7 +4135,7 @@ function renderGifts(){
   if(!box) return;
 
   const sig = JSON.stringify((publicData.gifts || []).map(g => [
-    g.id, g.name, g.quantity, g.initial_quantity, g.status, g.is_hot, g.heart_price, g.shipping_option, g.image_url, g.thumb_url
+    g.id, g.name, g.quantity, g.initial_quantity, g.status, g.is_hot, g.is_sale, g.sale_badge, g.original_heart_price, g.heart_price, g.shipping_option, g.image_url, g.thumb_url
   ]));
   if(sig === lastRenderedGiftsSig && box.querySelector(".gift-card")){
     return;
@@ -4191,6 +4224,14 @@ function renderGifts(){
         : ''
       }
 
+      ${(() => {
+        const currentPrice = Number(gift.heart_price) || 0;
+        const origPrice = Number(gift.original_heart_price) || 0;
+        const isSale = Boolean(gift.is_sale === true || gift.is_sale === "true" || gift.sale_badge || (origPrice > currentPrice));
+        const badgeTxt = escapeHTML(gift.sale_badge || "SALE");
+        return isSale ? `<div class="gift-sale-badge">🏷️ ${badgeTxt}</div>` : "";
+      })()}
+
       ${img}
 
       <h3 style="margin-top:14px">
@@ -4202,9 +4243,13 @@ function renderGifts(){
       </p>
 
       <p style="margin:10px 0 6px">
-        <strong style="color:#986811;font-size:16px">
-          ${Number(gift.heart_price)||0} 💛
-        </strong>
+        ${(() => {
+          const currentPrice = Number(gift.heart_price) || 0;
+          const origPrice = Number(gift.original_heart_price) || 0;
+          const hasOrig = origPrice > currentPrice;
+          return `<strong style="color:#986811;font-size:16px">${currentPrice} 💛</strong>`
+            + (hasOrig ? `<span class="gift-orig-price">${origPrice} 💛</span>` : "");
+        })()}
         <span class="small">
           · Số lượng: <b>${remain}/${total}</b>
         </span>
