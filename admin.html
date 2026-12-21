@@ -154,6 +154,19 @@ tr:last-child td{border-bottom:0}
   .filter-row,.filter-row.two-cols{grid-template-columns:1fr}
   .info-kv{grid-template-columns:105px 1fr}
 }
+
+.gift-tags-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
+.tag-hot{background:#fff0d2;color:#a45b00;border:1px solid #f0c26b}
+.tag-sale{background:#ffe8e6;color:#b42318;border:1px solid #f5b5ae}
+.gift-promo-box{background:#fffdf5;border:1px dashed #e2c778;border-radius:11px;padding:10px 11px;display:flex;flex-direction:column;gap:8px}
+.gift-promo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.gift-promo-grid label{margin:0 0 3px;font-size:11.5px}
+.gift-promo-grid input,.gift-promo-grid select{padding:7px 9px;font-size:12px;border-radius:9px}
+.gift-check-inline{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#5c4622;cursor:pointer;margin:0}
+.gift-check-inline input{width:auto;margin:0}
+@media(max-width:760px){.gift-promo-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -2008,6 +2021,19 @@ tr:last-child td{border-bottom:0}
     });
   }
 
+  function normalizeGiftShip(g) {
+    const raw = g.shipping_payer ?? g.shipping_option ?? g.shipping_choice ?? "recipient_pays";
+    return raw === "donor_pays" ? "donor_pays" : "recipient_pays";
+  }
+
+  function isGiftHot(g) {
+    return g.is_hot === true || g.is_hot === "true" || g.tag_hot === true;
+  }
+
+  function isGiftSale(g) {
+    return Boolean(g.is_sale === true || g.is_sale === "true" || g.sale_badge || (Number(g.original_heart_price) > Number(g.hearts_cost ?? g.heart_price)));
+  }
+
   function renderGifts() {
     const list = $("giftList");
     const filtered = getFilteredGifts();
@@ -2022,6 +2048,11 @@ tr:last-child td{border-bottom:0}
 
     filtered.forEach(g => {
       const donor = extractDonorInfo(g);
+      const currentPrice = Number(g.hearts_cost ?? g.heart_price ?? 0);
+      const origPrice = Number(g.original_heart_price ?? 0);
+      const hotFlag = isGiftHot(g);
+      const saleFlag = isGiftSale(g);
+      const shipCode = normalizeGiftShip(g);
 
       const box = document.createElement("div");
       box.className = "item" + (g.image_url ? " media-card" : "");
@@ -2034,21 +2065,119 @@ tr:last-child td{border-bottom:0}
       const head = document.createElement("div");
       head.className = "row between auto";
 
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "gift-tags-row";
       const title = document.createElement("b");
-      title.textContent =
-        `${g.name || g.title || "Quà tặng"} (${fmtNum(g.hearts_cost ?? g.heart_price)} 💛)`;
+      const priceTxt = (saleFlag && origPrice > currentPrice)
+        ? `${fmtNum(currentPrice)} 💛 (giá cũ ${fmtNum(origPrice)} 💛)`
+        : `${fmtNum(currentPrice)} 💛`;
+      title.textContent = `${g.name || g.title || "Quà tặng"} (${priceTxt})`;
+      titleWrap.appendChild(title);
+      if (hotFlag) {
+        const hotPill = document.createElement("span");
+        hotPill.className = "tag-pill tag-hot";
+        hotPill.textContent = "🔥 Hàng hot";
+        titleWrap.appendChild(hotPill);
+      }
+      if (saleFlag) {
+        const salePill = document.createElement("span");
+        salePill.className = "tag-pill tag-sale";
+        salePill.textContent = g.sale_badge || "🏷️ SALE";
+        titleWrap.appendChild(salePill);
+      }
 
-      head.append(title, makeBadge(g.status || "pending"));
+      head.append(titleWrap, makeBadge(g.status || "pending"));
 
       const kv = createKvGrid([
         ["Người tặng", donor.name],
         ["Email", donor.email],
         ["SĐT / Liên hệ", donor.contact],
         ["Số lượng", `Còn ${fmtNum(g.remaining_qty ?? g.quantity)} / ${fmtNum(g.quantity)}`],
-        ["Phí ship", shipLabel(g.shipping_payer || g.shipping_option)],
+        ["Phí ship", shipLabel(shipCode)],
         ["Mô tả", g.description || "Không có mô tả"],
         ["Ngày gửi", fmtDate(g.created_at)]
       ]);
+
+      // Khối đẩy tag Hàng hot, hạ giá Sale & chỉnh điều kiện ship
+      const promoBox = document.createElement("div");
+      promoBox.className = "gift-promo-box";
+
+      const topChecks = document.createElement("div");
+      topChecks.className = "row auto";
+      topChecks.style.gap = "14px";
+
+      const hotLbl = document.createElement("label");
+      hotLbl.className = "gift-check-inline";
+      const hotChk = document.createElement("input");
+      hotChk.type = "checkbox";
+      hotChk.checked = hotFlag;
+      hotLbl.append(hotChk, document.createTextNode("🔥 Đẩy tag Hàng hot"));
+
+      const saleLbl = document.createElement("label");
+      saleLbl.className = "gift-check-inline";
+      const saleChk = document.createElement("input");
+      saleChk.type = "checkbox";
+      saleChk.checked = saleFlag;
+      saleLbl.append(saleChk, document.createTextNode("🏷️ Gắn tag Sale"));
+
+      topChecks.append(hotLbl, saleLbl);
+
+      const grid = document.createElement("div");
+      grid.className = "gift-promo-grid";
+
+      const priceCol = document.createElement("div");
+      const priceLab = document.createElement("label");
+      priceLab.textContent = "Giá đổi mới (tim)";
+      const priceInp = document.createElement("input");
+      priceInp.type = "number";
+      priceInp.min = "1";
+      priceInp.step = "1";
+      priceInp.value = String(currentPrice || 1);
+      priceCol.append(priceLab, priceInp);
+
+      const saleTagCol = document.createElement("div");
+      const saleTagLab = document.createElement("label");
+      saleTagLab.textContent = "Nhãn sale";
+      const saleTagInp = document.createElement("input");
+      saleTagInp.type = "text";
+      saleTagInp.maxLength = "24";
+      saleTagInp.placeholder = "VD: SALE -30%";
+      saleTagInp.value = g.sale_badge || (saleFlag ? "SALE" : "");
+      saleTagCol.append(saleTagLab, saleTagInp);
+
+      const shipCol = document.createElement("div");
+      const shipLab = document.createElement("label");
+      shipLab.textContent = "Điều kiện ship";
+      const shipSel = document.createElement("select");
+      shipSel.innerHTML = `
+        <option value="recipient_pays">Người nhận trả ship</option>
+        <option value="donor_pays">Người gửi trả ship</option>
+      `;
+      shipSel.value = shipCode;
+      shipCol.append(shipLab, shipSel);
+
+      grid.append(priceCol, saleTagCol, shipCol);
+
+      const promoBtnRow = document.createElement("div");
+      promoBtnRow.className = "row auto";
+      promoBtnRow.style.justifyContent = "flex-end";
+      const savePromoBtn = document.createElement("button");
+      savePromoBtn.type = "button";
+      savePromoBtn.className = "sm";
+      savePromoBtn.textContent = "💾 Lưu Hot / Sale / Ship";
+      savePromoBtn.onclick = () => updateGiftPromo(g, {
+        is_hot: hotChk.checked,
+        is_sale: saleChk.checked || (Number(priceInp.value) < currentPrice),
+        sale_badge: (saleTagInp.value || "").trim() || "SALE",
+        heart_price: Math.max(1, Math.round(Number(priceInp.value) || currentPrice)),
+        original_heart_price: (Number(priceInp.value) < currentPrice)
+          ? Math.max(currentPrice, origPrice || currentPrice)
+          : (origPrice || null),
+        shipping_option: shipSel.value
+      }, savePromoBtn);
+      promoBtnRow.appendChild(savePromoBtn);
+
+      promoBox.append(topChecks, grid, promoBtnRow);
 
       const actions = document.createElement("div");
       actions.className = "row auto";
@@ -2072,7 +2201,7 @@ tr:last-child td{border-bottom:0}
         actions.appendChild(btn);
       });
 
-      info.append(head, kv, actions);
+      info.append(head, kv, promoBox, actions);
       box.appendChild(info);
 
       if (g.image_url) {
@@ -2087,6 +2216,74 @@ tr:last-child td{border-bottom:0}
 
       list.appendChild(box);
     });
+  }
+
+  async function updateGiftPromo(gift, patch, btnEl) {
+    if (btnEl) btnEl.disabled = true;
+    clearStatus($("giftsStatus"));
+    const savedScrollY = window.scrollY;
+    const id = gift.id;
+
+    const payload = {
+      heart_price: patch.heart_price,
+      hearts_cost: patch.heart_price,
+      original_heart_price: patch.original_heart_price,
+      is_hot: patch.is_hot,
+      is_sale: patch.is_sale,
+      sale_badge: patch.is_sale ? patch.sale_badge : null,
+      shipping_option: patch.shipping_option,
+      shipping_payer: patch.shipping_option
+    };
+
+    try {
+      let saved = false;
+      try {
+        await requestFallback(FAN_ADMIN, [
+          { action: "update_gift", id, gift_id: id, ...payload },
+          { action: "update_gift_promo", id, gift_id: id, ...payload }
+        ], true);
+        saved = true;
+      } catch (_) {}
+
+      if (!saved) {
+        for (const tbl of ["gift_listings", "gifts"]) {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/${tbl}?id=eq.${encodeURIComponent(id)}`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": API_KEY,
+              "Authorization": "Bearer " + token,
+              "Prefer": "return=representation"
+            },
+            body: JSON.stringify({
+              heart_price: patch.heart_price,
+              original_heart_price: patch.original_heart_price,
+              is_hot: patch.is_hot,
+              is_sale: patch.is_sale,
+              sale_badge: patch.is_sale ? patch.sale_badge : null,
+              shipping_option: patch.shipping_option
+            })
+          });
+          if (res.ok) {
+            const rows = await res.json().catch(() => []);
+            if (Array.isArray(rows) && rows.length) { saved = true; break; }
+          }
+        }
+      }
+
+      if (!saved) {
+        throw new Error("Chưa lưu được lên DB. Hãy kiểm tra cột is_hot, is_sale, sale_badge, original_heart_price trên bảng gift_listings.");
+      }
+
+      giftsCache = giftsCache.map(item => String(item.id) === String(id) ? { ...item, ...payload } : item);
+      showStatus($("giftsStatus"), `✓ Đã lưu Hot/Sale/Ship cho "${gift.name || gift.title || "Quà tặng"}".`, true);
+      renderGifts();
+      window.scrollTo(0, savedScrollY);
+    } catch (e) {
+      showStatus($("giftsStatus"), "Lưu Hot/Sale/Ship thất bại: " + e.message);
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
   }
 
   async function updateGift(id, status, btnEl) {
