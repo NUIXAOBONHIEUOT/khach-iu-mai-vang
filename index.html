@@ -2015,6 +2015,10 @@ nav button[data-page="vote"].active{
   box-shadow:0 2px 7px rgba(0,0,0,.08);
 }
 .gift-card.sold-out .gift-sale-badge{top:46px}
+.gift-card.gift-sale{
+  border:1.5px solid #f08a80;
+  box-shadow:0 3px 13px rgba(180,35,24,.10);
+}
 .gift-orig-price{
   color:#8f7f63;
   text-decoration:line-through;
@@ -3880,46 +3884,68 @@ async function loadPublic(){
       mailbox_phrases:data.mailbox_phrases || []
     };
 
+    // Bổ sung riêng các cột khuyến mãi (is_hot, is_sale, sale_badge, original_heart_price, shipping_option, heart_price)
+    if(Array.isArray(publicData.gifts) && publicData.gifts.length){
+      for(const tbl of ["gift_listings", "gifts"]){
+        try{
+          const pRes = await fetch(
+            `${SUPABASE_URL}/rest/v1/${tbl}?select=id,is_hot,is_sale,sale_badge,original_heart_price,shipping_option,heart_price`,
+            { headers: { apikey: SUPABASE_KEY } }
+          );
+          if(pRes.ok){
+            const pRows = await pRes.json();
+            if(Array.isArray(pRows) && pRows.length){
+              const pMap = new Map(pRows.map(r => [String(r.id), r]));
+              publicData.gifts = publicData.gifts.map(g => {
+                const extra = pMap.get(String(g.id));
+                if(!extra) return g;
+                return {
+                  ...g,
+                  is_hot: extra.is_hot ?? g.is_hot,
+                  is_sale: extra.is_sale ?? g.is_sale,
+                  sale_badge: extra.sale_badge ?? g.sale_badge,
+                  original_heart_price: extra.original_heart_price ?? g.original_heart_price,
+                  shipping_option: extra.shipping_option || g.shipping_option,
+                  heart_price: extra.heart_price ?? g.heart_price
+                };
+              });
+              break;
+            }
+          }
+        }catch(_){}
+      }
+      // Tách riêng query thumb_url để nếu thiếu cột thumb_url cũng không làm hỏng tag HOT/SALE
+      if(publicData.gifts.some(g => g.thumb_url === undefined)){
+        for(const tbl of ["gift_listings", "gifts"]){
+          try{
+            const tRes = await fetch(
+              `${SUPABASE_URL}/rest/v1/${tbl}?select=id,thumb_url`,
+              { headers: { apikey: SUPABASE_KEY } }
+            );
+            if(tRes.ok){
+              const tRows = await tRes.json();
+              if(Array.isArray(tRows) && tRows.length){
+                const tMap = new Map(tRows.filter(r => r.thumb_url).map(r => [String(r.id), r.thumb_url]));
+                if(tMap.size){
+                  publicData.gifts = publicData.gifts.map(g => ({
+                    ...g,
+                    thumb_url: g.thumb_url || tMap.get(String(g.id)) || ""
+                  }));
+                }
+                break;
+              }
+            }
+          }catch(_){}
+        }
+      }
+    }
+
     try{
       sessionStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({
         ts: lastPublicLoadedAt,
         data: publicData
       }));
     }catch(_){}
-
-    // Bổ sung thumb_url & các cột khuyến mãi (is_hot, is_sale, sale_badge, original_heart_price) nếu fan-public chưa trả về
-    if(Array.isArray(publicData.gifts) && publicData.gifts.length && publicData.gifts.some(g => g.thumb_url === undefined || g.is_sale === undefined)){
-      for(const tbl of ["gift_listings", "gifts"]){
-        try{
-          const tRes = await fetch(
-            `${SUPABASE_URL}/rest/v1/${tbl}?select=id,thumb_url,is_hot,is_sale,sale_badge,original_heart_price,shipping_option,heart_price`,
-            { headers: { apikey: SUPABASE_KEY } }
-          );
-          if(tRes.ok){
-            const tRows = await tRes.json();
-            if(Array.isArray(tRows)){
-              const tMap = new Map(tRows.map(r => [r.id, r]));
-              if(tMap.size){
-                publicData.gifts = publicData.gifts.map(g => {
-                  const extra = tMap.get(g.id) || {};
-                  return {
-                    ...g,
-                    thumb_url: g.thumb_url || extra.thumb_url || "",
-                    is_hot: g.is_hot ?? extra.is_hot,
-                    is_sale: g.is_sale ?? extra.is_sale,
-                    sale_badge: g.sale_badge ?? extra.sale_badge,
-                    original_heart_price: g.original_heart_price ?? extra.original_heart_price,
-                    shipping_option: extra.shipping_option || g.shipping_option,
-                    heart_price: extra.heart_price ?? g.heart_price
-                  };
-                });
-              }
-              break;
-            }
-          }
-        }catch(_){}
-      }
-    }
 
     renderTopHaiMai();
     renderGifts();
@@ -4152,16 +4178,19 @@ function renderGifts(){
     return;
   }
 
-  // Xác định quà HOT và quà hết hàng
+  // Xác định quà HOT, SALE và quà hết hàng
   const getGiftState = gift => {
     const remain=Math.max(0, Number(gift.quantity)||0);
     const isSoldOut=(gift.status==="sold_out" || remain<=0);
-    const isHot=(gift.is_hot===true || gift.is_hot==="true");
+    const isHot=(gift.is_hot===true || gift.is_hot==="true" || gift.is_hot===1 || gift.tag_hot===true);
+    const currentPrice=Number(gift.heart_price)||0;
+    const origPrice=Number(gift.original_heart_price)||0;
+    const isSale=Boolean(gift.is_sale===true || gift.is_sale==="true" || gift.is_sale===1 || gift.sale_badge || (origPrice > currentPrice));
 
-    return {remain, isSoldOut, isHot};
+    return {remain, isSoldOut, isHot, isSale};
   };
 
-  // Sắp xếp: HOT còn hàng → còn hàng → hết hàng
+  // Sắp xếp: HOT còn hàng → SALE còn hàng → còn hàng thường → hết hàng
   gifts.sort((a,b)=>{
     const A=getGiftState(a);
     const B=getGiftState(b);
@@ -4170,15 +4199,16 @@ function renderGifts(){
       return A.isSoldOut ? 1 : -1;
     }
 
-    if(!A.isSoldOut && A.isHot !== B.isHot){
-      return A.isHot ? -1 : 1;
+    if(!A.isSoldOut){
+      if(A.isHot !== B.isHot) return A.isHot ? -1 : 1;
+      if(A.isSale !== B.isSale) return A.isSale ? -1 : 1;
     }
 
     return 0;
   });
 
   gifts.forEach(gift=>{
-    const {remain, isSoldOut, isHot}=getGiftState(gift);
+    const {remain, isSoldOut, isHot, isSale}=getGiftState(gift);
 
     const total=Math.max(
       remain,
@@ -4189,7 +4219,8 @@ function renderGifts(){
 
     div.className="card gift-card"
       + (isSoldOut ? " sold-out" : "")
-      + (isHot && !isSoldOut ? " gift-hot" : "");
+      + (isHot && !isSoldOut ? " gift-hot" : "")
+      + (isSale && !isHot && !isSoldOut ? " gift-sale" : "");
 
     const thumbSrc = gift.thumb_url || gift.image_url;
     const fullSrc = gift.image_url || gift.thumb_url;
