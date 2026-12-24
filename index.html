@@ -2307,8 +2307,8 @@ nav button[data-page="vote"].active{
     <div class="donate-qr-grid">
       <div class="donate-qr-box">
         <img id="donateQrImg"
-          src="https://img.vietqr.io/image/963388-9021183230235-compact2.png?accountName=NGUYEN%20DAC%20AN%20THI&addInfo=KHACH%20IU%20HAI%20MAI"
-          alt="Mã QR chuyển khoản Timo">
+          src="https://img.vietqr.io/image/970436-MAIVANGBUICONGNAM-compact2.png?accountName=NGUYEN%20DAC%20AN%20THI&addInfo=KHACH%20IU%20HAI%20MAI"
+          alt="Mã QR chuyển khoản Vietcombank">
         <div class="small" style="margin-top:8px;font-weight:700;color:#7a5612">Quét mã VietQR / Napas 247</div>
       </div>
 
@@ -2316,12 +2316,12 @@ nav button[data-page="vote"].active{
         <h3 style="margin-bottom:8px">Thông tin tài khoản nhận quỹ</h3>
         <div class="bank-row">
           <span class="small">Ngân hàng</span>
-          <strong>Timo Digital Bank by BVBank</strong>
+          <strong>Vietcombank (Trụ sở CN Hùng Vương)</strong>
         </div>
         <div class="bank-row">
           <span class="small">Số tài khoản</span>
           <div>
-            <strong id="donateStk" style="font-size:15px;color:#986811">9021183230235</strong>
+            <strong id="donateStk" style="font-size:15px;color:#986811">MAIVANGBUICONGNAM</strong>
             <button class="btn secondary sm" type="button" style="margin-left:6px;padding:4px 10px" onclick="copyDonateStk()">Sao chép</button>
           </div>
         </div>
@@ -4754,8 +4754,8 @@ $("activitySubmitForm").addEventListener("submit", async e => {
 
 /* ================= DONATE TÍCH HỢP ================= */
 function copyDonateStk(){
-  navigator.clipboard?.writeText("9021183230235").then(()=>{
-    message("donateMessage","Đã sao chép số tài khoản 9021183230235! 💛","success");
+  navigator.clipboard?.writeText("MAIVANGBUICONGNAM").then(()=>{
+    message("donateMessage","Đã sao chép số tài khoản MAIVANGBUICONGNAM! 💛","success");
   }).catch(()=>{});
 }
 
@@ -4765,7 +4765,7 @@ function updateDonateQR(){
   const memo=nick ? `KHACH IU ${nick}`.toUpperCase() : "KHACH IU HAI MAI";
   $("donateMemoText").textContent=memo;
 
-  let qrUrl=`https://img.vietqr.io/image/963388-9021183230235-compact2.png?accountName=NGUYEN%20DAC%20AN%20THI&addInfo=${encodeURIComponent(memo)}`;
+  let qrUrl=`https://img.vietqr.io/image/970436-MAIVANGBUICONGNAM-compact2.png?accountName=NGUYEN%20DAC%20AN%20THI&addInfo=${encodeURIComponent(memo)}`;
   if(amt >= 1000){
     qrUrl += `&amount=${Math.round(amt)}`;
   }
