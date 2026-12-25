@@ -10,5 +10,5 @@ jobs:
     steps:
       - name: Call Supabase Edge Function
         run: |
-          curl -sS -X POST "https://moxoowsuenacqndqorht.supabase.co/functions/v1/bcn-news-sync" \
+          curl -sS -X POST "https://moxoowsuenacqndqorht.supabase.co/functions/v1/smart-actionbcn-news-sync" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"
