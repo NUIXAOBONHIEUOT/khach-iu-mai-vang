@@ -3,535 +3,243 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Tin nhanh Bùi Công Nam 💛 | Khách iu</title>
+  <title>Tin nhanh Realtime Bùi Công Nam 💛</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #fffdf4;
-      --bg-soft: #fff7d6;
       --card: #ffffff;
       --primary: #e09f00;
-      --primary-dark: #b37800;
-      --primary-light: #ffe8a3;
+      --primary-dark: #9e6a00;
       --text: #2c2416;
       --muted: #6f634c;
       --border: #f0e3b8;
-      --youtube: #dc2626;
-      --news: #0f766e;
-      --radius: 16px;
+      --pos: #15803d;
+      --pos-bg: #dcfce7;
+      --neu: #475569;
+      --neu-bg: #f1f5f9;
+      --neg: #b91c1c;
+      --neg-bg: #fee2e2;
       --shadow: 0 4px 16px rgba(179, 120, 0, 0.08);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background:
-        radial-gradient(circle at top right, #fff2be 0%, transparent 45%),
-        radial-gradient(circle at bottom left, #fff5cc 0%, transparent 40%),
-        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #fff2be 0%, transparent 45%), var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      padding-bottom: 40px;
       line-height: 1.45;
-      padding-bottom: 36px;
     }
-
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 14px 14px 0;
-    }
-
-    /* Header */
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
     .header {
-      background: linear-gradient(135deg, #fff4c2 0%, #ffe699 100%);
+      background: linear-gradient(135deg, #fff4c2, #ffe699);
       border: 1px solid #f2d57e;
       border-radius: 20px;
       padding: 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 14px;
-      position: relative;
-      overflow: hidden;
+      margin-bottom: 12px;
     }
-
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .back-btn,
-    .refresh-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      border: 1px solid rgba(179, 120, 0, 0.25);
-      background: rgba(255, 255, 255, 0.85);
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .btn-pill {
+      border: 1px solid rgba(158, 106, 0, 0.25);
+      background: rgba(255,255,255,0.88);
       color: var(--primary-dark);
       font-size: 13px;
       font-weight: 600;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       text-decoration: none;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
     }
-
-    .back-btn:active,
-    .refresh-btn:active {
-      transform: scale(0.96);
+    .title { font-size: 20px; font-weight: 800; color: #4a3300; }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; color: #166534;
+      margin-top: 6px;
     }
-
-    .title {
-      font-size: 20px;
-      font-weight: 800;
-      color: #4a3300;
-      letter-spacing: -0.2px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .subtitle {
-      font-size: 13px;
-      color: #6b5218;
-      margin-top: 3px;
-    }
-
-    .status-line {
-      margin-top: 8px;
-      font-size: 12px;
-      color: #7c6222;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
     .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #16a34a;
-      display: inline-block;
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+      width: 8px; height: 8px; border-radius: 50%; background: #16a34a;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.5); }
+      70% { box-shadow: 0 0 0 7px rgba(22,163,74,0); }
+      100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); }
     }
 
-    /* Controls */
-    .controls {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(255, 253, 244, 0.94);
-      backdrop-filter: blur(8px);
-      padding: 10px 0 12px;
-      margin-bottom: 4px;
-    }
-
-    .search-box {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
+    /* Bảng tóm tắt tổng quan */
+    .summary-board {
       background: #fff;
-      font-size: 14px;
-      color: var(--text);
-      outline: none;
-      margin-bottom: 10px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .search-box:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(224, 159, 0, 0.15);
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tab {
       border: 1px solid var(--border);
-      background: #fff;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-
-    .tab.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(224, 159, 0, 0.28);
-    }
-
-    /* News List */
-    .news-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 4px;
-    }
-
-    .card {
-      display: flex;
-      gap: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      text-decoration: none;
-      color: inherit;
+      border-radius: 16px;
+      padding: 14px;
       box-shadow: var(--shadow);
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      margin-bottom: 12px;
     }
-
-    .card:hover {
-      border-color: #e6be4c;
-    }
-
-    .card:active {
-      transform: scale(0.985);
-    }
-
-    .card.pinned {
-      background: linear-gradient(180deg, #fffdf0 0%, #ffffff 100%);
-      border: 1.5px solid #ecc046;
-    }
-
-    .thumb {
-      width: 96px;
-      height: 72px;
-      border-radius: 10px;
-      object-fit: cover;
-      flex-shrink: 0;
-      background: var(--bg-soft);
-      border: 1px solid #f4e6ba;
-    }
-
-    .thumb-placeholder {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      background: var(--bg-soft);
-      border: 1px solid #f4e6ba;
-    }
-
-    .card-body {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      letter-spacing: 0.1px;
-    }
-
-    .badge-news {
-      background: #e6f7f5;
-      color: var(--news);
-    }
-
-    .badge-youtube {
-      background: #fee2e2;
-      color: var(--youtube);
-    }
-
-    .badge-pin {
-      background: var(--primary-light);
-      color: #6b4700;
-    }
-
-    .card-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.38;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .card-meta {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .board-title { font-size: 14px; font-weight: 800; color: #5c4000; margin-bottom: 10px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
+      margin-bottom: 10px;
     }
-
-    .source-name {
-      font-weight: 600;
-      color: #8a6400;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .empty-state,
-    .loading-state,
-    .error-state {
+    .stat-card {
+      border-radius: 12px;
+      padding: 10px 8px;
       text-align: center;
-      padding: 36px 18px;
-      background: #fff;
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .load-more-wrap {
-      text-align: center;
-      margin-top: 16px;
-    }
-
-    .load-more-btn {
-      background: #fff;
-      border: 1.5px solid #e6be4c;
-      color: var(--primary-dark);
-      font-size: 14px;
-      font-weight: 700;
-      padding: 10px 22px;
-      border-radius: 999px;
       cursor: pointer;
+      border: 1px solid transparent;
     }
+    .stat-pos { background: var(--pos-bg); color: var(--pos); }
+    .stat-neu { background: var(--neu-bg); color: var(--neu); }
+    .stat-neg { background: var(--neg-bg); color: var(--neg); }
+    .stat-num { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .stat-label { font-size: 11px; font-weight: 700; margin-top: 2px; }
+    .highlights {
+      font-size: 12.5px;
+      color: #4a3f2d;
+      background: #fffaf0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      border: 1px solid #f5e6bf;
+    }
+    .highlights b { color: #6e4b00; }
 
-    @media (max-width: 420px) {
-      .title { font-size: 18px; }
-      .thumb { width: 84px; height: 64px; }
-      .card-title { font-size: 14px; }
+    /* Bộ lọc */
+    .controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .search-box {
+      width: 100%; padding: 10px 14px; border-radius: 999px;
+      border: 1.5px solid var(--border); background: #fff; font-size: 14px; outline: none;
     }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .tab {
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* Danh sách tin */
+    .news-list { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px; box-shadow: var(--shadow);
+    }
+    .card.new-flash { animation: flash 2s ease; border-color: #f59e0b; }
+    @keyframes flash { from { background: #fff6cc; } to { background: #ffffff; } }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .b-pos { background: var(--pos-bg); color: var(--pos); }
+    .b-neu { background: var(--neu-bg); color: var(--neu); }
+    .b-neg { background: var(--neg-bg); color: var(--neg); }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+    .card-summary { font-size: 13px; color: #544732; margin-bottom: 7px; }
+    .card-meta { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; }
+    .empty { text-align: center; padding: 30px; color: var(--muted); background: #fff; border-radius: 14px; border: 1px dashed var(--border); }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="header">
       <div class="header-top">
-        <a href="./index.html" class="back-btn">← Trang chính</a>
-        <button id="refreshBtn" class="refresh-btn" type="button">↻ Làm mới</button>
+        <a href="./index.html" class="btn-pill">← Trang chính</a>
+        <button id="refreshBtn" class="btn-pill" type="button">↻ Làm mới</button>
       </div>
       <div class="title">💛 Tin nhanh Bùi Công Nam</div>
-      <div class="subtitle">Cập nhật tự động báo chí & YouTube mới nhất cho khách iu</div>
-      <div class="status-line">
-        <span class="dot"></span>
-        <span id="statusText">Đang tải tin mới nhất...</span>
-      </div>
+      <div class="live-badge"><span class="dot"></span><span id="liveStatus">Đang kết nối Realtime...</span></div>
     </header>
 
+    <section class="summary-board">
+      <div class="board-title">📊 Bảng tóm tắt sắc thái tin tức</div>
+      <div class="stats-grid">
+        <div class="stat-card stat-pos" data-sent="positive">
+          <div class="stat-num" id="countPos">0</div>
+          <div class="stat-label">😊 Tích cực</div>
+        </div>
+        <div class="stat-card stat-neu" data-sent="neutral">
+          <div class="stat-num" id="countNeu">0</div>
+          <div class="stat-label">😐 Trung lập</div>
+        </div>
+        <div class="stat-card stat-neg" data-sent="negative">
+          <div class="stat-num" id="countNeg">0</div>
+          <div class="stat-label">⚠️ Tiêu cực</div>
+        </div>
+      </div>
+      <div class="highlights" id="highlightText">Đang tổng hợp nội dung chính...</div>
+    </section>
+
     <div class="controls">
-      <input
-        id="searchInput"
-        class="search-box"
-        type="search"
-        placeholder="Tìm tiêu đề bài viết, tên báo..."
-        autocomplete="off"
-      />
-      <div class="tabs" role="tablist">
-        <button class="tab active" data-filter="all" type="button">✨ Tất cả</button>
-        <button class="tab" data-filter="news" type="button">📰 Báo chí</button>
-        <button class="tab" data-filter="youtube" type="button">▶️ YouTube</button>
+      <input id="searchInput" class="search-box" type="search" placeholder="Tìm tiêu đề, tóm tắt, tên báo..." />
+      <div class="tabs">
+        <button class="tab active" data-filter="all">Tất cả</button>
+        <button class="tab" data-filter="positive">😊 Tích cực</button>
+        <button class="tab" data-filter="neutral">😐 Trung lập</button>
+        <button class="tab" data-filter="negative">⚠️ Tiêu cực</button>
       </div>
     </div>
 
     <main id="newsList" class="news-list">
-      <div class="loading-state">Đang tải tin tức Bùi Công Nam... 💛</div>
+      <div class="empty">Đang tải tin tức...</div>
     </main>
-
-    <div id="loadMoreWrap" class="load-more-wrap" style="display:none;">
-      <button id="loadMoreBtn" class="load-more-btn" type="button">Xem thêm tin cũ hơn</button>
-    </div>
   </div>
 
   <script>
-    // ====== ĐIỀN 2 THÔNG TIN SUPABASE CỦA BẠN VÀO ĐÂY ======
     const SUPABASE_URL = "https://moxoowsuenacqndqorht.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_zy0vTvD6wMm85VeY5fqGZw_mB-2YzJr";
-    // ========================================================
-
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const newsListEl = document.getElementById("newsList");
-    const statusTextEl = document.getElementById("statusText");
-    const searchInputEl = document.getElementById("searchInput");
-    const refreshBtnEl = document.getElementById("refreshBtn");
-    const loadMoreWrapEl = document.getElementById("loadMoreWrap");
-    const loadMoreBtnEl = document.getElementById("loadMoreBtn");
 
     let allItems = [];
     let currentFilter = "all";
-    let displayCount = 20;
 
-    function escapeHtml(text) {
-      const div = document.createElement("div");
-      div.textContent = text || "";
-      return div.innerHTML;
+    const esc = (s) => { const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; };
+
+    function timeAgo(iso) {
+      const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+      if (diff < 1) return "Vừa xong";
+      if (diff < 60) return `${diff} phút trước`;
+      const h = Math.floor(diff / 60);
+      if (h < 24) return `${h} giờ trước`;
+      return `${Math.floor(h / 24)} ngày trước`;
     }
 
-    function timeAgo(isoDate) {
-      if (!isoDate) return "";
-      const date = new Date(isoDate);
-      const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
-      if (diffSec < 60) return "Vừa xong";
-      const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) return `${diffMin} phút trước`;
-      const diffHour = Math.floor(diffMin / 60);
-      if (diffHour < 24) return `${diffHour} giờ trước`;
-      const diffDay = Math.floor(diffHour / 24);
-      if (diffDay < 7) return `${diffDay} ngày trước`;
-      return date.toLocaleDateString("vi-VN", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
+    function updateSummaryBoard() {
+      const pos = allItems.filter((x) => x.sentiment === "positive").length;
+      const neu = allItems.filter((x) => x.sentiment === "neutral").length;
+      const neg = allItems.filter((x) => x.sentiment === "negative").length;
+      document.getElementById("countPos").textContent = pos;
+      document.getElementById("countNeu").textContent = neu;
+      document.getElementById("countNeg").textContent = neg;
+
+      const latest = allItems[0];
+      if (!latest) {
+        document.getElementById("highlightText").textContent = "Chưa có tin mới trong bảng.";
+        return;
+      }
+      const mood = pos >= neg ? "khá tích cực" : "cần chú ý theo dõi";
+      document.getElementById("highlightText").innerHTML =
+        `Xu hướng chung: <b>${mood}</b> (${allItems.length} tin).<br/>` +
+        `Tin nổi bật mới nhất: <b>${esc(latest.summary || latest.title)}</b>`;
+    }
+
+    function render(flashId = null) {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = allItems.filter((item) => {
+        const matchSent = currentFilter === "all" || item.sentiment === currentFilter;
+        const matchQ = !q ||
+          (item.title || "").toLowerCase().includes(q) ||
+          (item.summary || "").toLowerCase().includes(q) ||
+          (item.source_name || "").toLowerCase().includes(q);
+        return matchSent && matchQ;
       });
-    }
 
-    function getFilteredItems() {
-      const q = searchInputEl.value.trim().toLowerCase();
-      return allItems.filter((item) => {
-        const matchType =
-          currentFilter === "all" || item.source_type === currentFilter;
-        const matchQuery =
-          !q ||
-          (item.title && item.title.toLowerCase().includes(q)) ||
-          (item.source_name && item.source_name.toLowerCase().includes(q));
-        return matchType && matchQuery;
-      });
-    }
-
-    function render() {
-      const filtered = getFilteredItems();
-
+      const list = document.getElementById("newsList");
       if (filtered.length === 0) {
-        newsListEl.innerHTML = `<div class="empty-state">Chưa có tin phù hợp. Bạn thử đổi từ khóa hoặc chọn mục khác nhé 💛</div>`;
-        loadMoreWrapEl.style.display = "none";
+        list.innerHTML = `<div class="empty">Không có tin phù hợp bộ lọc.</div>`;
         return;
       }
 
-      const visible = filtered.slice(0, displayCount);
-
-      newsListEl.innerHTML = visible
-        .map((item) => {
-          const isYoutube = item.source_type === "youtube";
-          const mediaHtml = item.thumbnail_url
-            ? `<img class="thumb" src="${escapeHtml(item.thumbnail_url)}" alt="" loading="lazy" onerror="this.style.display='none'" />`
-            : `<div class="thumb-placeholder">${isYoutube ? "▶️" : "📰"}</div>`;
-
-          const pinBadge = item.is_pinned
-            ? `<span class="badge badge-pin">📌 Ghim</span>`
-            : "";
-          const typeBadge = isYoutube
-            ? `<span class="badge badge-youtube">YouTube</span>`
-            : `<span class="badge badge-news">Báo chí</span>`;
-
-          return `
-            <a class="card ${item.is_pinned ? "pinned" : ""}" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
-              ${mediaHtml}
-              <div class="card-body">
-                <div class="badges">
-                  ${pinBadge}
-                  ${typeBadge}
-                </div>
-                <div class="card-title">${escapeHtml(item.title)}</div>
-                <div class="card-meta">
-                  <span class="source-name">${escapeHtml(item.source_name)}</span>
-                  <span>${timeAgo(item.published_at)}</span>
-                </div>
-              </div>
-            </a>
-          `;
-        })
-        .join("");
-
-      loadMoreWrapEl.style.display = filtered.length > displayCount ? "block" : "none";
-    }
-
-    async function fetchNews() {
-      statusTextEl.textContent = "Đang tải tin mới nhất...";
-      refreshBtnEl.disabled = true;
-
-      const { data, error } = await sb
-        .from("bcn_news")
-        .select("id, title, url, source_name, source_type, thumbnail_url, published_at, is_pinned")
-        .order("is_pinned", { ascending: false })
-        .order("published_at", { ascending: false })
-        .limit(100);
-
-      refreshBtnEl.disabled = false;
-
-      if (error) {
-        statusTextEl.textContent = "Không tải được dữ liệu";
-        newsListEl.innerHTML = `<div class="error-state">Có lỗi khi tải tin từ Supabase.<br/><small>${escapeHtml(error.message)}</small></div>`;
-        return;
-      }
-
-      allItems = data || [];
-      const now = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-      statusTextEl.textContent = `Đã tải ${allItems.length} tin · cập nhật lúc ${now}`;
-      render();
-    }
-
-    document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        displayCount = 20;
-        render();
-      });
-    });
-
-    searchInputEl.addEventListener("input", () => {
-      displayCount = 20;
-      render();
-    });
-
-    refreshBtnEl.addEventListener("click", fetchNews);
-
-    loadMoreBtnEl.addEventListener("click", () => {
-      displayCount += 20;
-      render();
-    });
-
-    fetchNews();
-  </script>
-</body>
-</html>
+      list.innerHTML = filtered.map((item) => {
+        const s = item.sentiment || "neutral";
+        const sLabel = s === "positive" ? "😊 Tích cực" : s === "negative" ? "⚠️ Tiêu cực" : "😐 Trung lập";
+        const sClass = s === "positive" ? "b-pos" : s === "negative" ? "b
