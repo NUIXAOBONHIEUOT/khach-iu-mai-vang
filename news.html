@@ -243,3 +243,83 @@
         const s = item.sentiment || "neutral";
         const sLabel = s === "positive" ? "😊 Tích cực" : s === "negative" ? "⚠️ Tiêu cực" : "😐 Trung lập";
         const sClass = s === "positive" ? "b-pos" : s === "negative" ? "b
+                  const sClass = s === "positive" ? "b-pos" : s === "negative" ? "b-neg" : "b-neu";
+        return `
+          <a class="card ${item.id === flashId ? "new-flash" : ""}" href="${esc(item.url)}" target="_blank" rel="noopener">
+            <div class="badges">
+              <span class="badge ${sClass}">${sLabel}</span>
+              ${item.sentiment_reason ? `<span class="badge b-neu">${esc(item.sentiment_reason)}</span>` : ""}
+            </div>
+            <div class="card-title">${esc(item.title)}</div>
+            ${item.summary ? `<div class="card-summary">📝 ${esc(item.summary)}</div>` : ""}
+            <div class="card-meta">
+              <span><b>${esc(item.source_name)}</b></span>
+              <span>${timeAgo(item.published_at)}</span>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    async function loadNews() {
+      const { data, error } = await sb
+        .from("bcn_news")
+        .select("*")
+        .order("published_at", { ascending: false })
+        .limit(80);
+      if (error) {
+        document.getElementById("newsList").innerHTML = `<div class="empty">Lỗi tải tin: ${esc(error.message)}</div>`;
+        return;
+      }
+      allItems = data || [];
+      updateSummaryBoard();
+      render();
+    }
+
+    // Lắng nghe Realtime khi có tin mới hoặc cập nhật sắc thái
+    sb.channel("bcn-news-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "bcn_news" }, (payload) => {
+        if (payload.eventType === "INSERT") {
+          allItems.unshift(payload.new);
+          updateSummaryBoard();
+          render(payload.new.id);
+        } else if (payload.eventType === "UPDATE") {
+          const idx = allItems.findIndex((x) => x.id === payload.new.id);
+          if (idx !== -1) allItems[idx] = payload.new;
+          updateSummaryBoard();
+          render();
+        }
+      })
+      .subscribe((status) => {
+        document.getElementById("liveStatus").textContent =
+          status === "SUBSCRIBED" ? "Đang trực tuyến Realtime (tự cập nhật khi có tin mới)" : `Trạng thái: ${status}`;
+      });
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.querySelectorAll(".stat-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const sent = card.dataset.sent;
+        currentFilter = sent;
+        document.querySelectorAll(".tab").forEach((b) => {
+          b.classList.toggle("active", b.dataset.filter === sent);
+        });
+        render();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", () => render());
+    document.getElementById("refreshBtn").addEventListener("click", loadNews);
+
+    loadNews();
+  </script>
+</body>
+</html>
+
