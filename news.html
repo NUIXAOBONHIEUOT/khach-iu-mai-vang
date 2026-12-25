@@ -6,137 +6,45 @@
   <title>Tin nhanh Realtime Bùi Công Nam 💛</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #fffdf4;
-      --card: #ffffff;
-      --primary: #e09f00;
-      --primary-dark: #9e6a00;
-      --text: #2c2416;
-      --muted: #6f634c;
-      --border: #f0e3b8;
-      --pos: #15803d;
-      --pos-bg: #dcfce7;
-      --neu: #475569;
-      --neu-bg: #f1f5f9;
-      --neg: #b91c1c;
-      --neg-bg: #fee2e2;
-      --shadow: 0 4px 16px rgba(179, 120, 0, 0.08);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #fff2be 0%, transparent 45%), var(--bg);
-      color: var(--text);
-      padding-bottom: 40px;
-      line-height: 1.45;
-    }
-    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
-    .header {
-      background: linear-gradient(135deg, #fff4c2, #ffe699);
-      border: 1px solid #f2d57e;
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 12px;
-    }
-    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .btn-pill {
-      border: 1px solid rgba(158, 106, 0, 0.25);
-      background: rgba(255,255,255,0.88);
-      color: var(--primary-dark);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .title { font-size: 20px; font-weight: 800; color: #4a3300; }
-    .live-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12px; font-weight: 700; color: #166534;
-      margin-top: 6px;
-    }
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #16a34a;
-      animation: pulse 1.6s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.5); }
-      70% { box-shadow: 0 0 0 7px rgba(22,163,74,0); }
-      100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); }
-    }
-
-    /* Bảng tóm tắt tổng quan */
-    .summary-board {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-      margin-bottom: 12px;
-    }
-    .board-title { font-size: 14px; font-weight: 800; color: #5c4000; margin-bottom: 10px; }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .stat-card {
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .stat-pos { background: var(--pos-bg); color: var(--pos); }
-    .stat-neu { background: var(--neu-bg); color: var(--neu); }
-    .stat-neg { background: var(--neg-bg); color: var(--neg); }
-    .stat-num { font-size: 20px; font-weight: 800; line-height: 1.1; }
-    .stat-label { font-size: 11px; font-weight: 700; margin-top: 2px; }
-    .highlights {
-      font-size: 12.5px;
-      color: #4a3f2d;
-      background: #fffaf0;
-      border-radius: 10px;
-      padding: 9px 11px;
-      border: 1px solid #f5e6bf;
-    }
-    .highlights b { color: #6e4b00; }
-
-    /* Bộ lọc */
-    .controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-    .search-box {
-      width: 100%; padding: 10px 14px; border-radius: 999px;
-      border: 1.5px solid var(--border); background: #fff; font-size: 14px; outline: none;
-    }
-    .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-    .tab {
-      border: 1px solid var(--border); background: #fff; color: var(--muted);
-      font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
-      cursor: pointer; white-space: nowrap;
-    }
-    .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-
-    /* Danh sách tin */
-    .news-list { display: flex; flex-direction: column; gap: 10px; }
-    .card {
-      display: block; text-decoration: none; color: inherit;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 13px; box-shadow: var(--shadow);
-    }
-    .card.new-flash { animation: flash 2s ease; border-color: #f59e0b; }
-    @keyframes flash { from { background: #fff6cc; } to { background: #ffffff; } }
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-    .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
-    .b-pos { background: var(--pos-bg); color: var(--pos); }
-    .b-neu { background: var(--neu-bg); color: var(--neu); }
-    .b-neg { background: var(--neg-bg); color: var(--neg); }
-    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
-    .card-summary { font-size: 13px; color: #544732; margin-bottom: 7px; }
-    .card-meta { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; }
-    .empty { text-align: center; padding: 30px; color: var(--muted); background: #fff; border-radius: 14px; border: 1px dashed var(--border); }
+    :root { --bg:#fffdf4; --card:#fff; --primary:#e09f00; --primary-dark:#9e6a00; --text:#2c2416; --muted:#6f634c; --border:#f0e3b8; --pos:#15803d; --pos-bg:#dcfce7; --neu:#475569; --neu-bg:#f1f5f9; --neg:#b91c1c; --neg-bg:#fee2e2; --shadow:0 4px 16px rgba(179,120,0,.08); }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at top right,#fff2be 0%,transparent 45%),var(--bg); color:var(--text); padding-bottom:40px; line-height:1.45; }
+    .container { max-width:720px; margin:0 auto; padding:14px; }
+    .header { background:linear-gradient(135deg,#fff4c2,#ffe699); border:1px solid #f2d57e; border-radius:20px; padding:16px; box-shadow:var(--shadow); margin-bottom:12px; }
+    .header-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .btn-pill { border:1px solid rgba(158,106,0,.25); background:rgba(255,255,255,.88); color:var(--primary-dark); font-size:13px; font-weight:600; padding:6px 12px; border-radius:999px; text-decoration:none; cursor:pointer; }
+    .title { font-size:20px; font-weight:800; color:#4a3300; }
+    .live-badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#166534; margin-top:6px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#16a34a; animation:pulse 1.6s infinite; }
+    @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(22,163,74,.5)} 70%{box-shadow:0 0 0 7px rgba(22,163,74,0)} 100%{box-shadow:0 0 0 0 rgba(22,163,74,0)} }
+    .summary-board { background:#fff; border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); margin-bottom:12px; }
+    .board-title { font-size:14px; font-weight:800; color:#5c4000; margin-bottom:10px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+    .stat-card { border-radius:12px; padding:10px 8px; text-align:center; cursor:pointer; }
+    .stat-pos { background:var(--pos-bg); color:var(--pos); }
+    .stat-neu { background:var(--neu-bg); color:var(--neu); }
+    .stat-neg { background:var(--neg-bg); color:var(--neg); }
+    .stat-num { font-size:20px; font-weight:800; line-height:1.1; }
+    .stat-label { font-size:11px; font-weight:700; margin-top:2px; }
+    .highlights { font-size:12.5px; color:#4a3f2d; background:#fffaf0; border-radius:10px; padding:9px 11px; border:1px solid #f5e6bf; }
+    .controls { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+    .search-box { width:100%; padding:10px 14px; border-radius:999px; border:1.5px solid var(--border); background:#fff; font-size:14px; outline:none; }
+    .tabs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+    .tab { border:1px solid var(--border); background:#fff; color:var(--muted); font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+    .tab.active { background:var(--primary); border-color:var(--primary); color:#fff; }
+    .news-list { display:flex; flex-direction:column; gap:10px; }
+    .card { display:block; text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:13px; box-shadow:var(--shadow); }
+    .card.new-flash { animation:flash 2s ease; border-color:#f59e0b; }
+    @keyframes flash { from{background:#fff6cc} to{background:#fff} }
+    .badges { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+    .badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
+    .b-pos { background:var(--pos-bg); color:var(--pos); }
+    .b-neu { background:var(--neu-bg); color:var(--neu); }
+    .b-neg { background:var(--neg-bg); color:var(--neg); }
+    .card-title { font-size:15px; font-weight:700; margin-bottom:5px; }
+    .card-summary { font-size:13px; color:#544732; margin-bottom:7px; }
+    .card-meta { font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between; }
+    .empty { text-align:center; padding:30px; color:var(--muted); background:#fff; border-radius:14px; border:1px dashed var(--border); }
   </style>
 </head>
 <body>
@@ -149,26 +57,15 @@
       <div class="title">💛 Tin nhanh Bùi Công Nam</div>
       <div class="live-badge"><span class="dot"></span><span id="liveStatus">Đang kết nối Realtime...</span></div>
     </header>
-
     <section class="summary-board">
       <div class="board-title">📊 Bảng tóm tắt sắc thái tin tức</div>
       <div class="stats-grid">
-        <div class="stat-card stat-pos" data-sent="positive">
-          <div class="stat-num" id="countPos">0</div>
-          <div class="stat-label">😊 Tích cực</div>
-        </div>
-        <div class="stat-card stat-neu" data-sent="neutral">
-          <div class="stat-num" id="countNeu">0</div>
-          <div class="stat-label">😐 Trung lập</div>
-        </div>
-        <div class="stat-card stat-neg" data-sent="negative">
-          <div class="stat-num" id="countNeg">0</div>
-          <div class="stat-label">⚠️ Tiêu cực</div>
-        </div>
+        <div class="stat-card stat-pos" data-sent="positive"><div class="stat-num" id="countPos">0</div><div class="stat-label">😊 Tích cực</div></div>
+        <div class="stat-card stat-neu" data-sent="neutral"><div class="stat-num" id="countNeu">0</div><div class="stat-label">😐 Trung lập</div></div>
+        <div class="stat-card stat-neg" data-sent="negative"><div class="stat-num" id="countNeg">0</div><div class="stat-label">⚠️ Tiêu cực</div></div>
       </div>
       <div class="highlights" id="highlightText">Đang tổng hợp nội dung chính...</div>
     </section>
-
     <div class="controls">
       <input id="searchInput" class="search-box" type="search" placeholder="Tìm tiêu đề, tóm tắt, tên báo..." />
       <div class="tabs">
@@ -178,31 +75,22 @@
         <button class="tab" data-filter="negative">⚠️ Tiêu cực</button>
       </div>
     </div>
-
-    <main id="newsList" class="news-list">
-      <div class="empty">Đang tải tin tức...</div>
-    </main>
+    <main id="newsList" class="news-list"><div class="empty">Đang tải tin tức...</div></main>
   </div>
-
   <script>
     const SUPABASE_URL = "https://moxoowsuenacqndqorht.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_zy0vTvD6wMm85VeY5fqGZw_mB-2YzJr";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
     let allItems = [];
     let currentFilter = "all";
-
     const esc = (s) => { const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; };
-
     function timeAgo(iso) {
       const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
       if (diff < 1) return "Vừa xong";
       if (diff < 60) return `${diff} phút trước`;
       const h = Math.floor(diff / 60);
-      if (h < 24) return `${h} giờ trước`;
-      return `${Math.floor(h / 24)} ngày trước`;
+      return h < 24 ? `${h} giờ trước` : `${Math.floor(h / 24)} ngày trước`;
     }
-
     function updateSummaryBoard() {
       const pos = allItems.filter((x) => x.sentiment === "positive").length;
       const neu = allItems.filter((x) => x.sentiment === "neutral").length;
@@ -210,116 +98,43 @@
       document.getElementById("countPos").textContent = pos;
       document.getElementById("countNeu").textContent = neu;
       document.getElementById("countNeg").textContent = neg;
-
       const latest = allItems[0];
-      if (!latest) {
-        document.getElementById("highlightText").textContent = "Chưa có tin mới trong bảng.";
-        return;
-      }
+      if (!latest) { document.getElementById("highlightText").textContent = "Chưa có tin mới trong bảng."; return; }
       const mood = pos >= neg ? "khá tích cực" : "cần chú ý theo dõi";
-      document.getElementById("highlightText").innerHTML =
-        `Xu hướng chung: <b>${mood}</b> (${allItems.length} tin).<br/>` +
-        `Tin nổi bật mới nhất: <b>${esc(latest.summary || latest.title)}</b>`;
+      document.getElementById("highlightText").innerHTML = `Xu hướng chung: <b>${mood}</b> (${allItems.length} tin).<br/>Tin nổi bật mới nhất: <b>${esc(latest.summary || latest.title)}</b>`;
     }
-
     function render(flashId = null) {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = allItems.filter((item) => {
-        const matchSent = currentFilter === "all" || item.sentiment === currentFilter;
-        const matchQ = !q ||
-          (item.title || "").toLowerCase().includes(q) ||
-          (item.summary || "").toLowerCase().includes(q) ||
-          (item.source_name || "").toLowerCase().includes(q);
-        return matchSent && matchQ;
-      });
-
+      const filtered = allItems.filter((i) => (currentFilter === "all" || i.sentiment === currentFilter) && (!q || (i.title||"").toLowerCase().includes(q) || (i.summary||"").toLowerCase().includes(q) || (i.source_name||"").toLowerCase().includes(q)));
       const list = document.getElementById("newsList");
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="empty">Không có tin phù hợp bộ lọc.</div>`;
-        return;
-      }
-
+      if (!filtered.length) { list.innerHTML = `<div class="empty">Không có tin phù hợp bộ lọc.</div>`; return; }
       list.innerHTML = filtered.map((item) => {
         const s = item.sentiment || "neutral";
         const sLabel = s === "positive" ? "😊 Tích cực" : s === "negative" ? "⚠️ Tiêu cực" : "😐 Trung lập";
-        const sClass = s === "positive" ? "b-pos" : s === "negative" ? "b
-                  const sClass = s === "positive" ? "b-pos" : s === "negative" ? "b-neg" : "b-neu";
-        return `
-          <a class="card ${item.id === flashId ? "new-flash" : ""}" href="${esc(item.url)}" target="_blank" rel="noopener">
-            <div class="badges">
-              <span class="badge ${sClass}">${sLabel}</span>
-              ${item.sentiment_reason ? `<span class="badge b-neu">${esc(item.sentiment_reason)}</span>` : ""}
-            </div>
-            <div class="card-title">${esc(item.title)}</div>
-            ${item.summary ? `<div class="card-summary">📝 ${esc(item.summary)}</div>` : ""}
-            <div class="card-meta">
-              <span><b>${esc(item.source_name)}</b></span>
-              <span>${timeAgo(item.published_at)}</span>
-            </div>
-          </a>
-        `;
+        const sClass = s === "positive" ? "b-pos" : s === "negative" ? "b-neg" : "b-neu";
+        return `<a class="card ${item.id===flashId?"new-flash":""}" href="${esc(item.url)}" target="_blank" rel="noopener"><div class="badges"><span class="badge ${sClass}">${sLabel}</span>${item.sentiment_reason?`<span class="badge b-neu">${esc(item.sentiment_reason)}</span>`:""}</div><div class="card-title">${esc(item.title)}</div>${item.summary?`<div class="card-summary">📝 ${esc(item.summary)}</div>`:""}<div class="card-meta"><span><b>${esc(item.source_name)}</b></span><span>${timeAgo(item.published_at)}</span></div></a>`;
       }).join("");
     }
-
     async function loadNews() {
-      const { data, error } = await sb
-        .from("bcn_news")
-        .select("*")
-        .order("published_at", { ascending: false })
-        .limit(80);
-      if (error) {
-        document.getElementById("newsList").innerHTML = `<div class="empty">Lỗi tải tin: ${esc(error.message)}</div>`;
-        return;
+      try {
+        const { data, error } = await sb.from("bcn_news").select("*").order("published_at", { ascending: false }).limit(80);
+        if (error) { document.getElementById("newsList").innerHTML = `<div class="empty">Lỗi tải tin: ${esc(error.message)}</div>`; return; }
+        allItems = data || [];
+        updateSummaryBoard();
+        render();
+      } catch (e) {
+        document.getElementById("newsList").innerHTML = `<div class="empty">Lỗi kết nối: ${esc(e.message)}</div>`;
       }
-      allItems = data || [];
-      updateSummaryBoard();
-      render();
     }
-
-    // Lắng nghe Realtime khi có tin mới hoặc cập nhật sắc thái
-    sb.channel("bcn-news-realtime")
-      .on("postgres_changes", { event: "*", schema: "public", table: "bcn_news" }, (payload) => {
-        if (payload.eventType === "INSERT") {
-          allItems.unshift(payload.new);
-          updateSummaryBoard();
-          render(payload.new.id);
-        } else if (payload.eventType === "UPDATE") {
-          const idx = allItems.findIndex((x) => x.id === payload.new.id);
-          if (idx !== -1) allItems[idx] = payload.new;
-          updateSummaryBoard();
-          render();
-        }
-      })
-      .subscribe((status) => {
-        document.getElementById("liveStatus").textContent =
-          status === "SUBSCRIBED" ? "Đang trực tuyến Realtime (tự cập nhật khi có tin mới)" : `Trạng thái: ${status}`;
-      });
-
-    document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        render();
-      });
-    });
-
-    document.querySelectorAll(".stat-card").forEach((card) => {
-      card.addEventListener("click", () => {
-        const sent = card.dataset.sent;
-        currentFilter = sent;
-        document.querySelectorAll(".tab").forEach((b) => {
-          b.classList.toggle("active", b.dataset.filter === sent);
-        });
-        render();
-      });
-    });
-
+    sb.channel("bcn-news-realtime").on("postgres_changes", { event: "*", schema: "public", table: "bcn_news" }, (payload) => {
+      if (payload.eventType === "INSERT") { allItems.unshift(payload.new); updateSummaryBoard(); render(payload.new.id); }
+      else if (payload.eventType === "UPDATE") { const idx = allItems.findIndex((x) => x.id === payload.new.id); if (idx !== -1) allItems[idx] = payload.new; updateSummaryBoard(); render(); }
+    }).subscribe((status) => { document.getElementById("liveStatus").textContent = status === "SUBSCRIBED" ? "Đang trực tuyến Realtime" : `Trạng thái: ${status}`; });
+    document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active")); b.classList.add("active"); currentFilter = b.dataset.filter; render(); }));
+    document.querySelectorAll(".stat-card").forEach((c) => c.addEventListener("click", () => { currentFilter = c.dataset.sent; document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.filter === currentFilter)); render(); }));
     document.getElementById("searchInput").addEventListener("input", () => render());
     document.getElementById("refreshBtn").addEventListener("click", loadNews);
-
     loadNews();
   </script>
 </body>
 </html>
-
